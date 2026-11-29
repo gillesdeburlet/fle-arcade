@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16122e">
+<title>Le planificateur de sorties</title>
+<!--
+  LE PLANIFICATEUR DE SORTIES · FLE Arcade
+  Lancement : ouvrir ce fichier dans Google Chrome (ou Edge, Firefox, Safari). Aucun serveur, aucune connexion Internet.
+  Souris / pavé tactile : tout se fait en cliquant. Clavier : Entrée = valider · flèches = régler une heure ou déplacer la sortie ·
+  1 à 9 = choisir un mot · H = aide · Échap = fermer / pause.
+
+  Organisation du script :
+    1. OUTILS ET HEURES   : conversion des heures, texte français
+    2. PERSONNAGES        : couleurs, avatars (même dessin que jeux précédents)
+    3. DONNÉES            : agendas des 3 niveaux, activités, étapes de chaque niveau
+    4. LOGIQUE            : disponibilités, vérification des créneaux, contrôle de cohérence
+    5. SON / VOIX         : repris de la collection
+    6. AGENDA             : affichage semaine / comparaison, clics, coloriage, placement
+    7. ÉTAPES             : moteur des niveaux, types d'activités, points, aide
+    8. ÉCRANS             : accueil, niveaux, bilans, sauvegarde, clavier
+-->
+<style>
+:root{
+  --ink:#16122e; --card:rgba(22,18,48,.94); --line:rgba(255,255,255,.16);
+  --lime:#c6ff3d; --cyan:#35e0ff; --pink:#ff3d81; --yellow:#ffd23f; --red:#ff4d5e; --green:#2fd27a; --orange:#ff8a3d; --violet:#9b6bff;
+  --font:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;
+  --hand:"Segoe Print","Comic Sans MS","Bradley Hand","Chalkboard SE",cursive;
+  --rh:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:#fff;font-family:var(--font);-webkit-user-select:none;user-select:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,.dayh:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hidden{display:none!important}
+b{font-weight:900}
+
+/* ---------- HUD (identique à la collection) ---------- */
+#hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;z-index:10}
+.pill{display:flex;align-items:center;gap:7px;height:46px;padding:0 14px;border-radius:999px;background:rgba(16,12,38,.86);border:1px solid var(--line);font-weight:900;font-size:18px;white-space:nowrap}
+.pill.lvl{color:var(--lime);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.pill .num{font-variant-numeric:tabular-nums;min-width:2ch}
+.pill .star{color:var(--yellow);font-size:20px}
+.pill.pop{animation:pop .45s}
+.pill.combo{color:var(--yellow);animation:pop .35s}
+.prog{flex:1;display:flex;align-items:center;gap:8px;min-width:120px;height:46px;padding:0 14px;border-radius:999px;background:rgba(16,12,38,.86);border:1px solid var(--line)}
+.prog .track{flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;border:2px solid rgba(0,0,0,.25)}
+.prog .pfill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.prog .txt{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}
+.ibtn{width:46px;height:46px;border-radius:50%;background:rgba(16,12,38,.86);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;transition:background .15s,transform .1s;flex:none}
+.ibtn:hover{background:rgba(70,58,140,.95)} .ibtn:active{transform:scale(.92)}
+.ibtn svg{width:22px;height:22px;fill:#fff}
+.ibtn.off{opacity:.5}
+.ibtn.wide{width:auto;padding:0 14px;border-radius:999px;font:900 15px/1 var(--display);gap:8px;display:flex;align-items:center}
+.kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border-radius:7px;background:rgba(255,255,255,.16);border:1px solid var(--line);font-weight:900;font-size:.85em;text-align:center;font-family:var(--font)}
+@media (max-width:1180px){.pill.lvl .lvname,.ibtn.wide .kbd{display:none}.pill{padding:0 11px}}
+
+/* ---------- Boutons / cartes (identiques) ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 24px;border-radius:18px;background:#fff;color:var(--ink);
+  font:900 18px/1 var(--display);letter-spacing:.02em;box-shadow:0 6px 0 #b6aedb;transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 8px 0 #b6aedb}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b6aedb}
+.btn.primary{background:var(--lime);box-shadow:0 6px 0 #7db315} .btn.primary:hover{box-shadow:0 8px 0 #7db315} .btn.primary:active{box-shadow:0 2px 0 #7db315}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.35);border:1px solid var(--line)}
+.btn.big{height:76px;padding:0 46px;font-size:28px;border-radius:24px}
+.btn.small{height:44px;padding:0 15px;font-size:15px;border-radius:14px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn .kbd{color:var(--ink);background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.15)}
+.btn.ghost .kbd{color:#fff;background:rgba(255,255,255,.16)}
+.screen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.screen.dim{background:rgba(10,7,30,.66)}
+
+/* ---------- Accueil ---------- */
+#scrHome{align-items:flex-start;padding-top:max(3vh,14px);background:linear-gradient(180deg,rgba(14,10,40,.72),rgba(14,10,40,.3) 80%)}
+.home{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,18px);text-align:center;max-width:1100px;width:100%}
+.episode{font:900 13px/1 var(--display);letter-spacing:.14em;color:var(--ink);background:var(--yellow);padding:7px 14px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.35);transform:rotate(-2deg)}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:.92;transform:rotate(-3deg);animation:float 3s ease-in-out infinite}
+.logo .l1{font:900 clamp(18px,min(3vw,4.6vh),38px)/1 var(--display);letter-spacing:.12em;color:#fff;text-shadow:0 4px 0 var(--ink)}
+.logo .l2{font:900 clamp(42px,min(7.6vw,12vh),104px)/1 var(--display);font-style:italic;background:linear-gradient(180deg,#fff 0%,var(--lime) 48%,#5ccc00 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px var(--ink);filter:drop-shadow(0 7px 0 var(--ink));padding:0 .08em}
+.tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tag{padding:8px 16px;border-radius:12px;font:900 clamp(14px,1.7vw,19px)/1 var(--display);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.35);animation:bob 2.4s ease-in-out infinite}
+.tag:nth-child(1){background:var(--cyan);transform:rotate(-4deg)} .tag:nth-child(2){background:var(--yellow);animation-delay:.3s}
+.tag:nth-child(3){background:var(--pink);color:#fff;animation-delay:.6s} .tag:nth-child(4){background:var(--lime);animation-delay:.9s}
+.subtitle{font-size:clamp(15px,1.8vw,19px);font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.6);margin:0;max-width:780px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:min(1040px,96vw)}
+@media (max-width:760px){.levels{grid-template-columns:1fr}}
+.lvcard{position:relative;text-align:left;padding:14px 16px 16px;border-radius:22px;background:rgba(16,12,38,.88);border:2px solid var(--line);color:#fff;display:flex;flex-direction:column;gap:8px;transition:transform .12s,border-color .15s;min-height:190px}
+.lvcard:hover{transform:translateY(-4px);border-color:var(--lime)}
+.lvcard .lvtop{display:flex;align-items:center;gap:10px}
+.lvcard .lvnum{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font:900 26px/1 var(--display);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.35);flex:none}
+.lvcard:nth-child(1) .lvnum{background:var(--cyan)} .lvcard:nth-child(2) .lvnum{background:var(--yellow)} .lvcard:nth-child(3) .lvnum{background:var(--pink);color:#fff}
+.lvcard h3{margin:0;font:900 20px/1.1 var(--display)}
+.lvcard .lvsub{font-size:13px;font-weight:800;opacity:.75;text-transform:uppercase;letter-spacing:.05em}
+.lvcard p{margin:0;font-size:15px;font-weight:700;line-height:1.35;opacity:.92}
+.lvcard .avs{display:flex;gap:4px;margin-top:auto}
+.lvcard .avs img{width:38px;height:38px;border-radius:12px;border:2px solid var(--ink)}
+.lvcard .lvbest{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.lvcard.locked{opacity:.55;pointer-events:none}
+.lvcard.locked::after{content:"🔒";position:absolute;right:14px;top:12px;font-size:26px}
+.stars{color:var(--yellow);font-size:22px;letter-spacing:2px}
+.stars .off{color:rgba(255,255,255,.22)}
+.homebtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- Zone de jeu ---------- */
+#game{position:fixed;left:0;right:0;top:66px;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,33vw,450px);gap:12px;padding:4px 12px 12px;z-index:5}
+@media (max-width:980px){#game{grid-template-columns:1fr;grid-template-rows:auto auto;overflow:auto}#agCard{height:auto;min-height:560px}}
+#agCard{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:8px 10px 10px}
+.agtabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 2px 8px}
+.agtab{display:flex;align-items:center;gap:7px;height:44px;padding:0 13px 0 5px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid transparent;font-weight:900;font-size:15px;transition:background .15s,transform .1s}
+.agtab:hover{background:rgba(255,255,255,.16)}
+.agtab img{width:34px;height:34px;border-radius:10px;border:2px solid var(--ink)}
+.agtab .sw{width:12px;height:12px;border-radius:4px;border:2px solid var(--ink)}
+.agtab.on{background:#fffdf5;color:var(--ink);border-color:var(--c)}
+.agtab.cmp{padding:0 14px}
+.agtab.pulse{animation:pulseTab 1.1s infinite}
+.agtabs .title{margin-left:auto;font:900 13px/1.1 var(--display);letter-spacing:.06em;color:var(--yellow);text-align:right;opacity:.95}
+.paper{background:#fffdf5;color:var(--ink);border-radius:16px;border:3px solid var(--ink);box-shadow:0 8px 0 rgba(0,0,0,.4)}
+#agBody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.agh{display:grid;gap:0;border-bottom:3px solid var(--ink);flex:none}
+.agh .corner{display:grid;place-items:center;font:900 11px/1 var(--display);opacity:.5}
+.dayh{height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 15px/1 var(--display);color:var(--ink);border-left:2px solid rgba(22,18,46,.12);transition:background .15s}
+.dayh small{font:800 11px/1 var(--font);opacity:.65;margin-top:3px}
+.dayh.we{background:rgba(255,210,63,.18)}
+.dayh.sel{background:var(--ink);color:#fff}
+.mode-day .dayh{cursor:pointer;animation:glow 1.4s infinite}
+.mode-day .dayh:hover{background:var(--yellow)}
+.dayh.good{background:var(--green)!important;color:#fff} .dayh.bad{background:var(--red)!important;color:#fff;animation:shake .4s}
+.agb{flex:1;min-height:0;display:grid;overflow-y:auto;overflow-x:hidden;position:relative}
+.tcol{position:relative;height:calc(var(--rh)*26)}
+.tcol span{position:absolute;right:6px;transform:translateY(-50%);font:900 11.5px/1 var(--font);opacity:.65;white-space:nowrap}
+.col{position:relative;height:calc(var(--rh)*26);border-left:2px solid rgba(22,18,46,.12);
+  background-image:repeating-linear-gradient(180deg,rgba(22,18,46,.10) 0 1px,transparent 1px calc(var(--rh)*2)),repeating-linear-gradient(180deg,transparent 0 var(--rh),rgba(22,18,46,.05) var(--rh) calc(var(--rh) + 1px),transparent calc(var(--rh) + 1px) calc(var(--rh)*2))}
+.col.we{background-color:rgba(255,210,63,.07)}
+.col.dim{opacity:.45}
+.col.target{background-color:rgba(53,224,255,.10)}
+.mode-place .col,.mode-paint .col.target{cursor:crosshair}
+.evt{position:absolute;left:4px;right:4px;border-radius:9px;background:var(--b);border:2px solid var(--ink);border-left:6px solid var(--c);padding:3px 6px;overflow:hidden;cursor:pointer;
+  display:flex;flex-direction:column;gap:1px;font-weight:800;font-size:12.5px;line-height:1.12;transition:transform .1s,box-shadow .15s;z-index:2}
+.evt:hover{transform:scale(1.02);box-shadow:0 4px 0 rgba(0,0,0,.25);z-index:4}
+.evt .el{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
+.evt.tiny .el{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+.evt .et{font-size:11px;opacity:.7;white-space:nowrap}
+.evt.tiny .et{display:none}
+.evt.tiny{flex-direction:row;align-items:center;padding:1px 5px}
+.mode-event .evt{animation:glow 1.4s infinite}
+.evt.good{background:var(--green);color:#fff;animation:pop .4s}
+.evt.bad{background:var(--red);color:#fff;animation:shake .4s}
+.evt.clash{box-shadow:0 0 0 4px var(--red);animation:shake .45s}
+.evt.sel{box-shadow:0 0 0 4px var(--yellow)}
+.cell{position:absolute;left:3px;right:3px;border-radius:5px;pointer-events:none;z-index:1}
+.cell.paint{background:rgba(47,210,122,.55);border:2px solid #17904f}
+.cell.miss{background:rgba(255,210,63,.6);border:2px dashed #b38a00;animation:pulse .8s 3}
+.cell.extra{background:rgba(255,77,94,.55);border:2px solid #b02535;animation:pulse .8s 3}
+.cell.range{background:rgba(53,224,255,.12);border:2px dashed rgba(36,86,166,.5)}
+.gh{position:absolute;left:3px;right:3px;border-radius:10px;border:3px dashed var(--ink);background:rgba(255,210,63,.55);z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font:900 13px/1.15 var(--display);text-align:center;color:var(--ink);padding:2px}
+.gh small{font:800 11.5px/1.1 var(--font)}
+.gh.placed{border-style:solid;background:rgba(255,210,63,.85);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.gh.ok{background:rgba(47,210,122,.9);border-style:solid;color:#fff;animation:pop .4s}
+.gh.no{background:rgba(255,77,94,.88);border-style:solid;color:#fff;animation:shake .4s}
+.gh .mk{position:absolute;right:4px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:900 14px/1 var(--font)}
+.seg{position:absolute;left:3px;right:3px;z-index:5;pointer-events:none;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font:900 11px/1 var(--display);text-align:center;overflow:hidden}
+.seg.tr{background:repeating-linear-gradient(45deg,rgba(53,224,255,.55) 0 6px,rgba(255,255,255,.6) 6px 12px);border-radius:8px 8px 0 0;border-bottom:0}
+.seg.rv{background:#ffd23f;border-top:2px dashed var(--ink);border-bottom:0}
+.seg.ac{background:rgba(198,255,61,.92);border-radius:0 0 8px 8px}
+.seg.solo{border-radius:8px}
+.seg.no{background:rgba(255,77,94,.85)!important;color:#fff}
+.lanehead{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;font:900 15px/1 var(--display);border-left:2px solid rgba(22,18,46,.12)}
+.lanehead img{width:34px;height:34px;border-radius:10px;border:2px solid var(--ink)}
+.lanehead .mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:900 14px/1 var(--font);color:#fff}
+.lanehead .mk.ok{background:var(--green)} .lanehead .mk.no{background:var(--red)}
+.cmpdays{display:flex;gap:5px;padding:6px 6px 6px 54px;border-bottom:2px solid rgba(22,18,46,.15);flex:none;flex-wrap:wrap}
+.cmpdays button{flex:1;min-width:52px;height:38px;border-radius:11px;background:rgba(22,18,46,.07);font:900 14px/1 var(--display);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cmpdays button small{font:800 10.5px/1 var(--font);opacity:.65;margin-top:2px}
+.cmpdays button:hover{background:rgba(53,224,255,.3)}
+.cmpdays button.sel{background:var(--ink);color:#fff}
+.nowline{position:absolute;left:0;right:0;height:0;border-top:3px solid var(--pink);z-index:7;pointer-events:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:6px 4px 0;font-size:12.5px;font-weight:800;opacity:.9;flex:none}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:16px;height:12px;border-radius:4px;border:2px solid var(--ink)}
+
+/* ---------- Mission ---------- */
+#mission{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.mhead{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line);flex:none}
+.mhead .ic{font-size:30px}
+.mhead .t{font:900 16px/1.15 var(--display)}
+.mhead .s{font-size:13px;font-weight:800;opacity:.75}
+#chat{flex:1 1 auto;min-height:90px;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#chat>*{flex-shrink:0}
+.msg{display:flex;gap:8px;align-items:flex-end;animation:bubIn .25s cubic-bezier(.2,.9,.3,1.3)}
+.msg img{width:40px;height:40px;border-radius:12px;border:2px solid var(--ink);flex:none}
+.msg .bub{max-width:84%;padding:8px 12px;border-radius:16px 16px 16px 5px;background:#fff;color:var(--ink);font-weight:700;font-size:clamp(15px,1.25vw,17px);line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.3);cursor:pointer}
+.msg .bub .who{display:block;font:900 10.5px/1.2 var(--display);opacity:.55;letter-spacing:.05em;text-transform:uppercase;margin-bottom:1px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{background:var(--lime);border-radius:16px 16px 5px 16px}
+.narr{align-self:center;max-width:94%;text-align:center;background:rgba(255,210,63,.12);border:2px dashed var(--yellow);padding:8px 12px;border-radius:14px;font-weight:800;font-size:15.5px;line-height:1.35;animation:bubIn .25s}
+.rule{align-self:stretch;background:rgba(53,224,255,.12);border:2px solid var(--cyan);padding:8px 12px;border-radius:14px;font-weight:800;font-size:15px;line-height:1.35}
+#task{flex:none;max-height:64%;overflow-y:auto;border-top:1px solid var(--line);padding:11px 13px 13px;background:rgba(0,0,0,.16)}
+#task:empty{display:none}
+#task.tall{max-height:78%}
+.consigne{display:flex;align-items:flex-start;gap:9px;font-weight:900;font-size:clamp(15px,1.3vw,17.5px);margin-bottom:10px;line-height:1.28}
+.badge{flex:none;font:900 11px/1 var(--display);letter-spacing:.07em;padding:6px 8px;border-radius:8px;color:var(--ink);margin-top:1px}
+.b-lire{background:var(--cyan)} .b-heure{background:var(--yellow)} .b-dispo{background:var(--lime)} .b-comparer{background:var(--orange)} .b-dire{background:#fff} .b-organiser{background:var(--pink);color:#fff} .b-inviter{background:var(--violet);color:#fff}
+.coach{margin-top:9px;background:rgba(255,77,94,.14);border:2px solid var(--red);border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.4;font-weight:700;animation:bubIn .25s}
+.coach.soft{background:rgba(255,210,63,.12);border-color:var(--yellow)}
+.coach.good{background:rgba(47,210,122,.15);border-color:var(--green)}
+.coach .ct{font:900 14px/1.1 var(--display);color:var(--yellow);margin-bottom:3px}
+.coach.good .ct{color:var(--lime)}
+.coach ul{margin:4px 0 0;padding-left:18px} .coach li{margin:2px 0}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.hintline{font-size:13.5px;font-weight:800;opacity:.75;margin-top:6px}
+/* sélecteur d'heure */
+.tp{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px}
+.tp .spin{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tp .spin button{width:64px;height:34px;border-radius:11px;background:rgba(255,255,255,.14);border:1px solid var(--line);font:900 16px/1 var(--font)}
+.tp .spin button:hover{background:rgba(255,255,255,.26)}
+.tp .val{min-width:64px;height:62px;border-radius:14px;background:#fffdf5;color:var(--ink);border:3px solid var(--ink);display:grid;place-items:center;font:900 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.tp .h{font:900 30px/1 var(--display)}
+.tp .lab{font-size:11px;font-weight:900;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+/* mots à remettre dans l'ordre (identiques à la collection) */
+.slot{min-height:56px;border:3px dashed rgba(255,255,255,.3);border-radius:16px;padding:7px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:9px;background:rgba(255,255,255,.04)}
+.slot:empty::before{content:"Clique sur les mots dans le bon ordre…";opacity:.5;font-weight:700;padding-left:6px}
+.slot.ok{border-color:var(--green);background:rgba(47,210,122,.15)} .slot.bad{border-color:var(--red);background:rgba(255,77,94,.12);animation:shake .4s}
+.bank{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.chip{position:relative;background:#fff;color:var(--ink);border-radius:13px;padding:9px 12px 9px 31px;font:900 clamp(15px,1.3vw,18px)/1 var(--font);box-shadow:0 5px 0 #b6aedb;transition:transform .08s}
+.chip:hover{transform:translateY(-2px)} .chip:active{transform:translateY(3px)}
+.chip .k{position:absolute;left:7px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:6px;background:var(--ink);color:#fff;font:900 12px/20px var(--font);text-align:center}
+.slot .chip{background:var(--lime);box-shadow:0 5px 0 #7db315;padding-left:12px}
+.locked .chip,.locked .ans,.locked .act{pointer-events:none}
+/* activités */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{position:relative;text-align:left;border-radius:14px;background:#fff;color:var(--ink);padding:8px 10px 8px 46px;box-shadow:0 4px 0 #b6aedb;min-height:58px;transition:transform .1s,opacity .2s}
+.act:hover{transform:translateY(-2px)}
+.act .ai{position:absolute;left:8px;top:8px;font-size:26px;line-height:1}
+.act .an{font:900 14.5px/1.1 var(--display)}
+.act .ad{font-size:12px;font-weight:800;opacity:.75;line-height:1.25;margin-top:2px}
+.act.out{opacity:.5;background:#e4e1f2;box-shadow:0 4px 0 #a39bc8}
+.act.out::after{content:"✗";position:absolute;right:8px;top:6px;font:900 20px/1 var(--display);color:var(--red)}
+.act.sel{background:var(--lime);box-shadow:0 4px 0 #7db315}
+.act.sel::after{content:"✓";position:absolute;right:8px;top:6px;font:900 20px/1 var(--display);color:var(--ink)}
+.act.wrong{box-shadow:0 0 0 4px var(--red);animation:shake .4s}
+.actinfo{margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:14px;font-weight:700;line-height:1.45}
+.actinfo b{color:var(--yellow)}
+/* fiche de sortie */
+.fiche{display:flex;flex-direction:column;gap:9px}
+.frow{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.06)}
+.frow .fl{font:900 12.5px/1.15 var(--display);letter-spacing:.03em}
+.frow .fl span{display:block;font-size:20px}
+.frow.ok{background:rgba(47,210,122,.16)} .frow.no{background:rgba(255,77,94,.16);animation:shake .4s}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{height:38px;padding:0 11px;border-radius:11px;background:rgba(255,255,255,.12);border:2px solid transparent;font-weight:900;font-size:14px;color:#fff;display:inline-flex;align-items:center;gap:5px}
+.opt:hover{background:rgba(255,255,255,.22)}
+.opt.sel{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.opt img{width:24px;height:24px;border-radius:7px;border:2px solid var(--ink)}
+.minitp{display:flex;align-items:center;gap:6px}
+.minitp button{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.14);font:900 16px/1 var(--font)}
+.minitp .v{min-width:96px;height:38px;border-radius:10px;background:#fffdf5;color:var(--ink);border:2px solid var(--ink);display:grid;place-items:center;font:900 18px/1 var(--display)}
+.minitp .v.empty{color:#9a93c0;font-size:14px}
+.checks{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.checks div{display:flex;gap:8px;align-items:flex-start;padding:6px 9px;border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.3;background:rgba(255,255,255,.06)}
+.checks div .i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 var(--font);color:#fff}
+.checks div.ok .i{background:var(--green)} .checks div.no .i{background:var(--red)}
+.checks div.no{background:rgba(255,77,94,.12)}
+/* invitation */
+.invline{margin-bottom:9px}
+.invline .il{font:900 12px/1 var(--display);letter-spacing:.06em;opacity:.8;margin-bottom:5px}
+.invline .opts .opt{height:auto;min-height:38px;padding:7px 11px;text-align:left;line-height:1.25}
+.invline.bad .opt.sel{background:var(--red);color:#fff;animation:shake .4s}
+.invline.good .opt.sel{background:var(--green);color:#fff}
+.letter{white-space:pre-wrap;font-family:var(--hand);font-size:17px;line-height:1.5;padding:12px 14px;width:100%;min-height:150px;resize:vertical;border-radius:14px;border:3px solid var(--ink);background:#fffdf5;color:var(--ink);-webkit-user-select:text;user-select:text;outline:none}
+/* aide */
+.helpwrap{width:min(580px,94vw);padding:22px;display:flex;flex-direction:column;gap:12px}
+.helpwrap h2{margin:0;font:900 28px/1 var(--display)}
+.hint{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);border-left:6px solid var(--yellow);font-weight:800;font-size:16.5px;line-height:1.4;animation:bubIn .25s}
+.hint .n{font:900 12px/1 var(--display);letter-spacing:.08em;color:var(--yellow);display:block;margin-bottom:4px}
+/* détail d'une activité de l'agenda */
+#pop{position:fixed;z-index:20;min-width:200px;max-width:280px;padding:10px 13px;border-radius:16px;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 8px 0 rgba(0,0,0,.35);font-weight:800;font-size:15px;line-height:1.35;animation:pop .25s;pointer-events:none}
+#pop .pn{font:900 11px/1 var(--display);letter-spacing:.06em;opacity:.6;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#pop .pn i{width:12px;height:12px;border-radius:4px;border:2px solid var(--ink);display:inline-block}
+#pop .pt{font:900 18px/1.15 var(--display)}
+/* intro / fin de niveau / bilan */
+.modal{width:min(640px,95vw);max-height:94vh;overflow:auto;padding:24px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.modal h2{margin:0;font:900 clamp(28px,4vw,40px)/1.05 var(--display);color:var(--lime);text-shadow:0 4px 0 var(--ink)}
+.modal .kicker{font:900 13px/1 var(--display);letter-spacing:.12em;color:var(--yellow)}
+.modal p{margin:0;font-size:17px;font-weight:700;line-height:1.45}
+.modal .mission{background:rgba(255,255,255,.08);border:2px dashed var(--yellow);border-radius:16px;padding:12px 14px;font-weight:800;font-size:17px;line-height:1.4;text-align:left}
+.modal .avs{display:flex;gap:10px;justify-content:center}
+.modal .avs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:14px}
+.modal .avs img{width:74px;height:74px;border-radius:20px;border:3px solid var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.modal ul.goals{text-align:left;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.modal ul.goals li{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-weight:800;font-size:15px}
+.modal .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.modal .emo{font-size:60px;line-height:1;animation:pop .6s}
+.modal .stars{font-size:44px;letter-spacing:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:16px;padding:11px;text-align:center}
+.stat .v{font:900 26px/1.1 var(--display)} .stat .l{font-size:12px;font-weight:800;opacity:.75;text-transform:uppercase;letter-spacing:.05em}
+.verdict{padding:11px 15px;border-radius:16px;background:rgba(198,255,61,.12);border:2px solid var(--lime);font-weight:800;font-size:16.5px;line-height:1.4}
+.endcard{width:min(960px,96vw);max-height:94vh;overflow:auto;padding:24px 24px 0;text-align:left}
+.endcard .top{text-align:center}
+.endcard h3{margin:18px 0 8px;font:900 19px/1 var(--display)}
+.medal{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:8px 18px;border-radius:999px;font:900 20px/1 var(--display);color:var(--ink);border:3px solid var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.medal.m3{background:linear-gradient(180deg,#fff3a6,#ffd23f)} .medal.m2{background:linear-gradient(180deg,#ffffff,#c9cfe3)} .medal.m1{background:linear-gradient(180deg,#ffd0a8,#e0915a)}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:760px){.badges{grid-template-columns:1fr 1fr}}
+.bdg{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;padding:13px 11px;text-align:center}
+.bdg .i{font-size:36px;line-height:1}
+.bdg .t{font:900 15.5px/1.2 var(--display);margin:6px 0 4px}
+.bdg .d{font-size:13px;font-weight:700;opacity:.85;line-height:1.35}
+.lvrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvrow>div{background:rgba(255,255,255,.07);border-radius:16px;padding:10px;text-align:center;font-weight:800}
+.lvrow .stars{font-size:22px}
+.recap{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.recap li{display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:11px;background:rgba(255,255,255,.06);font-size:14.5px;flex-wrap:wrap}
+.recap li .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none}
+.recap li.ok .ic{background:var(--green)} .recap li.help .ic{background:var(--yellow);color:var(--ink)} .recap li.hard .ic{background:var(--orange);color:var(--ink)}
+.recap li .rs{flex:1;min-width:200px;font-weight:700}
+.recap li .rg{font-size:13px;font-weight:800;opacity:.9}
+.recap li .pt{font:900 14px/1 var(--display);color:var(--yellow);min-width:52px;text-align:right}
+details.rec summary{cursor:pointer;font:900 16px/1 var(--display);padding:8px 0}
+.endbtns{position:sticky;bottom:0;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:16px 0 20px;margin-top:14px;background:linear-gradient(180deg,rgba(22,18,48,0),rgba(22,18,48,.97) 30%)}
+/* toast / bannière / points */
+#toast{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:26;pointer-events:none;opacity:0;text-align:center}
+#toast.show{animation:toast 2.4s ease forwards}
+#toast .in{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:18px;background:var(--lime);color:var(--ink);font:900 19px/1.2 var(--display);box-shadow:0 7px 0 #7db315,0 14px 40px rgba(0,0,0,.4);border:3px solid var(--ink)}
+#banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:27;text-align:center;pointer-events:none;opacity:0;width:96vw}
+#banner.show{animation:banner 1.9s ease forwards}
+#banner .b1{font:900 clamp(38px,6vw,82px)/1 var(--display);font-style:italic;color:#fff;-webkit-text-stroke:3px var(--ink);text-shadow:0 7px 0 var(--ink)}
+#banner .b2{font:900 clamp(18px,2.4vw,26px)/1.2 var(--display);color:var(--lime);text-shadow:0 3px 0 var(--ink);margin-top:6px}
+.plus{position:fixed;z-index:28;pointer-events:none;padding:6px 12px;border-radius:999px;background:var(--yellow);color:var(--ink);font:900 16px/1.1 var(--display);border:3px solid var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.4);white-space:nowrap;animation:plus 1.7s ease forwards}
+.plus.neg{background:#e4e1f2}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:29}
+
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,0)}50%{box-shadow:0 0 0 4px rgba(255,210,63,.9)}}
+@keyframes pulseTab{0%,100%{box-shadow:0 0 0 0 rgba(198,255,61,0)}50%{box-shadow:0 0 0 4px rgba(198,255,61,.9)}}
+@keyframes float{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(-3deg) translateY(-8px)}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes bubIn{0%{opacity:0;transform:translateY(10px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes toast{0%{opacity:0;transform:translateX(-50%) translateY(-20px) scale(.7)}12%{opacity:1;transform:translateX(-50%) scale(1.06)}20%{transform:translateX(-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-16px)}}
+@keyframes banner{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}26%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+@keyframes plus{0%{opacity:0;transform:translateY(12px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.12)}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-28px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;font-size:22px">Active JavaScript pour jouer.</div></noscript>
+
+<div id="hud" class="hidden">
+  <div class="pill lvl" id="hudLvl"></div>
+  <div class="pill" id="hudScoreP" title="Points"><span class="star">★</span><span class="num" id="hudScore">0</span></div>
+  <div class="pill combo hidden" id="hudCombo" title="Réussites du premier coup à la suite">🔥 ×<span id="hudStreak">0</span></div>
+  <div class="prog" title="Progression du niveau"><div class="track"><div class="pfill" id="progFill"></div></div><span class="txt" id="progTxt">0/0</span><span>🎉</span></div>
+  <button class="ibtn wide" id="btnHelp" title="Aide (H)">💡 Aide <span class="kbd">H</span></button>
+  <button class="ibtn" id="btnMusic" title="Musique on/off" aria-label="Musique"></button>
+  <button class="ibtn" id="btnSound" title="Sons on/off" aria-label="Sons"></button>
+  <button class="ibtn" id="btnPause" title="Pause (Échap)" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+</div>
+
+<div id="game" class="hidden">
+  <div class="card" id="agCard"><div class="agtabs" id="agTabs"></div><div class="paper" id="agBody"></div><div class="legend" id="agLegend"></div></div>
+  <div class="card" id="mission"><div class="mhead"><span class="ic" id="mIc">🗓️</span><div><div class="t" id="mTitle"></div><div class="s" id="mSub"></div></div></div><div id="chat" aria-live="polite"></div><div id="task"></div></div>
+</div>
+<div id="pop" class="hidden"></div>
+
+<div id="scrHome" class="screen">
+  <div class="home">
+    <div class="episode">FLE ARCADE</div>
+    <div class="logo"><span class="l1">LE PLANIFICATEUR DE</span><span class="l2">SORTIES</span></div>
+    <div class="tags"><span class="tag">LIRE</span><span class="tag">COMPARER</span><span class="tag">CHOISIR</span><span class="tag">INVITER</span></div>
+    <p class="subtitle">Lis les agendas de tes amis, trouve le moment où tout le monde est libre et organise la sortie parfaite !</p>
+    <div class="levels" id="levels"></div>
+    <p class="subtitle hidden" id="homeBest" style="color:var(--yellow);font-size:17px"></p>
+    <div class="homebtns"><button class="btn ghost small" id="btnReset">↺ Effacer ma progression</button></div>
+  </div>
+</div>
+<div id="scrIntro" class="screen dim hidden"><div class="card modal" id="introCard"></div></div>
+<div id="scrLevelEnd" class="screen dim hidden"><div class="card modal" id="lvEndCard"></div></div>
+<div id="scrEnd" class="screen dim hidden"><div class="card endcard" id="endCard"></div></div>
+<div id="scrHelp" class="screen dim hidden"><div class="card helpwrap"><h2>💡 Aide</h2><div id="helpBody"></div>
+  <div class="row"><button class="btn ghost small" id="helpMore">Un autre indice (−10 ★)</button><span class="grow"></span><button class="btn primary small" id="helpClose">Merci ! <span class="kbd">H</span></button></div></div></div>
+<div id="scrPause" class="screen dim hidden"><div class="card modal"><h2>PAUSE</h2>
+  <button class="btn primary" id="pResume">▶ REPRENDRE <span class="kbd">Échap</span></button>
+  <button class="btn ghost" id="pRestart">↻ Recommencer ce niveau</button><button class="btn ghost" id="pHome">Accueil (la progression est sauvegardée)</button></div></div>
+<div id="scrConfirm" class="screen dim hidden"><div class="card modal"><h2>EFFACER ?</h2><p>Toute ta progression (niveaux, étoiles, record) sera effacée.</p>
+  <div class="btns"><button class="btn primary" id="cYes">Oui, effacer</button><button class="btn ghost" id="cNo">Annuler</button></div></div></div>
+
+<div id="toast"><div class="in" id="toastIn"></div></div>
+<div id="banner"><div class="b1" id="bannerT"></div><div class="b2" id="bannerS"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   1. OUTILS ET HEURES
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const frTypo=s=>String(s).replace(/ ([?!:;»])/g,' $1').replace(/« /g,'« ');
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const H=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+(m||0);};            /* "16:30" → 990 minutes */
+const fmt=m=>{const h=Math.floor(m/60),mm=m%60;return mm?`${h} h ${String(mm).padStart(2,'0')}`:`${h} h`;};   /* 990 → "16 h 30" */
+const durTxt=m=>m%60?`${Math.floor(m/60)} h ${m%60}`:`${m/60} heure${m>60?'s':''}`;
+const START=H('8:00'),END=H('21:00'),ROWS=(END-START)/30;
+const DAYS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const SHORT=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* =====================================================================
+   2. PERSONNAGES (mêmes tracés que les jeux précédents)
+   ===================================================================== */
+const PEOPLE={
+  kiko:{name:'Kiko',tab:'Moi (Kiko)',col:'#35e0ff',bg:'#d3f6ff',pr:'tu'},
+  mina:{name:'Mina',tab:'Mina',col:'#ff3d81',bg:'#ffd6e5',pr:'elle'},
+  sarah:{name:'Sarah',tab:'Sarah',col:'#ff8a3d',bg:'#ffe2cc',pr:'elle'},
+  adam:{name:'Adam',tab:'Adam',col:'#9b6bff',bg:'#e7ddff',pr:'il'}
+};
+const CHARS={
+  kiko:{name:'Kiko',col:'#35e0ff'},
+  mina:{name:'Mina',skin:'#c98e65',shirt:'#ff3d81',hair:'#1a1210',style:'bun',col:'#ff3d81'},
+  sarah:{name:'Sarah',skin:'#e8b48a',shirt:'#ff8a3d',hair:'#5a3220',style:'long',col:'#ff8a3d'},
+  adam:{name:'Adam',skin:'#f5c29a',shirt:'#9b6bff',hair:'#c4622a',style:'curly',col:'#9b6bff'}
+};
+let ctx=null;const T={time:1};const INK='#16122e',OUT='#1b1530';
+function circ(x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}}
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function fs(f,s,lw){ctx.fillStyle=f;ctx.fill();ctx.strokeStyle=s||INK;ctx.lineWidth=lw||3;ctx.stroke();}
+function starPath(x,y,r,n,inner){ctx.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,r2=i%2?r*(inner||.45):r;ctx.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2);}ctx.closePath();}
+function text(t,x,y,size,col,stroke,align){ctx.font=`900 ${size}px ${FONT}`;ctx.textAlign=align||'center';ctx.textBaseline='middle';if(stroke){ctx.lineWidth=stroke;ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.strokeText(t,x,y);}ctx.fillStyle=col;ctx.fillText(t,x,y);}
+function withCtx(c,fn){const o=ctx;ctx=c;try{fn();}finally{ctx=o;}}
+const COL={skin:'#f5c29a',skinS:'#dfa47a',hood:'#ff5a36',hoodS:'#d23f1d',pants:'#2f3460',pantsS:'#22264a',shoe:'#ffffff',sole:'#35e0ff',cap:'#18c9a8',capS:'#0f9a80',hair:'#3b2a20',mouth:'#7a1f2b'};
+function limb(x0,y0,a,k,l1,l2,col,w){const x1=x0+Math.sin(a)*l1,y1=y0+Math.cos(a)*l1,a2=a-k,x2=x1+Math.sin(a2)*l2,y2=y1+Math.cos(a2)*l2;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=OUT;ctx.lineWidth=w+5;ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();return [x2,y2,a2];}
+function drawLeg(x,y,L,back){const [fx,fy,a2]=limb(x,y,L.a,L.k,15,14,back?COL.pantsS:COL.pants,9);ctx.save();ctx.translate(fx,fy);ctx.rotate(-a2);ctx.beginPath();ctx.ellipse(4,-1,10,6,0,0,7);
+  ctx.fillStyle=back?'#d6daf0':COL.shoe;ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle=COL.sole;ctx.fillRect(-5,2.5,18,2.5);ctx.restore();}
+function drawArm(x,y,A,back){const [hx,hy]=limb(x,y,A.a,A.k,13,12,back?COL.hoodS:COL.hood,8);circ(hx,hy,5.2,back?COL.skinS:COL.skin,OUT,2.5);}
+function drawBody(b){circ(-10,-64+b,10,COL.hoodS,OUT,3);rr(-16,-70+b,32,42,13);ctx.fillStyle=COL.hood;ctx.fill();
+  ctx.save();rr(-16,-70+b,32,42,13);ctx.clip();ctx.fillStyle='#ffd23f';ctx.fillRect(-16,-49+b,32,5);ctx.fillStyle=COL.hoodS;ctx.fillRect(-16,-34+b,32,8);ctx.restore();
+  rr(-16,-70+b,32,42,13);ctx.strokeStyle=OUT;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=COL.hoodS;ctx.lineWidth=2;line(8,-66+b,8,-36+b);}
+function drawFace(hx,hy,e,talk){const ex1=hx+5,ex2=hx+14,ey=hy+1;const blink=(e==='normal'||e==='focus')&&(T.time%3.3)<.12;ctx.lineCap='round';ctx.strokeStyle=OUT;
+  const blush=()=>{ctx.fillStyle='rgba(255,90,120,.45)';ctx.beginPath();ctx.ellipse(hx+16,hy+7,3.6,2.4,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(hx+1,hy+7,3,2.2,0,0,7);ctx.fill();};
+  if(e==='happy'){ctx.lineWidth=2.8;for(const ex of [ex1,ex2]){ctx.beginPath();ctx.arc(ex,ey+2,4,Math.PI*1.1,Math.PI*1.9);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(hx+4,hy+8);ctx.quadraticCurveTo(hx+11,hy+19,hx+18,hy+7);ctx.closePath();ctx.fillStyle=COL.mouth;ctx.fill();ctx.lineWidth=2;ctx.stroke();blush();return;}
+  const big=e==='surprise';
+  for(const ex of [ex1,ex2]){if(blink){ctx.lineWidth=2.4;line(ex-4,ey,ex+4,ey);continue;}ctx.beginPath();ctx.ellipse(ex,ey,big?5:4.4,big?6.6:5.8,0,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=1.8;ctx.stroke();
+    const px=ex+(e==='focus'?2:1.3),py=ey+(e==='focus'?1.4:e==='think'?-1.6:.4);circ(px,py,big?1.8:2.8,OUT);circ(px+.9,py-1.1,.9,'#fff');}
+  ctx.lineWidth=2.6;
+  if(e==='focus'||e==='think'){line(ex1-4,ey-9,ex1+3,ey-6.5);line(ex2-3,ey-6.5,ex2+4,ey-9);}else if(big){line(ex1-3,ey-11,ex1+3,ey-12);line(ex2-3,ey-12,ex2+3,ey-11);}else{line(ex1-3,ey-9,ex1+3,ey-10);line(ex2-3,ey-10,ex2+3,ey-9);}
+  if(big||talk){ctx.beginPath();ctx.ellipse(hx+11,hy+11.5,big?3:3.5,big?4:3.2,0,0,7);ctx.fillStyle=COL.mouth;ctx.fill();ctx.lineWidth=1.8;ctx.stroke();}
+  else if(e==='focus'||e==='think')line(hx+8,hy+11,hx+15,hy+10);
+  else{ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(hx+11,hy+7,5,.15*Math.PI,.85*Math.PI);ctx.stroke();blush();}}
+function drawHead(hx,hy,e,talk){ctx.strokeStyle=OUT;ctx.lineWidth=7;ctx.beginPath();ctx.arc(hx-1,hy+12,12,.15*Math.PI,.9*Math.PI);ctx.stroke();ctx.strokeStyle='#3b3560';ctx.lineWidth=4;ctx.stroke();
+  circ(hx-12,hy+17,4.5,'#ff3d81',OUT,2);circ(hx+10,hy+20,4.5,'#ff3d81',OUT,2);circ(hx,hy,19,COL.skin,OUT,3);
+  ctx.fillStyle=COL.hair;ctx.beginPath();ctx.ellipse(hx-10,hy-5,9,9,-.4,0,7);ctx.fill();circ(hx-6,hy+3,5,COL.skinS,OUT,2.5);
+  ctx.beginPath();ctx.arc(hx,hy-6,19.5,Math.PI*1.02,Math.PI*1.98);ctx.closePath();ctx.fillStyle=COL.cap;ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(hx+6,hy-17,6,3,.3,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(hx-21,hy-8,12,4.5,.15,0,7);ctx.fillStyle=COL.capS;ctx.fill();ctx.lineWidth=2.5;ctx.stroke();circ(hx,hy-25,3,COL.capS,OUT,2);
+  ctx.fillStyle=COL.hair;ctx.beginPath();ctx.moveTo(hx+6,hy-7);ctx.lineTo(hx+11,hy-2);ctx.lineTo(hx+13,hy-7);ctx.lineTo(hx+18,hy-3);ctx.lineTo(hx+18,hy-8);ctx.closePath();ctx.fill();drawFace(hx,hy,e,talk);}
+/* Kiko : marche (pose « walk ») ou attente, orienté à gauche/droite */
+function drawKiko(x,y,sc,face,walkT,moving,expr,talk){
+  const ph=walkT,t=T.time;let L1,L2,A1,A2,b;
+  if(moving){const s=Math.sin(ph),c=Math.cos(ph);L1={a:s*.6,k:Math.max(0,c)*1+.1};L2={a:-s*.6,k:Math.max(0,-c)*1+.1};A1={a:-s*.7,k:-1};A2={a:s*.7,k:-1};b=-Math.abs(Math.cos(ph))*2.4;}
+  else{L1={a:.14,k:.06};L2={a:-.12,k:.06};A1={a:.32+Math.sin(t*2)*.05,k:-.7};A2={a:-.25,k:-.5};b=Math.sin(t*3)*1.2;}
+  ctx.save();ctx.translate(x,y);ctx.scale(sc*face,sc);
+  drawLeg(-3,-34+b,L2,true);drawArm(-2,-60+b,A2,true);drawBody(b);drawLeg(3,-34+b,L1,false);drawHead(3,-87+b,expr,talk);drawArm(5,-60+b,A1,false);ctx.restore();}
+/* Personnages secondaires (style des jeux précédents), regardent vers la gauche par défaut */
+function drawPerson(c,x,y,sc,face,o){
+  o=o||{};const t=T.time,b=Math.sin(t*2.2+x)*1.2,e=o.expr||'normal',talk=o.talk&&Math.sin(t*22)>0,jump=o.jump?Math.abs(Math.sin(o.jump*Math.PI*2))*18:0;
+  ctx.save();ctx.translate(x,y-jump*sc);ctx.scale(sc*face,sc);
+  const legL=c.adult?17:14;
+  for(const lx of [-6,6]){limb(lx,-30-(legL-14)*2,0,0,legL,legL-1,c.adult?'#2f3460':'#2f3460',8);ctx.beginPath();ctx.ellipse(lx-3,-2,9,5,0,0,7);fs(c.adult?'#2a2440':'#fff',OUT,2.5);}
+  const up=c.adult?-6:0;
+  ctx.translate(0,up);
+  {const [hx,hy]=limb(10,-60+b,.2,.3,12,11,c.shirt,8);circ(hx,hy,5,c.skin,OUT,2.5);}
+  if(c.style==='long'){rr(-20,-104+b,40,50,16);fs(c.hair,OUT,3);}
+  rr(-15,-68+b,30,40,12);fs(c.shirt,OUT,3);
+  if(c.adult){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(-6,-68+b);ctx.lineTo(0,-58+b);ctx.lineTo(6,-68+b);ctx.fill();}
+  circ(0,-86+b,18,c.skin,OUT,3);const hy=-86+b;
+  if(c.style==='bun'){ctx.beginPath();ctx.arc(0,hy-2,18.5,Math.PI*1.05,Math.PI*1.95);ctx.closePath();fs(c.hair,OUT,2.5);circ(2,hy-22,8,c.hair,OUT,2.5);}
+  else if(c.style==='curly'){for(let k=0;k<7;k++){const a=Math.PI*(1+k/6);circ(Math.cos(a)*16,hy-2+Math.sin(a)*16,7,c.hair);}}
+  else if(c.style==='long'){ctx.beginPath();ctx.arc(0,hy-3,18.5,Math.PI*1.05,Math.PI*1.95);ctx.closePath();fs(c.hair,OUT,2.5);}
+  else{ctx.beginPath();ctx.arc(0,hy-4,18.5,Math.PI*1.1,Math.PI*1.9);ctx.closePath();fs(c.hair,OUT,2.5);}
+  ctx.strokeStyle=OUT;ctx.lineCap='round';
+  if(e==='happy'){ctx.lineWidth=2.6;for(const ex of [-4,-13]){ctx.beginPath();ctx.arc(ex,hy+3,3.8,Math.PI*1.1,Math.PI*1.9);ctx.stroke();}}
+  else for(const ex of [-4,-13]){ctx.beginPath();ctx.ellipse(ex,hy+1,4,5.4,0,0,7);fs('#fff',OUT,1.6);circ(ex-1.3,hy+(e==='think'?-1.5:1.5),2.5,OUT);}
+  if(c.glasses){ctx.lineWidth=2;ctx.strokeStyle=OUT;circ(-4,hy+1,6.5,null,OUT,2);circ(-13,hy+1,6.5,null,OUT,2);line(-7.5,hy,-9.5,hy);}
+  ctx.lineWidth=2.4;
+  if(e==='sad'){line(-16,hy-9,-10,hy-7);line(-8,hy-7,-1,hy-9);}else if(e==='think'){line(-16,hy-9,-10,hy-10);line(-8,hy-11,-1,hy-8);}
+  if(c.mustache){ctx.fillStyle=c.hair;ctx.beginPath();ctx.ellipse(-9,hy+7,7,2.6,0,0,7);ctx.fill();}
+  if(talk){ctx.beginPath();ctx.ellipse(-9,hy+10.5,3.5,3.2,0,0,7);ctx.fillStyle='#7a1f2b';ctx.fill();ctx.stroke();}
+  else if(e==='happy'){ctx.beginPath();ctx.moveTo(-15,hy+8);ctx.quadraticCurveTo(-9,hy+17,-3,hy+8);ctx.closePath();ctx.fillStyle='#7a1f2b';ctx.fill();ctx.lineWidth=2;ctx.stroke();}
+  else if(e==='sad'){ctx.beginPath();ctx.arc(-9,hy+14,5,Math.PI*1.15,Math.PI*1.85);ctx.stroke();}
+  else if(e==='think'){ctx.beginPath();ctx.ellipse(-8,hy+11,2.2,2.6,0,0,7);ctx.stroke();}
+  else{ctx.beginPath();ctx.arc(-9,hy+7,5,.15*Math.PI,.85*Math.PI);ctx.stroke();}
+  if(e!=='sad'){ctx.fillStyle='rgba(255,90,120,.4)';ctx.beginPath();ctx.ellipse(-16,hy+7,3.4,2.2,0,0,7);ctx.fill();}
+  const A1=o.jump?{a:-2.6,k:.3}:e==='think'?{a:-1.9,k:1.9}:{a:-.2,k:-.3};{const [hx,hy2]=limb(-10,-60+b,A1.a,A1.k,12,11,c.shirt,8);circ(hx,hy2,5,c.skin,OUT,2.5);}
+  ctx.restore();
+}
+const AVC={};
+function avatar(who,expr){const key=who+(expr||'');if(AVC[key])return AVC[key];const cv=document.createElement('canvas');cv.width=cv.height=200;const p=cv.getContext('2d');ctx=p;const c=CHARS[who];
+  const g=p.createLinearGradient(0,0,0,200);g.addColorStop(0,c.col);g.addColorStop(1,'#16122e');p.fillStyle=g;p.fillRect(0,0,200,200);
+  p.fillStyle='rgba(255,255,255,.13)';for(let i=0;i<5;i++){p.beginPath();p.arc(24+i*40,30+(i%2)*26,12,0,7);p.fill();}
+  p.save();if(who==='kiko'){p.translate(88,100+86*2.6);p.scale(2.6,2.6);drawHead(3,-87,expr||'happy',false);}else{p.translate(112,100+86*2.6);p.scale(2.6,2.6);drawPerson(c,0,0,1,1,{expr:expr||'happy'});}p.restore();
+  return AVC[key]=cv.toDataURL();}
+
+/* =====================================================================
+   3. DONNÉES
+   Un événement : "jour hh:mm-hh:mm|icône|texte". Les jours : lun mar mer jeu ven sam dim.
+   ===================================================================== */
+const DK=['lun','mar','mer','jeu','ven','sam','dim'];
+function week(lines){return lines.map(s=>{const [w,i,l]=s.split('|');const [d,r]=w.trim().split(' ');const [a,b]=r.split('-');return {d:DK.indexOf(d),a:H(a),b:H(b),i,l};});}
+
+/* ---------- Niveau 1 : Kiko et Mina ---------- */
+const W1={
+ mina:week(['lun 8:30-16:30|🏫|Cours','lun 17:30-18:30|📚|Devoirs','mar 8:30-17:00|🏫|Cours','mer 8:30-12:00|🏫|Cours','mer 13:30-16:00|🎭|Atelier théâtre',
+   'jeu 8:30-16:30|🏫|Cours','jeu 17:00-19:00|💃|Danse','ven 8:30-15:30|🏫|Cours','sam 10:00-12:00|🛒|Courses avec maman','sam 14:00-20:00|🎂|Anniversaire de sa cousine','dim 12:00-15:00|🍲|Repas en famille']),
+ kiko:week(['lun 8:30-16:30|🏫|Cours','mar 8:30-16:30|🏫|Cours','mar 17:30-19:00|⚽|Foot','mer 8:30-12:00|🏫|Cours','jeu 8:30-16:30|🏫|Cours','ven 8:30-16:00|🏫|Cours','sam 10:00-12:00|⚽|Match de foot'])
+};
+/* ---------- Niveau 2 : Kiko, Sarah et Adam ---------- */
+const W2={
+ kiko:week(['lun 8:30-16:30|🏫|Cours','lun 17:00-18:00|📚|Devoirs','mar 8:30-16:30|🏫|Cours','mar 17:30-19:00|⚽|Foot','mer 8:30-12:00|🏫|Cours','mer 15:30-17:00|🦷|Dentiste',
+   'jeu 8:30-17:00|🏫|Cours','ven 8:30-16:00|🏫|Cours','sam 9:00-12:00|🧹|Aider à la maison','dim 12:30-17:00|👵|Repas chez mamie']),
+ sarah:week(['lun 8:30-16:30|🏫|Cours','lun 17:00-18:30|🎸|Guitare','mar 8:30-16:30|🏫|Cours','mer 8:30-12:00|🏫|Cours','jeu 8:30-16:30|🏫|Cours','jeu 17:00-18:00|📚|Bibliothèque',
+   'ven 8:30-16:00|🏫|Cours','ven 16:30-19:30|👶|Garder son petit frère','sam 10:00-11:30|🏊|Natation','sam 14:00-19:00|🎂|Anniversaire de mamie','dim 14:00-18:00|🚗|Visite chez sa tante']),
+ adam:week(['lun 8:30-16:30|🏫|Cours','lun 17:30-19:00|🏀|Basket','mar 8:30-17:00|🏫|Cours','mer 8:30-12:00|🏫|Cours','mer 14:00-16:30|✏️|Cours de soutien',
+   'jeu 8:30-16:30|🏫|Cours','ven 8:30-16:00|🏫|Cours','ven 17:00-18:30|🏀|Basket','sam 9:00-17:00|🏆|Tournoi de basket','dim 8:00-11:00|😴|Grasse matinée'])
+};
+/* ---------- Niveau 3 : semaine du lundi 7 au dimanche 13 décembre ---------- */
+const W3={
+ kiko:week(['lun 8:30-16:30|🏫|Cours','mar 8:30-16:30|🏫|Cours','mar 17:30-19:00|⚽|Foot','mer 8:30-12:00|🏫|Cours','jeu 8:30-17:00|🏫|Cours','ven 8:30-16:00|🏫|Cours',
+   'sam 9:00-12:00|⚽|Match de foot','dim 12:00-15:00|👵|Repas chez mamie']),
+ sarah:week(['lun 8:30-16:30|🏫|Cours','lun 17:00-18:30|🎸|Guitare','mar 8:30-16:30|🏫|Cours','mer 8:30-12:00|🏫|Cours','mer 13:00-16:00|👶|Garder son petit frère',
+   'jeu 8:30-16:30|🏫|Cours','jeu 17:00-18:00|📚|Bibliothèque','ven 8:30-16:00|🏫|Cours','ven 16:30-19:30|👶|Garder son petit frère','sam 10:00-11:30|🏊|Natation','dim 10:00-16:00|🚗|Visite en famille']),
+ adam:week(['lun 8:30-16:30|🏫|Cours','lun 17:30-19:00|🏀|Basket','mar 8:30-17:00|🏫|Cours','mer 8:30-12:00|🏫|Cours','mer 14:00-16:00|🏀|Basket','jeu 8:30-16:30|🏫|Cours',
+   'ven 8:30-16:00|🏫|Cours','ven 17:00-18:30|🏀|Basket','sam 9:00-13:00|🏆|Tournoi de basket','dim 8:00-11:00|😴|Grasse matinée']),
+ mina:week(['lun 8:30-16:30|🏫|Cours','mar 8:30-17:00|🏫|Cours','mer 8:30-12:00|🏫|Cours','mer 13:30-16:00|🎭|Atelier théâtre','jeu 8:30-16:30|🏫|Cours','jeu 17:00-19:00|💃|Danse',
+   'ven 8:30-15:30|🏫|Cours','sam 10:00-12:00|🛒|Courses avec maman','sam 14:30-18:00|🎂|Anniversaire de sa cousine','dim 12:00-15:00|🍲|Repas en famille'])
+};
+/* Activités du niveau 3 : jours d'ouverture, horaires (ou séances), durée, trajet en bus, prix, lieu */
+const ACTS=[
+ {k:'cine',i:'🎬',n:'Cinéma',art:'au cinéma',days:[0,1,2,3,4,5,6],sessions:['14:00','17:30','20:00'],dur:120,trajet:15,prix:7,lieu:'du cinéma'},
+ {k:'bowling',i:'🎳',n:'Bowling',art:'au bowling',days:[2,5,6],open:['14:00','20:00'],dur:90,trajet:30,prix:6,lieu:'du bowling'},
+ {k:'piscine',i:'🏊',n:'Piscine',art:'à la piscine',days:[0,1,2,3,4,5,6],open:['10:00','19:00'],dur:90,trajet:15,prix:0,lieu:'de la piscine'},
+ {k:'patinoire',i:'⛸️',n:'Patinoire',art:'à la patinoire',days:[2,5,6],open:['10:00','18:00'],dur:90,trajet:15,prix:5,lieu:'de la patinoire'},
+ {k:'parc',i:'🌳',n:'Parc des Lilas',art:'au parc',days:[0,1,2,3,4,5,6],open:['9:00','17:00'],dur:90,trajet:15,prix:0,lieu:'du parc'},
+ {k:'centre',i:'🛍️',n:'Centre commercial',art:'au centre commercial',days:[0,1,2,3,4,5],open:['10:00','20:00'],dur:120,trajet:30,prix:0,lieu:'du centre commercial'},
+ {k:'concert',i:'🎤',n:'Concert',art:'au concert',days:[5],sessions:['20:00'],dur:120,trajet:30,prix:10,lieu:'de la salle de concert'},
+ {k:'marche',i:'🎄',n:'Marché de Noël',art:'au marché de Noël',days:[0,1,2,3,4,5,6],open:['11:00','21:00'],dur:120,trajet:15,prix:0,lieu:'du marché de Noël'}
+].map(a=>Object.assign(a,{ses:a.sessions?a.sessions.map(H):null,o:a.open?H(a.open[0]):null,c:a.open?H(a.open[1]):null}));
+function actHours(a){const d=a.days.length===7?'tous les jours':a.days.length===6?'du lundi au samedi':a.days.map(x=>DAYS[x]).join(', ').replace(/, ([^,]*)$/,' et $1');
+  return a.ses?`${cap(d)} · séances à ${a.ses.map(fmt).join(', ').replace(/, ([^,]*)$/,' et $1')}`:`${cap(d)} · de ${fmt(a.o)} à ${fmt(a.c)}`;}
+const RULE_MEET=15;   /* rendez-vous devant l'entrée 15 minutes avant le début */
+const MINA_HOME=H('19:00');
+
+/* ---------- Les trois niveaux : étapes ----------
+   talk : messages (qui, texte) · task : activité · after : messages après la réussite
+   Types : day (cliquer un jour) · event (cliquer une activité) · time (régler une heure) · paint (colorier) · place (placer une sortie)
+           build (mots dans l'ordre) · filter (écarter des activités) · plan (fiche de sortie) · invite (invitation) */
+const LEVELS=[
+{n:1,title:'Mon agenda',ic:'🗓️',who:['kiko','mina'],week:W1,dates:null,compare:false,
+ mission:'Mina veut aller au cinéma mercredi. Lis son agenda et vérifie si la sortie est possible.',
+ goals:['Lire un agenda : les jours, les heures, les activités','Trouver quand une personne est libre','Placer une sortie dans un agenda'],
+ steps:[
+  {talk:[['mina','Salut Kiko ! Mercredi, je voudrais aller au cinéma. Tu viens avec moi ? 🎬'],['kiko','Bonne idée ! Je regarde ton agenda.']],
+   task:{type:'day',skill:'lire',person:'mina',ok:2,ask:'Mina parle de mercredi. Clique sur MERCREDI dans son agenda.',
+     hints:['Il faut trouver le bon jour en haut de l’agenda.','Les jours sont écrits en haut : lun., mar., mer.…','« mer. », c’est mercredi : le 3e jour de la semaine.']}},
+  {task:{type:'event',skill:'lire',person:'mina',ok:{d:2,l:'Atelier théâtre'},ask:'Qu’est-ce que Mina fait mercredi après-midi ? Clique sur l’activité.',
+     sameDay:'Ça, c’est le matin. L’après-midi commence à 12 h : regarde plus bas.',
+     hints:['Regarde la colonne de mercredi.','L’après-midi, c’est après 12 h : regarde le bas de la colonne.','Clique sur le bloc avec le masque 🎭.']},
+   after:[['mina','Oui ! Le mercredi après-midi, j’ai mon atelier théâtre.']]},
+  {task:{type:'time',skill:'heures',person:'mina',ok:H('16:00'),init:H('12:00'),step:30,ask:'À quelle heure Mina termine-t-elle son atelier théâtre mercredi ?',
+     why:{[H('13:30')]:'13 h 30, c’est le début de l’atelier. On cherche la fin.'},
+     hints:['On cherche l’heure de la fin de l’atelier.','Clique sur le bloc « Atelier théâtre » : l’heure de fin est écrite.','L’atelier dure de 13 h 30 à… ? Règle cette heure avec les flèches.']},
+   after:[['mina','Mercredi, je termine à 16 h.']]},
+  {task:{type:'paint',skill:'dispo',person:'mina',d:2,range:[H('12:00'),H('20:00')],ask:'Colorie en vert les moments où Mina est LIBRE mercredi, entre 12 h et 20 h. Clique sur les cases (ou glisse).',
+     hints:['Libre = sans activité dans l’agenda.','Entre 12 h et 20 h, Mina a une seule activité : l’atelier théâtre.','Colorie avant 13 h 30 et après 16 h.']}},
+  {talk:[['mina','La séance de cinéma commence à 17 h. Je peux venir ?']],
+   task:{type:'build',skill:'proposer',ask:'La séance commence à 17 h. Est-ce que Mina peut venir ? Construis la réponse.',chips:['oui','elle est libre','à partir de','16 h','non','occupée','17 h'],
+     ans:[{seq:['oui','elle est libre','à partir de','16 h'],text:'Oui, elle est libre à partir de 16 h.'}],fb:'Mina termine à 16 h : elle est libre à partir de 16 h.',
+     hints:['Mina termine son atelier à 16 h. Et le film commence à 17 h.','Elle peut venir ! La phrase commence par « Oui ».','Oui, elle est libre à partir de… ?']}},
+  {talk:[['kiko','Et moi ? Je dois regarder mon agenda.']],
+   task:{type:'place',skill:'dispo',view:'person',person:'kiko',persons:['kiko','mina'],act:{i:'🎬',l:'Cinéma'},dur:120,days:[2],sessions:[H('17:00')],
+     ask:'Le film commence à 17 h et dure 2 heures. Place la séance dans TON agenda : mercredi, à 17 h.',
+     hints:['Clique sur l’onglet de ton agenda (Moi), colonne mercredi.','Le bloc jaune suit ta souris. Il dure 2 heures.','Mets le haut du bloc sur la ligne de 17 h, colonne « mer. », puis clique et vérifie.']},
+   after:[['kiko','Mercredi, je suis libre l’après-midi : c’est parfait !']]},
+  {talk:[['mina','Alors, tu es libre mercredi ?']],
+   task:{type:'build',skill:'proposer',ask:'Réponds à Mina.',chips:['oui','je suis','libre','mercredi','après-midi','occupé','samedi','matin'],
+     ans:[{seq:['oui','je suis','libre','mercredi','après-midi'],text:'Oui, je suis libre mercredi après-midi !'}],fb:'Pour dire sa disponibilité : « Je suis libre + jour + moment ».',
+     hints:['Tu es libre mercredi après-midi.','La phrase commence par « Oui, je suis… ».','Oui, je suis libre + le jour + le moment de la journée.']},
+   after:[['mina','Super ! 😀 Et samedi, on va à la patinoire ? ⛸️'],['kiko','Attends, je regarde ton agenda…']]},
+  {task:{type:'event',skill:'lire',person:'mina',ok:{d:5,l:'Anniversaire de sa cousine'},ask:'Samedi après-midi, Mina n’est pas libre. Pourquoi ? Clique sur l’activité.',
+     sameDay:'Ça, c’est samedi matin. Regarde l’après-midi.',
+     hints:['Regarde la colonne de samedi.','L’après-midi, c’est après 12 h.','Clique sur le bloc avec le gâteau 🎂.']}},
+  {task:{type:'build',skill:'proposer',ask:'Complète la réponse de Mina.',chips:['désolée','je ne suis pas','disponible','samedi','je suis','mercredi','libre'],
+     ans:[{seq:['désolée','je ne suis pas','disponible','samedi'],text:'Désolée, je ne suis pas disponible samedi.'},{seq:['désolée','je ne suis pas','libre','samedi'],text:'Désolée, je ne suis pas libre samedi.'}],
+     fb:'Pour refuser : « Désolée, je ne suis pas disponible + jour ».',hints:['Mina n’est pas libre samedi : elle refuse.','La phrase commence par « Désolée ».','Désolée, je ne suis pas… samedi.']},
+   after:[['mina','Désolée, je ne suis pas disponible samedi : c’est l’anniversaire de ma cousine.'],['kiko','Et vendredi ?']]},
+  {task:{type:'time',skill:'heures',person:'mina',ok:H('15:30'),init:H('12:00'),step:30,ask:'Vendredi, Mina termine les cours à quelle heure ?',
+     hints:['Regarde la colonne de vendredi.','Clique sur le bloc « Cours » de vendredi pour voir l’heure.','Les cours finissent en milieu d’après-midi : entre 15 h et 16 h.']},
+   after:[['mina','Vendredi, je termine les cours à 15 h 30.'],['kiko','Bon, alors : cinéma mercredi à 17 h ! 🎬'],['mina','À mercredi ! 😀']]}
+ ]},
+{n:2,title:'Trouver un créneau commun',ic:'⚖️',who:['kiko','sarah','adam'],week:W2,dates:null,compare:true,
+ mission:'Organise des sorties avec Sarah et Adam. Compare vos trois agendas pour trouver un moment où vous êtes tous libres.',
+ goals:['Comparer trois agendas','Trouver un créneau commun','Expliquer ton choix'],
+ steps:[
+  {talk:[['sarah','Salut Kiko ! Le nouveau film de super-héros sort mercredi ! 🎬'],['adam','La séance est à 17 h 30. On y va tous les trois ?'],['kiko','Je regarde nos agendas !']],
+   task:{type:'event',skill:'lire',person:'adam',ok:{d:2,l:'Cours de soutien'},ask:'Ouvre l’agenda d’Adam. Qu’est-ce qu’il fait mercredi après-midi ? Clique sur l’activité.',
+     sameDay:'Ça, c’est le matin. Regarde après 12 h.',hints:['Clique sur l’onglet « Adam ».','Regarde la colonne de mercredi, après 12 h.','Clique sur le bloc avec le crayon ✏️.']}},
+  {task:{type:'time',skill:'heures',person:'adam',ok:H('16:30'),init:H('12:00'),step:30,ask:'Mercredi, Adam est libre à partir de quelle heure ?',
+     why:{[H('14:00')]:'14 h, c’est le début du cours de soutien. Adam est occupé de 14 h à… ?'},
+     hints:['Adam est libre après son cours de soutien.','Clique sur le bloc « Cours de soutien » pour voir l’heure de fin.','Le cours de soutien finit à 16 h 30.']},
+   after:[['adam','Mercredi, je suis libre après 16 h 30.']]},
+  {task:{type:'time',skill:'heures',person:'kiko',ok:H('17:00'),init:H('12:00'),step:30,ask:'Et toi ? Mercredi, tu es libre à partir de quelle heure ?',
+     why:{[H('15:30')]:'15 h 30, c’est le début du rendez-vous chez le dentiste.',[H('12:00')]:'À 12 h, tu as fini les cours… mais regarde l’après-midi : tu as un rendez-vous.'},
+     hints:['Ouvre ton agenda (onglet « Moi »).','Mercredi après-midi, tu vas chez le dentiste.','Tu es occupé de 15 h 30 à 17 h.']},
+   after:[['kiko','Mercredi, je suis occupé de 15 h 30 à 17 h. Après, je suis libre !']]},
+  {task:{type:'build',skill:'proposer',ask:'Demande à Sarah quand elle est libre.',chips:['quand','es-tu','libre','où','à quelle heure','vas-tu'],
+     ans:[{seq:['quand','es-tu','libre'],text:'Quand es-tu libre ?'}],q:1,fb:'Pour demander un moment : « Quand es-tu libre ? »',
+     hints:['Tu demandes un moment : quel mot interrogatif ?','« Quand » sert à demander un moment.','Quand + es-tu + libre ?']},
+   after:[['sarah','Je suis libre mercredi après-midi ! 😀']]},
+  {talk:[['kiko','Je vais comparer nos trois agendas.']],
+   task:{type:'place',skill:'comparer',view:'compare',persons:['kiko','sarah','adam'],act:{i:'🎬',l:'Cinéma'},dur:120,days:[2],sessions:[H('17:30')],
+     ask:'Le film commence à 17 h 30 et dure 2 heures. Ouvre « Comparer », choisis mercredi et place la séance. Tout le monde peut venir ?',
+     hints:['Clique sur l’onglet « ⚖️ Comparer », puis sur « mer. ».','Les trois agendas sont côte à côte. Le bloc jaune dure 2 heures.','Place le haut du bloc sur 17 h 30, puis clique sur « Vérifier ».']}},
+  {task:{type:'build',skill:'comparer',ask:'Explique ton choix à Sarah et Adam.',chips:['nous pouvons','y aller','mercredi','parce que','nous sommes','tous libres','après 17 h','samedi','avant 16 h'],
+     ans:[{seq:['nous pouvons','y aller','mercredi','parce que','nous sommes','tous libres','après 17 h'],text:'Nous pouvons y aller mercredi parce que nous sommes tous libres après 17 h.'}],
+     fb:'Pour justifier : « … parce que… ».',hints:['D’abord la proposition, puis la raison.','Nous pouvons y aller mercredi…','… parce que nous sommes tous libres après 17 h.']},
+   after:[['sarah','Génial, à mercredi ! 🎬'],['adam','Et cette semaine, on fait aussi un bowling ? 🎳'],['adam','Attention : en semaine, le bowling ferme à 20 h.']]},
+  {task:{type:'place',skill:'comparer',view:'compare',persons:['kiko','sarah','adam'],act:{i:'🎳',l:'Bowling'},dur:90,days:[0,1,3,4],open:[H('14:00'),H('20:00')],
+     notDay:{2:'Mercredi, vous allez déjà au cinéma ! Choisis un autre jour.',5:'On cherche un jour de la semaine, du lundi au vendredi.',6:'On cherche un jour de la semaine, du lundi au vendredi.'},
+     ask:'Le bowling dure 1 h 30. Il est ouvert de 14 h à 20 h. Trouve un jour de la semaine (lundi, mardi, jeudi ou vendredi) où vous êtes tous libres.',
+     hints:['Regarde les agendas jour par jour dans « Comparer ».','Il faut 1 h 30 sans activité dans les trois agendas, et finir avant 20 h.','Regarde jeudi : Sarah termine la bibliothèque à 18 h.']},
+   after:[['adam','Jeudi soir, c’est parfait pour moi !']]},
+  {task:{type:'build',skill:'proposer',ask:'Propose jeudi à Sarah.',chips:['est-ce que','jeudi','te convient','tu es','libre','mercredi'],q:1,
+     ans:[{seq:['est-ce que','jeudi','te convient'],text:'Est-ce que jeudi te convient ?'},{seq:['est-ce que','tu es','libre','jeudi'],text:'Est-ce que tu es libre jeudi ?'}],
+     fb:'Pour proposer un jour : « Est-ce que jeudi te convient ? »',hints:['C’est une question : elle commence par « Est-ce que ».','Est-ce que + jour + te convient ?','Est-ce que jeudi te convient ?']},
+   after:[['sarah','Oui, jeudi me convient ! Je termine la bibliothèque à 18 h.'],['sarah','Et ce week-end, on va à la patinoire ? Le week-end, ça m’arrange mieux. ⛸️'],['adam','Samedi, ça ne m’arrange pas : j’ai un tournoi de basket.']]},
+  {task:{type:'place',skill:'comparer',view:'compare',persons:['kiko','sarah','adam'],act:{i:'⛸️',l:'Patinoire'},dur:90,days:[5,6],open:[H('10:00'),H('18:00')],
+     notDay:{0:'Sarah préfère le week-end : samedi ou dimanche.',1:'Sarah préfère le week-end : samedi ou dimanche.',2:'Sarah préfère le week-end : samedi ou dimanche.',3:'Sarah préfère le week-end : samedi ou dimanche.',4:'Sarah préfère le week-end : samedi ou dimanche.'},
+     ask:'La patinoire est ouverte samedi et dimanche, de 10 h à 18 h. On reste 1 h 30. Trouve LE moment où vous êtes tous libres.',
+     hints:['Samedi, Adam a un tournoi. Regarde dimanche.','Dimanche : Adam dort jusqu’à 11 h et toi, tu manges chez mamie à 12 h 30.','Il y a juste 1 h 30 entre 11 h et 12 h 30.']}},
+  {talk:[['adam','À quelle heure pouvons-nous nous retrouver ?']],
+   task:{type:'build',skill:'proposer',ask:'Réponds à Adam.',chips:['on se retrouve','dimanche','à 11 h','samedi','à 12 h 30','à 10 h'],
+     ans:[{seq:['on se retrouve','dimanche','à 11 h'],text:'On se retrouve dimanche à 11 h !'},{seq:['dimanche','on se retrouve','à 11 h'],text:'Dimanche, on se retrouve à 11 h !'}],
+     fb:'Pour fixer un rendez-vous : « On se retrouve + jour + heure ».',hints:['La patinoire, c’est dimanche à 11 h.','La phrase commence par « On se retrouve ».','On se retrouve + dimanche + à 11 h.']},
+   after:[['adam','Parfait ! Dimanche à 11 h, je serai réveillé. 😄'],['sarah','Trois sorties cette semaine, bravo l’organisateur ! 🎉']]}
+ ]},
+{n:3,title:'Organiser une sortie en groupe',ic:'🎉',who:['kiko','sarah','adam','mina'],week:W3,dates:[7,8,9,10,11,12,13],compare:true,
+ mission:'Organise une sortie avec tes amis. Tout le monde doit pouvoir participer. Consulte les agendas, compare les disponibilités et choisis le meilleur moment.',
+ goals:['Comparer quatre agendas','Tenir compte des horaires, du trajet et des souhaits de chacun','Remplir la fiche de sortie et envoyer l’invitation'],
+ steps:[
+  {talk:[['narr','Semaine du lundi 7 au dimanche 13 décembre.'],['sarah','Je n’ai plus d’argent cette semaine 😅 Une activité gratuite, s’il te plaît !'],['adam','Pas la piscine pour moi : j’ai mal à l’épaule.'],
+     ['mina','Attention : je dois être à la maison avant 19 h.'],['rule','📌 Règle du groupe : on se retrouve devant l’entrée, 15 minutes avant le début. On y va en bus.']],
+   task:{type:'event',skill:'lire',person:'sarah',ok:{d:2,l:'Garder son petit frère'},ask:'Ouvre l’agenda de Sarah. Qu’est-ce qu’elle fait mercredi après-midi ? Clique sur l’activité.',
+     sameDay:'Ça, c’est le matin. Regarde après 12 h.',hints:['Clique sur l’onglet « Sarah ».','Regarde la colonne « mer. 9 », après 12 h.','Clique sur le bloc avec le bébé 👶.']}},
+  {task:{type:'time',skill:'heures',person:'sarah',ok:H('16:00'),init:H('12:00'),step:30,ask:'Mercredi, Sarah est libre à partir de quelle heure ?',
+     why:{[H('13:00')]:'13 h, c’est le début. Sarah garde son petit frère de 13 h à… ?'},hints:['Sarah est libre quand elle a fini de garder son frère.','Clique sur le bloc pour voir l’heure de fin.','De 13 h à 16 h.']}},
+  {talk:[['mina','Je dois être à la maison avant 19 h. Le bus met 15 minutes…']],
+   task:{type:'time',skill:'heures',ok:H('18:45'),init:H('19:00'),step:15,ask:'Mina doit être chez elle à 19 h. Le trajet en bus dure 15 minutes. L’activité doit finir au plus tard à quelle heure ?',
+     why:{[H('19:00')]:'À 19 h, Mina doit déjà être chez elle ! Il faut enlever le trajet.',[H('19:15')]:'Attention : il faut enlever 15 minutes, pas les ajouter.',[H('18:30')]:'Presque : 19 h − 15 min = ?'},
+     hints:['Mina doit prendre le bus AVANT 19 h.','Le bus dure 15 minutes : il faut enlever 15 minutes à 19 h.','19 h − 15 minutes = 18 h 45.']}},
+  {task:{type:'time',skill:'heures',ok:H('16:15'),init:H('16:30'),step:15,ask:'Règle du groupe : on se retrouve 15 minutes avant le début. Si une activité commence à 16 h 30, à quelle heure est le rendez-vous ?',
+     why:{[H('16:45')]:'Avant le début : il faut enlever 15 minutes, pas les ajouter.',[H('16:30')]:'16 h 30, c’est le début de l’activité. Le rendez-vous est 15 minutes avant.',[H('16:00')]:'Là, c’est 30 minutes avant. On veut 15 minutes avant.'},
+     hints:['Le rendez-vous est AVANT le début.','16 h 30 − 15 minutes = ?','16 h 15.']}},
+  {talk:[['kiko','Il y a beaucoup d’activités en ville ! Je regarde les souhaits de chacun.']],
+   task:{type:'filter',skill:'comparer',ask:'Écarte les activités impossibles pour Sarah (gratuit !) et pour Adam (pas la piscine). Clique sur une activité pour la barrer, puis valide.',
+     hints:['Sarah veut une activité gratuite : regarde les prix.','Adam ne veut pas aller à la piscine.','Il reste trois activités gratuites, sans la piscine.']}},
+  {talk:[['kiko','Maintenant, la fiche de sortie !']],
+   task:{type:'plan',skill:'organiser',ask:'Remplis la fiche de sortie. Le jeu dessine ton projet dans les agendas. Tout le monde doit être libre pendant le trajet, le rendez-vous et l’activité.',
+     hints:['Choisis une activité gratuite, puis un jour : regarde « Comparer ».','Il faut aussi que Mina soit rentrée avant 19 h et que le lieu soit ouvert.','Regarde mercredi et dimanche après 16 h : qui est libre ?']}},
+  {task:{type:'invite',skill:'proposer',ask:'Écris l’invitation : choisis une phrase par ligne. Tu peux ensuite modifier le message.',
+     hints:['Relis ta fiche de sortie : jour, heure de début, heure du rendez-vous.','Le rendez-vous est 15 minutes avant le début, devant l’entrée.','Termine par « À + jour ! ».']}}
+ ]}
+];
+
+/* =====================================================================
+   4. LOGIQUE — disponibilités et vérifications
+   ===================================================================== */
+let LV=LEVELS[0];
+const W=p=>LV.week[p]||[];
+function busy(p,d,a,b){return W(p).filter(e=>e.d===d&&e.a<b&&a<e.b);}
+function isFree(p,d,a,b){return !busy(p,d,a,b).length;}
+function dayLabel(d){return LV.dates?`${DAYS[d]} ${LV.dates[d]}`:DAYS[d];}
+function personWho(p,cap1){if(p==='kiko')return cap1?'Toi':'toi';return PEOPLE[p].name;}
+/* Explication d'un conflit */
+function clashTxt(p,e){if(p==='kiko')return `Tu as « ${e.l} » de ${fmt(e.a)} à ${fmt(e.b)}.`;return `${PEOPLE[p].name} a « ${e.l} » de ${fmt(e.a)} à ${fmt(e.b)}.`;}
+/* Placement d'une sortie (niveaux 1 et 2) : renvoie la liste des problèmes */
+function checkPlace(task,d,t){const out={rule:[],people:{}};const end=t+task.dur;
+  if(!task.days.includes(d))out.rule.push(task.notDay&&task.notDay[d]||(task.days.length===1?`La sortie, c’est ${DAYS[task.days[0]]} !`:`Ce jour ne convient pas.`));
+  if(task.sessions&&!task.sessions.includes(t))out.rule.push(`La séance commence à ${task.sessions.map(fmt).join(' ou ')} : place le haut du bloc sur cette heure.`);
+  if(task.open){if(t<task.open[0])out.rule.push(`C’est trop tôt : ça ouvre à ${fmt(task.open[0])}.`);if(end>task.open[1])out.rule.push(`C’est trop tard : ça ferme à ${fmt(task.open[1])}. Avec ${durTxt(task.dur)}, il faut commencer à ${fmt(task.open[1]-task.dur)} au plus tard.`);}
+  for(const p of task.persons){const c=busy(p,d,t,end);out.people[p]=c;}
+  out.ok=!out.rule.length&&task.persons.every(p=>!out.people[p].length);return out;}
+function placeSolutions(task){const s=[];for(let d=0;d<7;d++)for(let t=START;t+task.dur<=END;t+=30)if(checkPlace(task,d,t).ok)s.push([d,t]);return s;}
+/* Fiche de sortie (niveau 3) : toutes les vérifications, dans l'ordre */
+function checkPlan(P){const L=[];const A=ACTS.find(a=>a.k===P.act);const push=(ok,t,f)=>L.push({ok,t,f});
+  if(!A){push(false,'Choisis une activité.','act');return L;}
+  if(P.day==null){push(false,'Choisis un jour.','day');return L;}
+  if(P.start==null){push(false,'Choisis l’heure de début.','start');return L;}
+  const end=P.start+A.dur;
+  push(A.prix===0,A.prix===0?`${A.n} : c’est gratuit. Sarah est contente !`:`${A.n} coûte ${A.prix} € : Sarah veut une activité gratuite.`,'act');
+  if(A.k==='piscine')push(false,'Adam a mal à l’épaule : pas de piscine !','act');
+  const open=A.days.includes(P.day);
+  push(open,open?`${A.n} est ouvert ${DAYS[P.day]}.`:`${A.n} est fermé ${DAYS[P.day]}. (${actHours(A)})`,'day');
+  if(open){if(A.ses){const ok=A.ses.includes(P.start);push(ok,ok?`Il y a une séance à ${fmt(P.start)}.`:`Pas de séance à ${fmt(P.start)}. Séances : ${A.ses.map(fmt).join(', ')}.`,'start');}
+    else{const ok=P.start>=A.o&&end<=A.c;push(ok,ok?`${A.n} est ouvert de ${fmt(P.start)} à ${fmt(end)}.`:(P.start<A.o?`${A.n} ouvre à ${fmt(A.o)}.`:`${A.n} ferme à ${fmt(A.c)} : avec ${durTxt(A.dur)}, il faut commencer à ${fmt(A.c-A.dur)} au plus tard.`),'start');}}
+  const meetOk=P.meet!=null&&P.meet===P.start-RULE_MEET;
+  push(meetOk,P.meet==null?'Choisis l’heure du rendez-vous.':meetOk?`Rendez-vous à ${fmt(P.meet)} : 15 minutes avant le début.`:`Le rendez-vous doit être 15 minutes avant le début (${fmt(P.start)} − 15 min).`,'meet');
+  push(P.lieu==='entree',P.lieu==='entree'?'On se retrouve devant l’entrée.':P.lieu?'Règle du groupe : on se retrouve devant l’entrée.':'Choisis le lieu du rendez-vous.','lieu');
+  const missing=['sarah','adam','mina'].filter(p=>!P.who[p]);
+  push(!missing.length,missing.length?`Tout le monde doit venir : ajoute ${missing.map(p=>PEOPLE[p].name).join(' et ')}.`:'Tout le monde est invité.','who');
+  const from=P.start-RULE_MEET-A.trajet;
+  for(const p of ['kiko','sarah','adam','mina']){const c=busy(p,P.day,from,end);
+    push(!c.length,c.length?`${p==='kiko'?'Tu ne peux pas':PEOPLE[p].name+' ne peut pas'} : ${c[0].l.toLowerCase()} de ${fmt(c[0].a)} à ${fmt(c[0].b)}. Il faut partir à ${fmt(from)} (${A.trajet} min de bus) et rester jusqu’à ${fmt(end)}.`:`${p==='kiko'?'Tu es libre':PEOPLE[p].name+' est libre'} de ${fmt(from)} à ${fmt(end)}.`,'p_'+p);}
+  const home=end+A.trajet;push(home<=MINA_HOME,home<=MINA_HOME?`Mina rentre chez elle à ${fmt(home)} : avant 19 h.`:`L’activité finit à ${fmt(end)} + ${A.trajet} min de bus = ${fmt(home)} : Mina doit être chez elle avant 19 h.`,'p_mina');
+  return L;}
+function planSolutions(){const s=[];for(const A of ACTS)for(const d of A.days){const st=A.ses?A.ses:[];if(!A.ses)for(let t=A.o;t+A.dur<=A.c;t+=30)st.push(t);
+  for(const t of st){const P={act:A.k,day:d,start:t,meet:t-RULE_MEET,lieu:'entree',who:{kiko:1,sarah:1,adam:1,mina:1}};if(checkPlan(P).every(c=>c.ok))s.push(`${A.n} ${DAYS[d]} ${fmt(t)}`);}}return s;}
+
+/* =====================================================================
+   5. SON + VOIX (repris de la collection)
+   ===================================================================== */
+const SAVE_KEY='planificateurSortiesV1';
+const prefs=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY+'_prefs'))||{};}catch(e){return {};}})();
+const Sfx={ctx:null,master:null,noiseBuf:null,on:prefs.sound!==false,music:prefs.music!==false,
+  init(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return;}
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=.5;this.master.connect(this.ctx.destination);
+      const len=Math.floor(this.ctx.sampleRate*.5);this.noiseBuf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);const d=this.noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}catch(e){this.ctx=null;}},
+  osc(f,t,dur,type,vol,slide){const c=this.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+  noise(dur,vol,freq,t){const c=this.ctx;if(!c)return;const s=c.createBufferSource();s.buffer=this.noiseBuf;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||1000;
+    const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(this.master);s.start(t);s.stop(t+dur+.02);},
+  tone(f,dur,type,vol,slide,delay){if(!this.ctx||!this.on)return;this.osc(f,this.ctx.currentTime+(delay||0),dur,type,vol,slide);},
+  hiss(dur,vol,freq){if(!this.ctx||!this.on)return;this.noise(dur,vol,freq,this.ctx.currentTime);},
+  pop(){this.tone(880,.06,'sine',.07,1400);}, click(){this.tone(700,.05,'triangle',.06);}, chip(){this.tone(700,.05,'triangle',.06);},
+  step(){this.hiss(.05,.06,900);},
+  correct(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.2,'triangle',.14,null,i*.07));},
+  wrong(){this.tone(250,.2,'sawtooth',.07,150);this.tone(180,.3,'sawtooth',.06,90,.15);},
+  discover(){[784,988,1175,1568,2093].forEach((f,i)=>this.tone(f,.16,'triangle',.1,null,i*.06));},
+  door(){this.tone(220,.25,'triangle',.1,330);this.hiss(.25,.12,600);},
+  unlock(){[523,784,1047].forEach((f,i)=>this.tone(f,.14,'square',.06,null,i*.08));},
+  locked(){this.tone(180,.12,'square',.07);this.tone(150,.16,'square',.07,null,.1);},
+  beep(){this.tone(1200,.06,'square',.05);},
+  paper(){this.hiss(.18,.12,3000);},
+  fanfare(){[[523,0],[659,.12],[784,.24],[1047,.36],[784,.54],[1047,.66]].forEach(([f,d])=>this.tone(f,.26,'square',.07,null,d));[262,392,523,659].forEach(f=>this.tone(f,1.1,'triangle',.07,null,.66));}
+};
+const Music={timer:null,next:0,step:0,bpm:92,
+  start(){if(!Sfx.ctx)return;this.stop();this.next=Sfx.ctx.currentTime+.08;this.timer=setInterval(()=>this.tick(),30);},
+  stop(){if(this.timer){clearInterval(this.timer);this.timer=null;}},
+  tick(){const c=Sfx.ctx,spb=60/this.bpm/2;while(this.next<c.currentTime+.15){if(Sfx.on&&Sfx.music)this.play(this.step,this.next);this.next+=spb;this.step=(this.step+1)%64;}},
+  play(s,t){const ch=[[57,60,64],[53,57,60],[48,52,55],[52,56,59]][Math.floor(s/16)%4];const m=n=>440*Math.pow(2,(n-69)/12);
+    if(s%4===0)Sfx.osc(m(ch[0]-12),t,.4,'triangle',.08);if(s%2===0)Sfx.osc(m(ch[[0,1,2,1,2,1,0,2][(s/2)%8]]+12),t,.16,'triangle',.03);if(s%8===6)Sfx.noise(.04,.025,6000,t);}
+};
+const Voice={ok:'speechSynthesis' in window,v:null,
+  init(){if(!this.ok)return;const p=()=>{const vs=speechSynthesis.getVoices();this.v=vs.find(x=>/^fr[-_]FR/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang))||null;};p();try{speechSynthesis.onvoiceschanged=p;}catch(e){}},
+  say(t){if(!this.ok||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/(\d{1,2}) h (\d{2})/g,'$1 heures $2').replace(/(\d{1,2}) h\b/g,'$1 heures').replace(/[🎄🤫😀😉🎉⚽🏀👍😄]/gu,''));u.lang='fr-FR';if(this.v)u.voice=this.v;u.rate=.88;speechSynthesis.speak(u);}catch(e){}},
+  stop(){if(this.ok)try{speechSynthesis.cancel();}catch(e){}}
+};
+
+/* =====================================================================
+   6. AGENDA
+   ===================================================================== */
+const AG={view:'person',person:'kiko',day:0,mode:null,task:null,ghost:null,placed:null,result:null,paint:new Set(),paintMarks:null,plan:null,evtMark:{},dayMark:{},pulseTab:null};
+function rh(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rh'))||18;}
+function fitRows(){const b=$('agBody');if(!b||$('game').classList.contains('hidden'))return;const head=AG.view==='compare'?96:46;const h=b.clientHeight-head-8;
+  document.documentElement.style.setProperty('--rh',clamp(Math.floor(h/ROWS),14,30)+'px');}
+function yToTime(col,y){const r=col.getBoundingClientRect();return START+Math.floor((y-r.top)/rh())*30;}
+function evtId(p,e){return `${p}_${e.d}_${e.a}`;}
+function evtHTML(p,e){const top=(e.a-START)/30,h=(e.b-e.a)/30,P=PEOPLE[p];const id=evtId(p,e);const mk=AG.evtMark[id]||'';
+  return `<div class="evt ${h<2?'tiny':''} ${mk}" data-ev="${id}" data-p="${p}" style="top:calc(var(--rh)*${top} + 1px);height:calc(var(--rh)*${h} - 2px);--c:${P.col};--b:${P.bg}" title="${esc(e.l)} · ${fmt(e.a)} – ${fmt(e.b)}">
+    <span class="el">${e.i} ${esc(e.l)}</span><span class="et">${fmt(e.a)} – ${fmt(e.b)}</span></div>`;}
+function timeCol(){let h='';for(let t=START;t<=END;t+=60)h+=`<span style="top:calc(var(--rh)*${(t-START)/30} + ${t===START?7:t===END?-7:0}px)">${fmt(t)}</span>`;return `<div class="tcol">${h}</div>`;}
+function renderTabs(){const t=AG.task;let h=LV.who.map(p=>`<button class="agtab ${AG.view==='person'&&AG.person===p?'on':''} ${AG.pulseTab===p?'pulse':''}" data-tab="${p}" style="--c:${PEOPLE[p].col}"><img src="${avatar(p)}" alt=""><span class="sw" style="background:${PEOPLE[p].col}"></span>${PEOPLE[p].tab}</button>`).join('');
+  if(LV.compare)h+=`<button class="agtab cmp ${AG.view==='compare'?'on':''} ${AG.pulseTab==='compare'?'pulse':''}" data-tab="compare" style="--c:#16122e">⚖️ Comparer</button>`;
+  h+=`<span class="title">${LV.dates?'SEMAINE DU 7 AU 13 DÉCEMBRE':'AGENDA DE LA SEMAINE'}<br><span style="color:#fff;opacity:.8">${AG.view==='compare'?'Tous les agendas · '+dayLabel(AG.day):'Agenda de '+(AG.person==='kiko'?'Kiko (toi)':PEOPLE[AG.person].name)}</span></span>`;
+  $('agTabs').innerHTML=h;}
+function renderAgenda(){renderTabs();const b=$('agBody');const m=AG.mode||'none';b.className='paper mode-'+m;
+  if(AG.view==='person'){const p=AG.person;const cols=`grid-template-columns:52px repeat(7,minmax(0,1fr))`;
+    let head=`<div class="agh" style="${cols}"><div class="corner">⏰</div>`+DAYS.map((d,i)=>`<button class="dayh ${i>=5?'we':''} ${AG.dayMark[i]||''}" data-day="${i}" tabindex="${m==='day'?0:-1}">${SHORT[i]}${LV.dates?`<small>${LV.dates[i]} déc.</small>`:''}</button>`).join('')+'</div>';
+    let body=`<div class="agb" id="agScroll" style="${cols}">${timeCol()}`;
+    for(let d=0;d<7;d++){const tgt=(AG.mode==='paint'&&AG.task.person===p&&AG.task.d===d);
+      body+=`<div class="col ${d>=5?'we':''} ${tgt?'target':''}" data-d="${d}" data-p="${p}">${W(p).filter(e=>e.d===d).map(e=>evtHTML(p,e)).join('')}<div class="layer"></div></div>`;}
+    b.innerHTML=head+body+'</div>';}
+  else{const ps=LV.who;const cols=`grid-template-columns:52px repeat(${ps.length},minmax(0,1fr))`;const res=AG.result;
+    let days=`<div class="cmpdays">`+DAYS.map((d,i)=>`<button data-cday="${i}" class="${AG.day===i?'sel':''}">${SHORT[i]}${LV.dates?`<small>${LV.dates[i]}</small>`:''}</button>`).join('')+'</div>';
+    let head=`<div class="agh" style="${cols}"><div class="corner">⏰</div>`+ps.map(p=>{const mk=res&&res.people&&res.people[p]&&res.day===AG.day?(res.people[p].length?'<span class="mk no">✗</span>':'<span class="mk ok">✓</span>'):'';
+      return `<div class="lanehead" style="background:${PEOPLE[p].bg}"><img src="${avatar(p)}" alt="">${PEOPLE[p].name}${mk}</div>`;}).join('')+'</div>';
+    let body=`<div class="agb" id="agScroll" style="${cols}">${timeCol()}`;
+    for(const p of ps)body+=`<div class="col" data-d="${AG.day}" data-p="${p}">${W(p).filter(e=>e.d===AG.day).map(e=>evtHTML(p,e)).join('')}<div class="layer"></div></div>`;
+    b.innerHTML=days+head+body+'</div>';}
+  drawLayers();
+  const lg=[];if(AG.mode==='paint')lg.push('<span><i style="background:rgba(47,210,122,.55)"></i>libre (tu colories)</span><span><i style="background:rgba(53,224,255,.15);border-style:dashed"></i>zone à colorier</span>');
+  if(AG.mode==='place')lg.push('<span><i style="background:rgba(255,210,63,.7)"></i>ta sortie (à vérifier)</span><span><i style="background:var(--green)"></i>possible</span><span><i style="background:var(--red)"></i>impossible</span>');
+  if(AG.plan)lg.unshift('<span><i style="background:repeating-linear-gradient(45deg,#35e0ff 0 4px,#fff 4px 8px)"></i>trajet en bus</span><span><i style="background:#ffd23f"></i>rendez-vous (15 min)</span><span><i style="background:#c6ff3d"></i>activité</span><span><i style="background:var(--red)"></i>quelqu’un n’est pas libre</span>');
+  if(!lg.length)lg.push('<span>👆 Clique sur une activité pour lire ses détails.</span>');
+  $('agLegend').innerHTML=lg.join('');}
+/* Couches dessinées par-dessus les colonnes : coloriage, bloc fantôme, projet de sortie */
+function drawLayers(){document.querySelectorAll('#agBody .col').forEach(col=>{const d=+col.dataset.d,p=col.dataset.p;const L=col.querySelector('.layer');let h='';
+  const cell=(t,cls,n)=>`<div class="cell ${cls}" style="top:calc(var(--rh)*${(t-START)/30} + 1px);height:calc(var(--rh)*${n||1} - 2px)"></div>`;
+  if(AG.mode==='paint'&&AG.task.person===p&&AG.task.d===d){const [a,b]=AG.task.range;h+=`<div class="cell range" style="top:calc(var(--rh)*${(a-START)/30});height:calc(var(--rh)*${(b-a)/30})"></div>`;
+    for(const t of AG.paint)h+=cell(t,'paint');if(AG.paintMarks){for(const t of AG.paintMarks.miss)h+=cell(t,'miss');for(const t of AG.paintMarks.extra)h+=cell(t,'extra');}}
+  const g=AG.placed||AG.ghost;
+  if(g&&g.d===d&&(AG.view==='compare'||AG.task&&AG.task.view!=='compare')){const tk=AG.task;const top=(g.t-START)/30,n=tk.dur/30;let cls='gh',mk='';
+    if(AG.placed){cls+=' placed';if(AG.result&&AG.result.day===d){const bad=AG.result.rule.length||(AG.result.people[p]&&AG.result.people[p].length);cls+=bad?' no':' ok';mk=`<span class="mk">${bad?'✗':'✓'}</span>`;}}
+    h+=`<div class="${cls}" style="top:calc(var(--rh)*${top} + 1px);height:calc(var(--rh)*${n} - 2px)">${mk}${tk.act.i} ${esc(tk.act.l)}<small>${fmt(g.t)} – ${fmt(g.t+tk.dur)}${AG.placed?'':' · à vérifier'}</small></div>`;}
+  if(AG.plan&&AG.plan.day===d&&AG.plan.start!=null){const P=AG.plan,A=ACTS.find(a=>a.k===P.act);if(A){const meet=P.start-RULE_MEET,from=meet-A.trajet,end=P.start+A.dur;
+    const bad=AG.plan.checked&&busy(p,d,from,end).length;const seg=(a,b,cls,txt)=>b>a?`<div class="seg ${cls} ${bad?'no':''}" style="top:calc(var(--rh)*${(a-START)/30});height:calc(var(--rh)*${(b-a)/30})" title="${fmt(a)} – ${fmt(b)}">${b-a>=30?txt:''}</div>`:'';
+    h+=seg(from,meet,'tr','🚌')+seg(meet,P.start,'rv','RDV')+seg(P.start,end,'ac',`${A.i} ${fmt(P.start)}–${fmt(end)}`);}}
+  L.innerHTML=h;});}
+
+/* Clics sur l'agenda */
+let painting=null;
+$('agTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;Sfx.click();hidePop();const t=b.dataset.tab;if(t==='compare'){AG.view='compare';}else{AG.view='person';AG.person=t;}
+  if(AG.pulseTab===t)AG.pulseTab=null;renderAgenda();fitRows();});
+$('agBody').addEventListener('click',e=>{
+  const cd=e.target.closest('[data-cday]');if(cd){AG.day=+cd.dataset.cday;Sfx.click();if(AG.ghost)AG.ghost.d=AG.day;renderAgenda();return;}
+  const dh=e.target.closest('.dayh');if(dh){if(AG.mode==='day'&&TASK.onDay)TASK.onDay(+dh.dataset.day);return;}
+  const ev=e.target.closest('.evt');if(ev&&AG.mode!=='place'&&AG.mode!=='paint'){const p=ev.dataset.p;const evo=W(p).find(x=>evtId(p,x)===ev.dataset.ev);showPop(ev,p,evo);if(AG.mode==='event'&&TASK.onEvent)TASK.onEvent(p,evo);return;}
+  const col=e.target.closest('.col');if(col&&AG.mode==='place'&&TASK.onPlace){const t=snapGhost(+col.dataset.d,yToTime(col,e.clientY));TASK.onPlace(t.d,t.t);}});
+$('agBody').addEventListener('mousemove',e=>{if(AG.mode!=='place'||AG.placed)return;const col=e.target.closest('.col');if(!col)return;const g=snapGhost(+col.dataset.d,yToTime(col,e.clientY));
+  if(!AG.ghost||AG.ghost.d!==g.d||AG.ghost.t!==g.t){AG.ghost=g;drawLayers();}});
+$('agBody').addEventListener('pointerdown',e=>{if(AG.mode!=='paint')return;const col=e.target.closest('.col');if(!col)return;const tk=AG.task;if(col.dataset.p!==tk.person||+col.dataset.d!==tk.d)return;
+  const t=yToTime(col,e.clientY);if(t<tk.range[0]||t>=tk.range[1])return;e.preventDefault();painting={val:!AG.paint.has(t),col};paintCell(t);});
+addEventListener('pointermove',e=>{if(!painting)return;const t=yToTime(painting.col,e.clientY);const tk=AG.task;if(t>=tk.range[0]&&t<tk.range[1])paintCell(t);});
+addEventListener('pointerup',()=>{painting=null;});
+function paintCell(t){const has=AG.paint.has(t);if(painting.val&&!has){AG.paint.add(t);Sfx.chip();}else if(!painting.val&&has){AG.paint.delete(t);Sfx.chip();}else return;AG.paintMarks=null;drawLayers();}
+function snapGhost(d,t){const dur=AG.task?AG.task.dur:60;return {d:AG.view==='compare'?AG.day:d,t:clamp(t,START,END-dur)};}
+function showPop(el,p,e){const r=el.getBoundingClientRect(),P=$('pop');P.innerHTML=`<div class="pn"><i style="background:${PEOPLE[p].col}"></i>${p==='kiko'?'Ton agenda':'Agenda de '+PEOPLE[p].name} · ${dayLabel(e.d)}</div><div class="pt">${e.i} ${esc(e.l)}</div>de ${fmt(e.a)} à ${fmt(e.b)}`;
+  P.classList.remove('hidden');const w=P.offsetWidth,h=P.offsetHeight;let x=r.right+8,y=r.top;if(x+w>innerWidth-8)x=r.left-w-8;if(x<8)x=8;y=clamp(y,70,innerHeight-h-8);P.style.left=x+'px';P.style.top=y+'px';
+  clearTimeout(showPop.t);showPop.t=setTimeout(hidePop,3200);Sfx.pop();}
+function hidePop(){$('pop').classList.add('hidden');}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.evt'))hidePop();});
+
+/* =====================================================================
+   7. ÉTAPES — moteur, activités, points, aide
+   ===================================================================== */
+let RUN=0;const ABORT={abort:1};
+const TASK={onDay:null,onEvent:null,onPlace:null,onKey:null,onEnter:null,onBack:null,onArrow:null,skip:false};
+function clearTaskHooks(){for(const k in TASK)if(k!=='skip')TASK[k]=null;}
+let S=null;   /* état de la partie en cours (sauvegardé) */
+function newRun(){return {lv:1,step:0,score:0,streak:0,bestStreak:0,res:{1:[],2:[],3:[]},att:{},time:{1:0,2:0,3:0},lvStart:0,helps:0};}
+const STORE={get(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){return {};}},set(o){try{localStorage.setItem(SAVE_KEY,JSON.stringify(o));}catch(e){}}};
+function save(){const st=STORE.get();st.run=S;STORE.set(st);}
+
+/* ---------- Points (même principe que jeux précédents) ---------- */
+const BASE={day:80,event:100,time:100,paint:150,place:150,build:120,filter:200,plan:400,invite:250};
+const REWARDS={3:['SÉRIE DE 3 ! 🔥','Tu planifies comme un pro !'],5:['SUPER ORGANISATEUR ! ⭐','5 réussites de suite'],8:['AGENDA EN OR ! 🗓️','8 réussites de suite'],12:['LÉGENDE DU PLANNING ! 👑','12 réussites de suite']};
+let shownScore=0,nextFloat=0;
+function floatPts(p,why){const now=performance.now(),at=Math.max(now,nextFloat);nextFloat=at+500;
+  setTimeout(()=>{const ref=$('hudScoreP').getBoundingClientRect();if(!ref.width)return;const d=document.createElement('div');d.className='plus'+(p<0?' neg':'');d.textContent=(p>0?'+':'−')+Math.abs(p)+(why?' · '+why:'');
+    d.style.left=ref.left+'px';d.style.top=(ref.bottom+8)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1800);},at-now);}
+function addPts(p,why){if(!p)return;S.score=Math.max(0,S.score+p);floatPts(p,why);popPill('hudScoreP');tickScore();save();}
+function tickScore(){cancelAnimationFrame(tickScore.r);const go=()=>{const d=S.score-shownScore;if(!d)return;shownScore+=Math.sign(d)*Math.max(1,Math.ceil(Math.abs(d)*.12));if(Math.abs(S.score-shownScore)<1)shownScore=S.score;$('hudScore').textContent=shownScore;tickScore.r=requestAnimationFrame(go);};go();}
+function updateCombo(){const c=$('hudCombo');if(S.streak>=2){c.classList.remove('hidden');$('hudStreak').textContent=S.streak;c.style.animation='none';void c.offsetWidth;c.style.animation='';}else c.classList.add('hidden');}
+function attKey(){return `${LV.n}-${S.step}`;}
+function att(){return S.att[attKey()]||0;}
+function miss(){S.att[attKey()]=att()+1;S.streak=0;updateCombo();save();}
+function success(task,label){const tries=att()+1,base=BASE[task.type]||100;const k=[1,.55,.3][Math.min(tries,3)-1];let pts=Math.round(base*k/10)*10,bonus=0;
+  if(tries===1){S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);bonus=Math.min(5,S.streak-1)*20;}else S.streak=0;
+  S.res[LV.n].push({type:task.type,skill:task.skill,label,tries,pts:pts+bonus});addPts(pts+bonus,tries===1?(S.streak>=2?`Série ×${S.streak}`:'Du premier coup !'):tries===2?'2e essai':'Bravo, tu as persévéré !');updateCombo();
+  const rw=tries===1&&REWARDS[S.streak];if(rw)setTimeout(()=>{banner(rw[0],rw[1]);Sfx.unlock();},350);Sfx.correct();}
+
+/* ---------- Messages ---------- */
+function addMsg(who,text){const C=$('chat');let el;
+  if(who==='narr'){el=document.createElement('div');el.className='narr';el.textContent=frTypo(text);}
+  else if(who==='rule'){el=document.createElement('div');el.className='rule';el.textContent=frTypo(text);}
+  else{el=document.createElement('div');el.className='msg'+(who==='kiko'?' me':'');el.innerHTML=`<img src="${avatar(who,who==='kiko'?'happy':'happy')}" alt=""><div class="bub"><span class="who">${who==='kiko'?'Toi (Kiko)':PEOPLE[who].name}</span>${esc(frTypo(text))}</div>`;
+    el.querySelector('.bub').onclick=()=>Voice.say(text);}
+  C.appendChild(el);C.scrollTop=C.scrollHeight;setTimeout(()=>{C.scrollTop=C.scrollHeight;},60);Sfx.pop();}
+async function talk(lines,tok){for(const [w,t] of lines||[]){if(tok!==RUN)throw ABORT;addMsg(w,t);TASK.skip=false;const ms=clamp(500+t.length*26,900,2400);let el=0;while(el<ms&&!TASK.skip){await sleep(50);el+=50;if(tok!==RUN)throw ABORT;if(UI.pause||UI.help)el-=50;}}}
+$('chat').addEventListener('click',()=>{TASK.skip=true;});
+
+/* ---------- Gabarit de l'activité ---------- */
+const BADGE={lire:['LIRE','b-lire'],heures:['HEURE','b-heure'],dispo:['DISPONIBILITÉS','b-dispo'],comparer:['COMPARER','b-comparer'],proposer:['DIRE','b-dire'],organiser:['ORGANISER','b-organiser']};
+function taskHTML(task,inner){const b=BADGE[task.skill]||BADGE.lire;const bb=task.type==='invite'?['INVITER','b-inviter']:b;return `<div class="consigne"><span class="badge ${bb[1]}">${bb[0]}</span><span>${esc(frTypo(task.ask))}</span></div>${inner}<div id="fb"></div>`;}
+function coach(html,cls){$('fb').innerHTML=`<div class="coach ${cls||''}">${html}</div>`;const t=$('task');setTimeout(()=>{t.scrollTop=t.scrollHeight;},30);}
+function wrong(msg,title){miss();Sfx.wrong();coach(`<div class="ct">${esc(title||pick(['Pas tout à fait…','Presque !','Regarde bien…']))}</div>${msg}`);}
+
+/* ---------- Lancement d'une étape ---------- */
+async function runStep(tok){const st=LV.steps[S.step];updateProgress();
+  try{
+    await talk(st.talk,tok);
+    await doTask(st.task,tok);
+    if(tok!==RUN)return;
+    await talk(st.after,tok);
+    S.step++;S.att={};save();
+    if(S.step>=LV.steps.length){await sleep(500);levelDone();return;}
+    await sleep(350);if(tok!==RUN)return;runStep(tok);
+  }catch(e){if(e!==ABORT)console.error(e);}}
+function doTask(task,tok){clearTaskHooks();AG.task=task;AG.mode=null;AG.ghost=AG.placed=AG.result=null;AG.paint=new Set();AG.paintMarks=null;AG.evtMark={};AG.dayMark={};AG.plan=null;
+  $('task').className='';helpLvl=0;
+  return new Promise((resolve,reject)=>{const done=(label)=>{if(tok!==RUN)return;success(task,label);clearTaskHooks();setTimeout(()=>{if(tok!==RUN)return;AG.mode=null;renderAgenda();resolve();},task.type==='place'||task.type==='plan'?1500:900);};
+    TYPES[task.type](task,done,tok);renderAgenda();fitRows();setTimeout(()=>{const C=$('chat');C.scrollTop=C.scrollHeight;},60);});}
+function setView(task){if(task.view==='compare'){/* l'élève doit ouvrir l'onglet lui-même */if(AG.view!=='compare')AG.pulseTab='compare';}
+  else if(task.person){if(AG.view!=='person'||AG.person!==task.person){AG.pulseTab=task.person;}}}
+
+const TYPES={
+ /* Cliquer sur un jour */
+ day(task,done){AG.view='person';AG.person=task.person;AG.mode='day';$('task').innerHTML=taskHTML(task,`<div class="hintline">👆 Clique sur un jour en haut de l’agenda.</div>`);
+   TASK.onDay=d=>{if(d===task.ok){AG.dayMark={[d]:'good'};renderAgenda();coach(`<div class="ct">Bravo !</div>Oui, « ${SHORT[d]} », c’est ${DAYS[d]}.`,'good');done(`Trouver ${DAYS[d]} dans l’agenda`);}
+     else{AG.dayMark={[d]:'bad'};renderAgenda();setTimeout(()=>{AG.dayMark={};renderAgenda();},600);wrong(`Tu as cliqué sur ${DAYS[d]}. On cherche ${DAYS[task.ok]} : « ${SHORT[task.ok]} ».`);}};},
+ /* Cliquer sur une activité de l'agenda */
+ event(task,done){setView(task);AG.mode='event';$('task').innerHTML=taskHTML(task,`<div class="hintline">👆 Clique sur un bloc dans l’agenda ${task.person==='kiko'?'(ton agenda)':'de '+PEOPLE[task.person].name}.</div>`);
+   TASK.onEvent=(p,e)=>{const o=task.ok;const id=evtId(p,e);
+     if(p!==task.person){wrong(`Ça, c’est ${p==='kiko'?'ton agenda':'l’agenda de '+PEOPLE[p].name}. Ouvre l’agenda de ${task.person==='kiko'?'toi':PEOPLE[task.person].name} (en haut).`);return;}
+     if(e.d===o.d&&e.l===o.l){AG.evtMark={[id]:'good'};renderAgenda();coach(`<div class="ct">C’est ça !</div>${e.i} ${esc(e.l)} : de ${fmt(e.a)} à ${fmt(e.b)}.`,'good');done(`Lire : « ${e.l} » (${DAYS[e.d]})`);}
+     else{AG.evtMark={[id]:'bad'};renderAgenda();setTimeout(()=>{AG.evtMark={};renderAgenda();},700);
+       wrong(e.d!==o.d?`Ça, c’est ${dayLabel(e.d)}. Regarde la colonne de ${DAYS[o.d]} (« ${SHORT[o.d]} »).`:esc(task.sameDay||'Ce n’est pas le bon moment de la journée.'));}};},
+ /* Régler une heure */
+ time(task,done){setView(task);let v=task.init;const step=task.step||30;
+   const html=()=>`<div class="tp"><div class="spin"><span class="lab">heures</span><button data-a="h+">▲</button><button data-a="h-">▼</button></div><div class="val" id="tpv">${fmt(v)}</div>
+     <div class="spin"><span class="lab">minutes</span><button data-a="m+">▲</button><button data-a="m-">▼</button></div></div>
+     <div class="row"><span class="hintline">⌨️ Flèches ↑ ↓ : ${step} min · ← → : 1 heure</span><span class="grow"></span><button class="btn primary small" id="tpOk">Valider ✓ <span class="kbd">Entrée</span></button></div>`;
+   $('task').innerHTML=taskHTML(task,html());const upd=()=>{$('tpv').textContent=fmt(v);Sfx.beep();};
+   const ch=a=>{if(a==='h+')v+=60;else if(a==='h-')v-=60;else if(a==='m+')v+=step;else v-=step;v=clamp(v,H('6:00'),H('22:00'));upd();};
+   $('task').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ch(b.dataset.a));
+   const ok=()=>{if(v===task.ok){$('tpv').style.background='var(--green)';$('tpv').style.color='#fff';coach(`<div class="ct">Exact !</div>${fmt(v)}.`,'good');done(`Heure : ${fmt(v)}`);}
+     else wrong(esc(frTypo((task.why&&task.why[v])||`Ce n’est pas ${fmt(v)}. Clique sur les blocs de l’agenda pour lire les heures.`)));};
+   $('tpOk').onclick=ok;TASK.onEnter=ok;TASK.onArrow=k=>ch({ArrowUp:'m+',ArrowDown:'m-',ArrowRight:'h+',ArrowLeft:'h-',PageUp:'h+',PageDown:'h-'}[k]);},
+ /* Colorier les moments libres */
+ paint(task,done){AG.view='person';AG.person=task.person;AG.mode='paint';
+   $('task').innerHTML=taskHTML(task,`<div class="hintline">🖍️ La zone à colorier est en pointillés bleus, colonne « ${SHORT[task.d]} ». Clique encore pour effacer.</div><div class="row" style="margin-top:8px"><button class="btn ghost small" id="pClr">↺ Tout effacer</button><span class="grow"></span><button class="btn primary small" id="pOk">Vérifier ✓ <span class="kbd">Entrée</span></button></div>`);
+   const truth=new Set();for(let t=task.range[0];t<task.range[1];t+=30)if(isFree(task.person,task.d,t,t+30))truth.add(t);
+   $('pClr').onclick=()=>{AG.paint.clear();AG.paintMarks=null;drawLayers();};
+   const ok=()=>{const missing=[...truth].filter(t=>!AG.paint.has(t)),extra=[...AG.paint].filter(t=>!truth.has(t));
+     if(!missing.length&&!extra.length){coach(`<div class="ct">Parfait !</div>Mina est libre de ${ranges([...truth]).join(' et de ')}.`,'good');done('Colorier les moments libres de Mina');return;}
+     AG.paintMarks={miss:missing,extra};drawLayers();const msgs=[];
+     if(extra.length){const e=busy(task.person,task.d,Math.min(...extra),Math.max(...extra)+30)[0];msgs.push(e?`En rouge : de ${fmt(e.a)} à ${fmt(e.b)}, Mina a « ${esc(e.l)} ». Elle n’est pas libre.`:'Les cases rouges ne sont pas libres.');}
+     if(missing.length)msgs.push(`En jaune : il manque des moments libres (${ranges(missing).join(', ')}).`);
+     wrong(msgs.join('<br>'));};
+   $('pOk').onclick=ok;TASK.onEnter=ok;},
+ /* Placer une sortie dans l'agenda */
+ place(task,done){setView(task);if(task.view!=='compare'){/* onglet de la bonne personne */}AG.mode='place';AG.day=AG.view==='compare'?AG.day:AG.day;
+   const html=()=>`<div class="hintline">👆 ${task.view==='compare'?'Dans « ⚖️ Comparer », choisis un jour, puis clique':'Clique dans l’agenda'} pour poser le bloc ${task.act.i} (${durTxt(task.dur)}). ⌨️ flèches + Entrée</div>
+     <div class="row" style="margin-top:8px"><button class="btn ghost small" id="plMove" ${AG.placed?'':'disabled'}>↺ Déplacer</button><span class="grow"></span><button class="btn primary small" id="plOk" ${AG.placed?'':'disabled'}>Vérifier ✓ <span class="kbd">Entrée</span></button></div>`;
+   $('task').innerHTML=taskHTML(task,html());
+   const bind=()=>{$('plMove').onclick=()=>{AG.placed=null;AG.result=null;refresh();$('fb').innerHTML='';};$('plOk').onclick=verify;};
+   const refresh=()=>{const fb=$('fb').innerHTML;$('task').innerHTML=taskHTML(task,html());$('fb').innerHTML=fb;bind();renderAgenda();};
+   const verify=()=>{if(!AG.placed)return;const {d,t}=AG.placed;const r=checkPlace(task,d,t);AG.result=Object.assign(r,{day:d});renderAgenda();
+     const lines=r.rule.map(x=>`<div class="no"><span class="i">✗</span>${esc(frTypo(x))}</div>`).concat(task.persons.map(p=>{const c=r.people[p];return c.length?`<div class="no"><span class="i">✗</span>${esc(frTypo(p==='kiko'?`Ce créneau ne te convient pas : ${clashTxt(p,c[0])}`:`Ce créneau ne convient pas à ${PEOPLE[p].name} : ${PEOPLE[p].pr} a « ${c[0].l} » de ${fmt(c[0].a)} à ${fmt(c[0].b)}.`))}</div>`:`<div class="ok"><span class="i">✓</span>${personWho(p,true)} : ${p==='kiko'?'libre':'libre'} de ${fmt(t)} à ${fmt(t+task.dur)}.</div>`;}));
+     if(r.ok){coach(`<div class="ct">Créneau valide ! 🎉</div>${dayLabel(d)}, de ${fmt(t)} à ${fmt(t+task.dur)} : tout le monde peut venir.<div class="checks">${lines.join('')}</div>`,'good');TASK.onPlace=TASK.onEnter=TASK.onArrow=null;
+       document.querySelectorAll('#plMove,#plOk').forEach(b=>b.disabled=true);done(`${task.act.i} ${task.act.l} : ${dayLabel(d)} à ${fmt(t)}`);}
+     else{wrong(`Ce créneau ne marche pas. Essaie un autre moment.<div class="checks">${lines.join('')}</div>`,'Créneau impossible');}};
+   TASK.onPlace=(d,t)=>{AG.placed={d,t};AG.ghost=null;AG.result=null;Sfx.pop();refresh();$('fb').innerHTML='';};
+   TASK.onEnter=()=>{if(AG.placed)verify();else if(AG.ghost)TASK.onPlace(AG.ghost.d,AG.ghost.t);};
+   TASK.onArrow=k=>{if(AG.placed){AG.ghost=AG.placed;AG.placed=null;AG.result=null;refresh();}const g=AG.ghost||{d:AG.view==='compare'?AG.day:(task.days[0]||0),t:H('14:00')};
+     if(k==='ArrowUp')g.t-=30;else if(k==='ArrowDown')g.t+=30;else if(AG.view==='compare'){AG.day=(AG.day+(k==='ArrowRight'?1:6))%7;g.d=AG.day;}else g.d=(g.d+(k==='ArrowRight'?1:6))%7;
+     g.t=clamp(g.t,START,END-task.dur);AG.ghost=g;renderAgenda();};
+   bind();},
+ /* Remettre des mots dans l'ordre (identique aux jeux précédents) */
+ build(task,done){let tries=att();const chips=shuffle(task.chips.map((c,i)=>({c,i})));const placed=[];
+   $('task').innerHTML=taskHTML(task,`<div class="slot" id="slot"></div><div class="bank" id="bank"></div><div class="row"><button class="btn ghost small" id="bClr">↺ Effacer <span class="kbd">⌫</span></button><span class="grow"></span><button class="btn primary small" id="bOk">Valider ✓ <span class="kbd">Entrée</span></button></div>`);
+   const draw=()=>{const bank=chips.filter(x=>!placed.includes(x));
+     $('slot').innerHTML=placed.map((x,i)=>`<button class="chip" data-p="${i}">${esc(i===0?cap(x.c):x.c)}</button>`).join('')+(placed.length?`<span style="font:900 22px var(--display)">${task.q?'?':'.'}</span>`:'');
+     $('bank').innerHTML=bank.map((x,i)=>`<button class="chip" data-b="${chips.indexOf(x)}"><span class="k">${i+1}</span>${esc(x.c)}</button>`).join('');
+     $('slot').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{placed.splice(+b.dataset.p,1);Sfx.chip();draw();});
+     $('bank').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{placed.push(chips[+b.dataset.b]);Sfx.chip();draw();});};
+   draw();
+   const ok=()=>{if(!placed.length||$('task').classList.contains('locked'))return;const seq=placed.map(x=>x.c);const alt=task.ans.find(s=>s.seq.length===seq.length&&s.seq.every((w,i)=>w===seq[i]));
+     if(alt){$('task').classList.add('locked');$('slot').classList.add('ok');coach(`<div class="ct">Bravo !</div>« ${esc(frTypo(alt.text))} »`,'good');addMsg(task.speaker||'kiko',alt.text);done(`Dire : « ${alt.text} »`);setTimeout(()=>$('task').classList.remove('locked'),1000);return;}
+     tries++;$('slot').classList.add('bad');setTimeout(()=>{const s=$('slot');if(s)s.classList.remove('bad');},450);const first=cap(task.ans[0].seq[0]);
+     wrong(`${tries===1?'Vérifie l’ordre des mots.':tries===2?`Indice : la phrase commence par « ${esc(first)} ».`:`La phrase est : « ${esc(frTypo(task.ans[0].text))} »`}<br>💡 ${esc(frTypo(task.fb))}`,'Presque !');};
+   $('bOk').onclick=ok;$('bClr').onclick=()=>{placed.length=0;draw();};
+   TASK.onKey=i=>{const bank=chips.filter(x=>!placed.includes(x));if(bank[i]){placed.push(bank[i]);Sfx.chip();draw();}};TASK.onBack=()=>{if(placed.length){placed.pop();draw();}};TASK.onEnter=ok;},
+ /* Écarter les activités impossibles */
+ filter(task,done){const out=new Set();AG.view='compare';
+   const draw=()=>{$('task').innerHTML=taskHTML(task,`<div class="acts">${ACTS.map((a,i)=>`<button class="act ${out.has(a.k)?'out':''}" data-k="${a.k}"><span class="ai">${a.i}</span><div class="an">${a.n}</div><div class="ad">${a.prix?a.prix+' €':'Gratuit'} · ${durTxt(a.dur)}</div></button>`).join('')}</div>
+     <div class="row" style="margin-top:10px"><span class="hintline">Barrées : ${out.size}</span><span class="grow"></span><button class="btn primary small" id="fOk">Valider ✓ <span class="kbd">Entrée</span></button></div>`);
+     $('task').querySelectorAll('.act').forEach(b=>b.onclick=()=>{const k=b.dataset.k;out.has(k)?out.delete(k):out.add(k);Sfx.chip();draw();});$('fOk').onclick=ok;};
+   const bad=a=>a.prix>0||a.k==='piscine';
+   const ok=()=>{const errs=ACTS.filter(a=>bad(a)!==out.has(a.k));if(!errs.length){$('task').querySelectorAll('.act').forEach(b=>{if(!out.has(b.dataset.k))b.classList.add('sel');});
+       coach(`<div class="ct">Bien trié !</div>Il reste : ${ACTS.filter(a=>!bad(a)).map(a=>a.i+' '+a.n).join(', ')}.`,'good');S.kept=ACTS.filter(a=>!bad(a)).map(a=>a.k);done('Écarter les activités impossibles');return;}
+     errs.forEach(a=>{const b=$('task').querySelector(`.act[data-k="${a.k}"]`);if(b)b.classList.add('wrong');});
+     wrong('<ul>'+errs.map(a=>`<li>${a.i} ${a.n} : ${bad(a)?(a.k==='piscine'?'Adam ne veut pas aller à la piscine. Barre-la !':`${a.prix} € : ce n’est pas gratuit. Barre-la !`):'c’est gratuit et possible : garde-la !'}</li>`).join('')+'</ul>');};
+   TASK.onEnter=ok;draw();},
+ /* Fiche de sortie (niveau 3) */
+ plan(task,done){$('task').className='tall';AG.view='compare';const P=AG.plan={act:null,day:null,start:null,meet:null,lieu:null,who:{kiko:1},checked:false};
+   const A=()=>ACTS.find(a=>a.k===P.act);
+   const tp=(key,step,def)=>`<div class="minitp"><button data-t="${key}" data-s="-${step}">−</button><div class="v ${P[key]==null?'empty':''}">${P[key]==null?'à choisir':fmt(P[key])}</div><button data-t="${key}" data-s="${step}">+</button></div>`;
+   const draw=()=>{const a=A();
+     $('task').innerHTML=taskHTML(task,`<div class="fiche">
+      <div class="frow" data-f="act"><div class="fl"><span>🎯</span>ACTIVITÉ</div><div class="opts">${ACTS.map(x=>`<button class="opt ${P.act===x.k?'sel':''}" data-act="${x.k}" style="${S.kept&&!S.kept.includes(x.k)?'opacity:.45':''}">${x.i} ${x.n}</button>`).join('')}</div></div>
+      ${a?`<div class="actinfo">${a.i} <b>${a.n}</b> · ${a.prix?a.prix+' €':'gratuit'}<br>🕒 ${esc(actHours(a))}<br>⏱️ Durée : ${durTxt(a.dur)} · 🚌 Trajet : ${a.trajet} min</div>`:''}
+      <div class="frow" data-f="day"><div class="fl"><span>🗓️</span>JOUR</div><div class="opts">${DAYS.map((d,i)=>`<button class="opt ${P.day===i?'sel':''}" data-day="${i}">${SHORT[i]} ${LV.dates[i]}</button>`).join('')}</div></div>
+      <div class="frow" data-f="start"><div class="fl"><span>▶️</span>DÉBUT DE L’ACTIVITÉ</div>${tp('start',30)}</div>
+      <div class="frow" data-f="meet"><div class="fl"><span>🤝</span>RENDEZ-VOUS (HEURE)</div>${tp('meet',15)}</div>
+      <div class="frow" data-f="lieu"><div class="fl"><span>📍</span>LIEU</div><div class="opts">${[['entree',`Devant l’entrée ${a?a.lieu:''}`],['college','Devant le collège'],['mina','Chez Mina']].map(([k,t])=>`<button class="opt ${P.lieu===k?'sel':''}" data-lieu="${k}">${esc(t)}</button>`).join('')}</div></div>
+      <div class="frow" data-f="who"><div class="fl"><span>👥</span>PARTICIPANTS</div><div class="opts">${['kiko','sarah','adam','mina'].map(p=>`<button class="opt ${P.who[p]?'sel':''}" data-who="${p}"><img src="${avatar(p)}" alt="">${p==='kiko'?'Moi':PEOPLE[p].name}</button>`).join('')}</div></div>
+     </div><div class="row" style="margin-top:10px"><span class="hintline">L’agenda « Comparer » montre ton projet.</span><span class="grow"></span><button class="btn primary small" id="plOk">Vérifier ma sortie ✓</button></div>`);
+     const T=$('task');
+     T.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{P.act=b.dataset.act;const x=A();if(P.start==null)P.start=x.ses?x.ses[0]:x.o;P.checked=false;Sfx.chip();draw();renderAgenda();});
+     T.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{P.day=+b.dataset.day;AG.day=P.day;AG.view='compare';P.checked=false;Sfx.chip();draw();renderAgenda();});
+     T.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,s=+b.dataset.s;if(P[k]==null)P[k]=k==='meet'?(P.start!=null?P.start:H('14:00')):H('14:00');else P[k]=clamp(P[k]+s,H('8:00'),H('21:00'));P.checked=false;Sfx.beep();draw();renderAgenda();});
+     T.querySelectorAll('[data-lieu]').forEach(b=>b.onclick=()=>{P.lieu=b.dataset.lieu;Sfx.chip();draw();});
+     T.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{const p=b.dataset.who;if(p==='kiko')return;P.who[p]=!P.who[p];Sfx.chip();draw();});
+     $('plOk').onclick=verify;};
+   const verify=()=>{const L=checkPlan(P);const bad=L.filter(c=>!c.ok);P.checked=true;AG.day=P.day!=null?P.day:AG.day;AG.view='compare';renderAgenda();
+     const fields=new Set(bad.map(c=>c.f));$('task').querySelectorAll('.frow').forEach(r=>{const f=r.dataset.f;r.classList.remove('ok','no');if(fields.has(f)||(f==='day'&&[...fields].some(x=>x.startsWith('p_'))))r.classList.add('no');else r.classList.add('ok');});
+     const li=c=>`<div class="${c.ok?'ok':'no'}"><span class="i">${c.ok?'✓':'✗'}</span>${esc(frTypo(c.t))}</div>`;const good=L.filter(c=>c.ok);
+     const list=`<div class="checks">${bad.map(li).join('')}</div>`+(good.length?`<details style="margin-top:6px"${bad.length?'':' open'}><summary style="cursor:pointer;font-weight:900">✓ Ce qui va bien (${good.length})</summary><div class="checks">${good.map(li).join('')}</div></details>`:'');
+     if(!bad.length){const a=A();S.plan={act:P.act,day:P.day,start:P.start,meet:P.meet};coach(`<div class="ct">Sortie validée ! 🎉</div>${a.i} ${a.n}, ${dayLabel(P.day)} : rendez-vous à ${fmt(P.meet)} devant l’entrée, début à ${fmt(P.start)}.${list}`,'good');
+       $('plOk').disabled=true;done(`Fiche de sortie : ${a.n}, ${DAYS[P.day]} à ${fmt(P.start)}`);}
+     else wrong(`${bad.length} problème${bad.length>1?'s':''} à corriger :${list}`,'Pas encore possible');};
+   TASK.onEnter=null;draw();},
+ /* Invitation (niveau 3) */
+ invite(task,done){$('task').className='tall';const pl=S.plan||{act:'marche',day:6,start:H('16:30'),meet:H('16:15')};const A=ACTS.find(a=>a.k===pl.act);const day=DAYS[pl.day],other=DAYS[pl.day===6?2:6];
+   const LINES=[
+     {k:'salut',l:'1. SALUTATION',o:[['Salut tout le monde !',1],['Bonjour Monsieur,',0,'« Bonjour Monsieur », c’est pour un adulte. Tu écris à tes amis !'],['Au revoir !',0,'« Au revoir », c’est pour finir, pas pour commencer.']]},
+     {k:'prop',l:'2. PROPOSITION',o:[[`On pourrait aller ${A.art} ${day} à ${fmt(pl.start)}.`,1],[`On pourrait aller ${A.art} ${other} à ${fmt(pl.start)}.`,0,`Le jour n’est pas bon : la sortie, c’est ${day}.`],[`On pourrait aller ${A.art} ${day} à ${fmt(pl.meet)}.`,0,`${fmt(pl.meet)}, c’est l’heure du rendez-vous. L’activité commence à ${fmt(pl.start)}.`]]},
+     {k:'q',l:'3. QUESTION',o:[['Est-ce que ça vous convient ?',1],['Tu as quel âge ?',0,'Cette question n’a pas de rapport avec la sortie.'],['Où est la gare ?',0,'Cette question n’a pas de rapport avec la sortie.']]},
+     {k:'rdv',l:'4. RENDEZ-VOUS',o:[[`On se retrouve à ${fmt(pl.meet)} devant l’entrée.`,1],[`On se retrouve à ${fmt(pl.start)} devant l’entrée.`,0,`Le rendez-vous est 15 minutes avant le début : à ${fmt(pl.meet)}.`],[`On se retrouve à ${fmt(pl.meet)} chez Mina.`,0,'Règle du groupe : on se retrouve devant l’entrée.']]},
+     {k:'fin',l:'5. FIN',o:[[`À ${day} !`,1],['Bonne nuit !',0,'« Bonne nuit », c’est pour le soir, avant de dormir.'],[`À ${other} !`,0,`La sortie, c’est ${day} !`]]}
+   ].map(L=>Object.assign(L,{o:shuffle(L.o.slice())}));const ch={};let text='';
+   const draw=()=>{$('task').innerHTML=taskHTML(task,LINES.map(L=>`<div class="invline ${L.st||''}" data-l="${L.k}"><div class="il">${L.l}</div><div class="opts">${L.o.map((o,i)=>`<button class="opt ${ch[L.k]===i?'sel':''}" data-l="${L.k}" data-i="${i}">${esc(frTypo(o[0]))}</button>`).join('')}</div></div>`).join('')+
+       `<div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn primary small" id="iOk">Vérifier mon message ✓</button></div>`);
+     $('task').querySelectorAll('.opt[data-i]').forEach(b=>b.onclick=()=>{ch[b.dataset.l]=+b.dataset.i;const L=LINES.find(x=>x.k===b.dataset.l);L.st='';Sfx.chip();draw();});$('iOk').onclick=verify;};
+   const verify=()=>{const missing=LINES.filter(L=>ch[L.k]==null);if(missing.length){coach(`Choisis une phrase pour chaque ligne (il manque : ${missing.map(L=>L.l.slice(3).toLowerCase()).join(', ')}).`,'soft');return;}
+     const errs=LINES.filter(L=>!L.o[ch[L.k]][1]);LINES.forEach(L=>L.st=L.o[ch[L.k]][1]?'good':'bad');
+     if(errs.length){draw();wrong('<ul>'+errs.map(L=>`<li>${esc(frTypo(L.o[ch[L.k]][2]))}</li>`).join('')+'</ul>');return;}
+     text=LINES.map(L=>L.o[ch[L.k]][0]).join('\n\n');
+     $('task').innerHTML=taskHTML({skill:'proposer',type:'invite',ask:'Ton invitation est prête ! Tu peux la modifier ou ajouter une phrase, puis l’envoyer.'},`<textarea class="letter" id="iTxt" spellcheck="false">${esc(text)}</textarea>
+       <div class="row" style="margin-top:8px"><span class="hintline">Exemple d’ajout : « Prenez vos gants ! »</span><span class="grow"></span><button class="btn primary small" id="iSend">📨 Envoyer</button></div>`);
+     $('iSend').onclick=()=>{const t=$('iTxt').value.trim()||text;S.invite=t;$('iSend').disabled=true;addMsg('kiko',t);done('Écrire l’invitation');};};
+   draw();}
+};
+function ranges(ts){ts=[...ts].sort((a,b)=>a-b);const out=[];let s=null,p=null;for(const t of ts){if(s===null){s=p=t;continue;}if(t===p+30){p=t;continue;}out.push([s,p+30]);s=p=t;}if(s!==null)out.push([s,p+30]);return out.map(([a,b])=>`${fmt(a)} à ${fmt(b)}`);}
+
+/* ---------- Aide en trois niveaux ---------- */
+let helpLvl=0;const UI={pause:false,help:false};
+function openHelp(){if(!AG.task||!$('scrIntro').classList.contains('hidden'))return;helpLvl=Math.max(helpLvl,1);S.helps++;renderHelp();UI.help=true;$('scrHelp').classList.remove('hidden');Sfx.click();}
+function renderHelp(){const h=(AG.task.hints||[]),names=['À QUOI PENSER ?','OÙ REGARDER ?','UN COUP DE POUCE'];$('helpBody').innerHTML=h.slice(0,helpLvl).map((x,i)=>`<div class="hint"><span class="n">INDICE ${i+1} · ${names[i]}</span>${esc(frTypo(x))}</div>`).join('');$('helpMore').classList.toggle('hidden',helpLvl>=h.length);}
+$('helpMore').onclick=()=>{if(helpLvl>=3)return;helpLvl++;S.helps++;addPts(-10,'Indice');renderHelp();Sfx.click();};
+function closeHelp(){UI.help=false;$('scrHelp').classList.add('hidden');}
+$('helpClose').onclick=closeHelp;$('btnHelp').onclick=openHelp;
+
+/* =====================================================================
+   8. ÉCRANS
+   ===================================================================== */
+function toast(html){const el=$('toast');$('toastIn').innerHTML=html;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
+function banner(t,s){const el=$('banner');$('bannerT').textContent=t;$('bannerS').textContent=s;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
+function popPill(id){const e=$(id);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}
+function updateProgress(){const n=LV.steps.length;$('progFill').style.width=(S.step/n*100)+'%';$('progTxt').textContent=`${Math.min(S.step+1,n)}/${n}`;
+  $('hudLvl').innerHTML=`NIVEAU ${LV.n}<span class="lvname">&nbsp;· ${esc(LV.title)}</span>`;$('mTitle').textContent=`Niveau ${LV.n} · ${LV.title}`;$('mSub').textContent=`Étape ${Math.min(S.step+1,n)} sur ${n}`;$('mIc').textContent=LV.ic;}
+function starsOf(list){const g=list.length?list.filter(r=>r.tries===1).length/list.length:1;return g>=.85?3:g>=.6?2:1;}
+function starHTML(n){return [1,2,3].map(i=>`<span class="${i<=n?'':'off'}">★</span>`).join('');}
+
+/* Accueil + choix du niveau */
+function renderHome(){const st=STORE.get(),un=st.unlocked||1,stars=st.stars||{},best=st.best||{};
+  $('levels').innerHTML=LEVELS.map(L=>`<button class="lvcard" data-lv="${L.n}"><div class="lvtop"><span class="lvnum">${L.n}</span><div><div class="lvsub">Niveau ${L.n} · ${['Facile','Intermédiaire','Plus difficile'][L.n-1]}</div><h3>${L.ic} ${L.title}</h3></div></div>
+    <p>${esc(frTypo(L.mission.split('.')[0]))}.</p><div class="avs">${L.who.map(p=>`<img src="${avatar(p)}" alt="${PEOPLE[p].name}">`).join('')}</div>
+    <div class="lvbest"><span class="stars">${starHTML(stars[L.n]||0)}</span><span>${best[L.n]?'Record : '+best[L.n]+' ★':'▶ Jouer'}</span></div></button>`).join('');
+  $('levels').querySelectorAll('.lvcard').forEach(b=>b.onclick=()=>{Sfx.init();Sfx.click();chooseLevel(+b.dataset.lv);});
+  const r=st.run;const hb=$('homeBest');if(r&&r.lv&&r.step>0&&!r.finished){hb.innerHTML=`⏸️ Partie en cours : niveau ${r.lv}, étape ${r.step+1}. Clique sur le niveau ${r.lv} pour continuer.`;hb.classList.remove('hidden');}else hb.classList.add('hidden');}
+function chooseLevel(n){const st=STORE.get(),r=st.run;
+  if(r&&!r.finished&&r.lv===n&&r.step>0&&r.res){S=r;startLevel(n,true);return;}          /* reprise de la partie sauvegardée */
+  S=(n>1&&r&&!r.finished&&r.res)?r:newRun();
+  for(let k=n;k<=3;k++)S.res[k]=[];S.lv=n;S.step=0;S.att={};S.time[n]=0;S.finished=false;S.plan=null;S.invite=null;
+  S.score=[1,2,3].filter(k=>k<n).reduce((t,k)=>t+(S.res[k]||[]).reduce((u,x)=>u+x.pts,0),0);
+  startLevel(n,false);}
+function showIntro(n,resume){const L=LEVELS[n-1];$('introCard').innerHTML=`<div class="kicker">NIVEAU ${L.n} · ${['FACILE','INTERMÉDIAIRE','PLUS DIFFICILE'][L.n-1]}</div><h2>${L.ic} ${L.title.toUpperCase()}</h2>
+  <div class="avs">${L.who.map(p=>`<figure><img src="${avatar(p)}" alt=""><figcaption>${p==='kiko'?'Toi (Kiko)':PEOPLE[p].name}</figcaption></figure>`).join('')}</div>
+  <div class="mission">🎯 ${esc(frTypo(L.mission))}</div><ul class="goals">${L.goals.map(g=>`<li>✅ ${esc(frTypo(g))}</li>`).join('')}</ul>
+  <div class="btns"><button class="btn primary big" id="iGo">${resume?'▶ CONTINUER':'▶ C’EST PARTI !'} <span class="kbd">Entrée</span></button><button class="btn ghost" id="iBack">Retour</button></div>`;
+  $('scrIntro').classList.remove('hidden');return new Promise(res=>{$('iGo').onclick=()=>{$('scrIntro').classList.add('hidden');res(true);};$('iBack').onclick=()=>{$('scrIntro').classList.add('hidden');res(false);};});}
+async function startLevel(n,resume){LV=LEVELS[n-1];RUN++;const tok=RUN;$('scrHome').classList.add('hidden');
+  const go=await showIntro(n,resume);if(tok!==RUN)return;if(!go){goHome();return;}
+  $('hud').classList.remove('hidden');$('game').classList.remove('hidden');$('chat').innerHTML='';$('task').innerHTML='';AG.view='person';AG.person=LV.who[1];AG.day=LV.n===2?0:LV.n===3?0:0;AG.pulseTab=null;
+  shownScore=S.score;$('hudScore').textContent=S.score;updateCombo();S.lvStart=Date.now();save();
+  if(Sfx.music)Music.start();renderAgenda();fitRows();
+  if(resume)addMsg('narr','On reprend là où tu t’étais arrêté !');
+  runStep(tok);}
+function levelDone(){const n=LV.n,list=S.res[n],stars=starsOf(list),pts=list.reduce((t,r)=>t+r.pts,0),first=list.filter(r=>r.tries===1).length;
+  const st=STORE.get();st.unlocked=Math.max(st.unlocked||1,Math.min(3,n+1));st.stars=st.stars||{};st.stars[n]=Math.max(st.stars[n]||0,stars);st.best=st.best||{};const rec=pts>(st.best[n]||0);st.best[n]=Math.max(st.best[n]||0,pts);
+  S.time[n]=Math.round((Date.now()-S.lvStart)/1000);if(n===3)S.finished=true;else{S.lv=n+1;S.step=0;S.res[n+1]=[];}st.run=S;STORE.set(st);
+  Music.stop();Sfx.fanfare();confetti(n===3?200:120);
+  if(n===3){setTimeout(showFinal,1200);return;}
+  const msg=stars===3?'Tu as réussi ce niveau facilement : presque tout du premier coup !':stars===2?'Bien joué ! Tu as réussi avec quelques hésitations.':'Tu as réussi en persévérant. Bravo, tu n’as rien lâché !';
+  $('lvEndCard').innerHTML=`<div class="emo">${n===1?'🗓️':'⚖️'}</div><div class="kicker">NIVEAU ${n} TERMINÉ</div><h2>MISSION RÉUSSIE !</h2><div class="stars">${starHTML(stars)}</div>${rec?'<p style="color:var(--yellow);font-weight:900">🏅 Nouveau record pour ce niveau !</p>':''}
+    <div class="stats"><div class="stat"><div class="v">${pts}</div><div class="l">Points ★</div></div><div class="stat"><div class="v">${first}/${list.length}</div><div class="l">Du premier coup</div></div>
+    <div class="stat"><div class="v">🔥 ${S.bestStreak}</div><div class="l">Meilleure série</div></div><div class="stat"><div class="v">${Math.max(1,Math.round(S.time[n]/60))} min</div><div class="l">Durée</div></div></div>
+    <div class="verdict">${esc(frTypo(msg))}</div><div class="btns"><button class="btn primary big" id="lNext">NIVEAU ${n+1} ▶</button><button class="btn ghost" id="lAgain">↻ Rejouer</button><button class="btn ghost" id="lHome">Accueil</button></div>`;
+  $('scrLevelEnd').classList.remove('hidden');
+  $('lNext').onclick=()=>{$('scrLevelEnd').classList.add('hidden');startLevel(n+1,false);};
+  $('lAgain').onclick=()=>{$('scrLevelEnd').classList.add('hidden');chooseLevel(n);};$('lHome').onclick=()=>{$('scrLevelEnd').classList.add('hidden');goHome();};}
+/* Bilan final : médaille, étoiles, compétences, récapitulatif */
+function showFinal(){const all=[1,2,3].flatMap(n=>(S.res[n]||[]).map(r=>Object.assign({lv:n},r)));const first=all.filter(r=>r.tries===1).length,rate=all.length?first/all.length:1;const stars=rate>=.85?3:rate>=.6?2:1;
+  const MED={3:['🥇','PLANIFICATEUR EN OR','Tu as organisé les sorties facilement : presque tout du premier coup !'],2:['🥈','PLANIFICATEUR EN ARGENT','Tu as bien réussi, avec quelques hésitations. Rejoue pour viser l’or !'],1:['🥉','PLANIFICATEUR EN BRONZE','Tu as réussi en persévérant : tu n’as rien lâché ! Rejoue pour gagner plus de points.']}[stars];
+  const st=STORE.get();const total=S.score;const rec=total>(st.bestTotal||0);st.bestTotal=Math.max(st.bestTotal||0,total);STORE.set(st);
+  const sk=(k)=>{const L=all.filter(r=>r.skill===k);return {n:L.length,f:L.filter(r=>r.tries===1).length};};
+  const B=[['📖','J’ai lu un agenda','lire'],['🕒','J’ai compris des horaires','heures'],['🟩','J’ai repéré des disponibilités','dispo'],['⚖️','J’ai comparé plusieurs emplois du temps','comparer'],['🎉','J’ai organisé une sortie','organiser'],['💬','J’ai proposé un rendez-vous','proposer']];
+  const mins=Math.max(1,Math.round((S.time[1]+S.time[2]+S.time[3])/60));const pl=S.plan;const A=pl&&ACTS.find(a=>a.k===pl.act);
+  $('endCard').innerHTML=`<div class="top"><div style="font-size:64px;line-height:1">${MED[0]}</div><h2 style="margin:6px 0;font:900 clamp(28px,4.4vw,44px)/1.05 var(--display);color:var(--lime);text-shadow:0 4px 0 var(--ink)">MISSION ACCOMPLIE !</h2><p style="margin:0;font-weight:800;font-size:17px">Toutes les sorties sont organisées.</p>
+    <div class="medal m${stars}">🏅 ${MED[1]}</div><div class="stars" style="font-size:44px;margin-top:6px">${starHTML(stars)}</div>${rec?'<p style="color:var(--yellow);font-weight:900;margin:4px 0 0">🏅 Nouveau record !</p>':''}</div>
+    <div class="stats" style="margin-top:14px"><div class="stat"><div class="v">${total}</div><div class="l">Points ★</div></div><div class="stat"><div class="v">${first}/${all.length}</div><div class="l">Du premier coup</div></div>
+    <div class="stat"><div class="v">🔥 ${S.bestStreak}</div><div class="l">Meilleure série</div></div><div class="stat"><div class="v">${mins} min</div><div class="l">Durée · ${S.helps} aide${S.helps>1?'s':''}</div></div></div>
+    <div class="verdict" style="margin-top:12px;text-align:center">${esc(frTypo(MED[2]))}</div>
+    ${A?`<p style="text-align:center;margin:10px 0 0;font-weight:700;opacity:.85">${A.i} Rendez-vous ${dayLabel(pl.day)} à ${fmt(pl.meet)} devant l’entrée ${esc(A.lieu)} avec Sarah, Adam et Mina !</p>`:''}
+    <h3>📊 MES NIVEAUX</h3><div class="lvrow">${[1,2,3].map(n=>{const L=S.res[n]||[];return `<div>Niveau ${n}<div class="stars">${starHTML(L.length?starsOf(L):0)}</div>${L.length?L.reduce((t,r)=>t+r.pts,0)+' ★':'<span style="opacity:.7">pas joué cette fois</span>'}</div>`;}).join('')}</div>
+    <h3>🏅 MES COMPÉTENCES</h3><div class="badges">${B.map(([i,t,k])=>{const s=sk(k);const n=s.n?(s.f/s.n>=.85?3:s.f/s.n>=.5?2:1):0;return `<div class="bdg"><div class="i">${i}</div><div class="t">✅ ${esc(frTypo(t))}</div><div class="d">${s.n?`${s.f} sur ${s.n} du premier coup`:'—'}</div><div class="stars">${starHTML(n)}</div></div>`;}).join('')}</div>
+    ${S.invite?`<h3>✉️ MON INVITATION</h3><div class="paper" style="padding:12px 16px;white-space:pre-wrap;font-family:var(--hand);font-size:17px">${esc(S.invite)}</div>`:''}
+    <details class="rec"><summary>📝 Étape par étape (✓ du premier coup · 2 au 2e essai · ↻ plusieurs essais)</summary><ol class="recap">${all.map(r=>`<li class="${r.tries===1?'ok':r.tries===2?'help':'hard'}"><span class="ic">${r.tries===1?'✓':r.tries===2?'2':'↻'}</span><span class="rs">N${r.lv} · ${esc(frTypo(r.label))}</span><span class="rg">${r.tries===1?'du 1er coup':r.tries===2?'au 2e essai':`en ${r.tries} essais`}</span><span class="pt">+${r.pts}</span></li>`).join('')}</ol></details>
+    <div class="endbtns"><button class="btn primary" id="eAgain">↻ REJOUER DEPUIS LE NIVEAU 1</button><button class="btn ghost" id="eHome">Accueil</button></div>`;
+  $('scrEnd').classList.remove('hidden');$('endCard').scrollTop=0;
+  $('eAgain').onclick=()=>{$('scrEnd').classList.add('hidden');chooseLevel(1);};$('eHome').onclick=()=>{$('scrEnd').classList.add('hidden');goHome();};}
+function goHome(){RUN++;clearTaskHooks();AG.task=null;Music.stop();UI.pause=false;['scrPause','scrHelp','scrIntro','scrLevelEnd','scrEnd','scrConfirm'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.add('hidden');$('game').classList.add('hidden');hidePop();renderHome();$('scrHome').classList.remove('hidden');}
+function pause(){if($('game').classList.contains('hidden'))return;UI.pause=true;Music.stop();$('scrPause').classList.remove('hidden');}
+function resume(){UI.pause=false;$('scrPause').classList.add('hidden');if(Sfx.music)Music.start();}
+$('btnPause').onclick=pause;$('pResume').onclick=resume;$('pHome').onclick=()=>{save();goHome();};$('pRestart').onclick=()=>{$('scrPause').classList.add('hidden');UI.pause=false;chooseLevel(LV.n);};
+$('btnReset').onclick=()=>$('scrConfirm').classList.remove('hidden');$('cNo').onclick=()=>$('scrConfirm').classList.add('hidden');
+$('cYes').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}$('scrConfirm').classList.add('hidden');renderHome();};
+
+/* Sons */
+const ICON_SND_ON='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const ICON_SND_OFF='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm18.6 6.2L19.4 13l2.2-2.2-1.4-1.4-2.2 2.2-2.2-2.2-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2z"/></svg>';
+function refreshSnd(){$('btnSound').innerHTML=Sfx.on?ICON_SND_ON:ICON_SND_OFF;$('btnMusic').innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>';$('btnMusic').classList.toggle('off',!Sfx.music||!Sfx.on);$('btnSound').classList.toggle('off',!Sfx.on);}
+function savePrefs(){try{localStorage.setItem(SAVE_KEY+'_prefs',JSON.stringify({sound:Sfx.on,music:Sfx.music}));}catch(e){}}
+$('btnSound').onclick=()=>{Sfx.init();Sfx.on=!Sfx.on;savePrefs();refreshSnd();if(Sfx.on&&Sfx.music)Music.start();else Music.stop();};
+$('btnMusic').onclick=()=>{Sfx.init();Sfx.music=!Sfx.music;if(Sfx.music)Sfx.on=true;savePrefs();refreshSnd();if(Sfx.music)Music.start();else Music.stop();};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#agBody'))b.blur();});
+
+/* Clavier */
+const DIG={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3,Numpad5:4,Numpad6:5,Numpad7:6,Numpad8:7,Numpad9:8};
+addEventListener('keydown',e=>{const c=e.code,typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if(!$('scrIntro').classList.contains('hidden')){if(c==='Enter'){e.preventDefault();$('iGo').click();}return;}
+  if(c==='Escape'){e.preventDefault();hidePop();if(!$('scrConfirm').classList.contains('hidden')){$('scrConfirm').classList.add('hidden');return;}if(UI.help){closeHelp();return;}if(UI.pause){resume();return;}pause();return;}
+  if(typing||UI.pause||$('game').classList.contains('hidden')||!$('scrLevelEnd').classList.contains('hidden')||!$('scrEnd').classList.contains('hidden'))return;
+  if(c==='KeyH'){e.preventDefault();UI.help?closeHelp():openHelp();return;}
+  if(UI.help)return;
+  if(c in DIG&&TASK.onKey){e.preventDefault();TASK.onKey(DIG[c]);return;}
+  if(c==='Backspace'&&TASK.onBack){e.preventDefault();TASK.onBack();return;}
+  if(/^(Arrow|Page)/.test(c)&&TASK.onArrow){e.preventDefault();TASK.onArrow(c);return;}
+  if(c==='Enter'||c==='Space'){if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&c==='Space')return;e.preventDefault();if(TASK.onEnter)TASK.onEnter();else TASK.skip=true;}});
+
+/* Fond de la collection : la ville le soir (dessiné une seule fois, léger pour les Chromebook) */
+function drawBg(){const c=$('bg'),dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight;c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#1d1450');sky.addColorStop(.55,'#4a2380');sky.addColorStop(1,'#ff6f91');g.fillStyle=sky;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<70;i++){const x=(Math.sin(i*91.7)*.5+.5)*w,y=(Math.sin(i*37.3)*.5+.5)*h*.5;g.fillRect(x,y,2,2);}
+  g.fillStyle='#ffd23f';g.beginPath();g.arc(w*.82,h*.3,Math.min(w,h)*.07,0,7);g.fill();
+  const cols=['#2a1f66','#33277a','#241a5a'];let x=-20,i=0;while(x<w+40){const bw=60+((i*37)%70),bh=h*(.18+((i*53)%40)/100);g.fillStyle=cols[i%3];g.fillRect(x,h-bh,bw,bh);g.strokeStyle='#16122e';g.lineWidth=3;g.strokeRect(x,h-bh,bw,bh);
+    g.fillStyle='rgba(255,210,63,.55)';for(let yy=h-bh+14;yy<h-18;yy+=26)for(let xx=x+10;xx<x+bw-14;xx+=20)if(((xx*7+yy*3+i)%5)<2)g.fillRect(xx,yy,10,12);x+=bw+6;i++;}
+  g.fillStyle='rgba(10,7,30,.35)';g.fillRect(0,0,w,h);}
+/* Confettis (légers, puis arrêt) */
+function confetti(n){const c=$('confetti'),w=innerWidth,h=innerHeight;c.width=w;c.height=h;const g=c.getContext('2d');const cols=['#c6ff3d','#35e0ff','#ff3d81','#ffd23f','#ffffff','#ff8a3d'];
+  const P=Array.from({length:n},()=>({x:Math.random()*w,y:-Math.random()*h*.5,vx:(Math.random()-.5)*120,vy:120+Math.random()*180,r:Math.random()*6,vr:(Math.random()-.5)*10,s:6+Math.random()*6,c:pick(cols)}));let last=performance.now(),t=0;
+  const f=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;g.clearRect(0,0,w,h);for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore();}
+    if(t<3.5)requestAnimationFrame(f);else g.clearRect(0,0,w,h);};requestAnimationFrame(f);}
+
+/* Contrôle de cohérence de toutes les situations (résultat dans la console et window.__PS.check) */
+function selfCheck(){const E=[],info=[];const keep=LV;
+  for(const L of LEVELS){LV=L;L.steps.forEach((s,i)=>{const t=s.task,id=`N${L.n} étape ${i+1}`;
+    if(t.type==='event'&&!W(t.person).some(e=>e.d===t.ok.d&&e.l===t.ok.l))E.push(id+' : activité introuvable');
+    if(t.type==='time'&&t.person&&!W(t.person).some(e=>e.a===t.ok||e.b===t.ok))E.push(id+' : heure absente de l’agenda');
+    if(t.type==='paint'){let n=0;for(let x=t.range[0];x<t.range[1];x+=30)if(isFree(t.person,t.d,x,x+30))n++;if(!n)E.push(id+' : rien à colorier');}
+    if(t.type==='place'){const sol=placeSolutions(t);info.push(`${id} (${t.act.l}) : ${sol.map(([d,x])=>DAYS[d]+' '+fmt(x)).join(', ')}`);if(!sol.length)E.push(id+' : aucune solution');}
+    if(t.type==='build')t.ans.forEach(a=>a.seq.forEach(w=>{if(!t.chips.includes(w))E.push(id+' : mot absent '+w);}));
+    if(!t.hints||t.hints.length<3)E.push(id+' : aides manquantes');});}
+  LV=LEVELS[2];const sol=planSolutions();info.push('N3 sorties possibles : '+sol.join(' | '));if(!sol.length)E.push('N3 : aucune sortie possible');
+  if(new Date(2026,11,7).getDay()!==1)E.push('Le 7 décembre 2026 doit être un lundi');
+  LV=keep;if(E.length)console.error('Contrôle :',E);return {errors:E,info};}
+
+/* Démarrage */
+function resize(){drawBg();fitRows();}
+addEventListener('resize',resize);
+Voice.init();refreshSnd();drawBg();renderHome();
+window.__PS={get S(){return S;},AG,LEVELS,ACTS,TASK,get LV(){return LV;},check:selfCheck(),checkPlan,checkPlace,planSolutions,fmt,H,goHome,chooseLevel,showFinal};
+})();
+</script>
+</body>
+</html>
