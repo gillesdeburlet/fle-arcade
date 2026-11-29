@@ -1,0 +1,740 @@
+/* ==========================================================================
+   FLE ARCADE 1.0 — feuille de style unique
+   Direction artistique de la collection : encre #16122e, lime #c6ff3d,
+   cyan #35e0ff, rose #ff3d81, jaune #ffd23f ; Arial Black + Trebuchet MS ;
+   pilules « HUD », boutons « 3D », titre lime incliné.
+   Couleurs des séquences : reprises (approximativement) du manuel.
+   ========================================================================== */
+
+:root {
+  --encre: #16122e;
+  --encre-2: #201a42;
+  --encre-3: #2b2357;
+  --encre-4: #382e6e;
+  --lime: #c6ff3d;
+  --lime-ombre: #7ba812;
+  --cyan: #35e0ff;
+  --cyan-ombre: #1a93ad;
+  --rose: #ff3d81;
+  --rose-ombre: #b81f56;
+  --jaune: #ffd23f;
+  --jaune-ombre: #b38a10;
+  --texte: #f5f3ff;
+  --texte-doux: #c9c3ea;
+  --bord: rgba(255, 255, 255, 0.14);
+  --bord-fort: rgba(255, 255, 255, 0.24);
+  --police-titre: "Arial Black", "Arial Bold", Gadget, Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --police: "Trebuchet MS", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --rayon: 20px;
+  --hauteur-barre: 66px;
+  --largeur-max: 1280px;
+  --transition: 160ms ease;
+
+  /* Jetons de thème : valeurs du thème FONCÉ (par défaut). */
+  --fond: #16122e;
+  --surface: #201a42;
+  --surface-2: #2b2357;
+  --surface-fermee: #1b1638;
+  --voile: rgba(255, 255, 255, 0.07);
+  --voile-fort: rgba(255, 255, 255, 0.12);
+  --voile-faible: rgba(255, 255, 255, 0.035);
+  --grille: rgba(255, 255, 255, 0.025);
+  --halo-1: rgba(155, 109, 255, 0.28);
+  --halo-2: rgba(53, 224, 255, 0.14);
+  --barre-fond: rgba(22, 18, 46, 0.88);
+  --barre-opaque: rgba(22, 18, 46, 0.97);
+  --accent-texte: #c6ff3d;
+  --accent-bord: rgba(198, 255, 61, 0.6);
+  --anneau: #c6ff3d;
+  --lien: #35e0ff;
+  --focus: #35e0ff;
+  --jaune-texte: #ffd23f;
+  --rose-texte: #ff3d81;
+  --btn-sombre-fond: #2b2357;
+  --btn-sombre-ombre: #0c0920;
+  --placeholder: #a39cc8;
+  --chemin: rgba(255, 255, 255, 0.22);
+  --ombre-carte: rgba(0, 0, 0, 0.35);
+  --boss-fond: #2a2148;
+  color-scheme: dark;
+}
+
+/* Thème CLAIR : même palette, fond clair. Le lime, le cyan, le rose et le jaune
+   restent des couleurs de fond (boutons, badges) ; les textes colorés sont foncés pour rester lisibles. */
+:root[data-theme="clair"] {
+  --texte: #16122e;
+  --texte-doux: #4f4872;
+  --bord: rgba(22, 18, 46, 0.14);
+  --bord-fort: rgba(22, 18, 46, 0.26);
+  --fond: #f3f0ff;
+  --surface: #ffffff;
+  --surface-2: #ebe7fa;
+  --surface-fermee: #ece9f5;
+  --voile: rgba(22, 18, 46, 0.06);
+  --voile-fort: rgba(22, 18, 46, 0.1);
+  --voile-faible: rgba(22, 18, 46, 0.03);
+  --grille: rgba(22, 18, 46, 0.035);
+  --halo-1: rgba(155, 109, 255, 0.16);
+  --halo-2: rgba(53, 224, 255, 0.14);
+  --barre-fond: rgba(255, 255, 255, 0.9);
+  --barre-opaque: rgba(255, 255, 255, 0.98);
+  --accent-texte: #3d6a00;
+  --accent-bord: rgba(61, 106, 0, 0.45);
+  --anneau: #7ba812;
+  --lien: #0a6a84;
+  --focus: #1f4fd6;
+  --jaune-texte: #876100;
+  --rose-texte: #c2185b;
+  --btn-sombre-fond: #ffffff;
+  --btn-sombre-ombre: #c9c1e8;
+  --placeholder: #6e6894;
+  --chemin: rgba(22, 18, 46, 0.2);
+  --ombre-carte: rgba(40, 30, 90, 0.16);
+  --boss-fond: #fff6d6;
+  color-scheme: light;
+}
+
+/* Couleurs des séquences (classes c-…) ------------------------------------ */
+.c-corail    { --seq: #ff6f61; --seq-clair: #ff9d93; --seq-fonce: #c4453b; --seq-texte: #16122e; }
+.c-violet    { --seq: #9b6dff; --seq-clair: #c4abff; --seq-fonce: #6a40d4; --seq-texte: #16122e; }
+.c-turquoise { --seq: #1cc6c6; --seq-clair: #74e8e8; --seq-fonce: #0e8c8c; --seq-texte: #16122e; }
+.c-ocre      { --seq: #e3a72f; --seq-clair: #ffd47e; --seq-fonce: #a2711a; --seq-texte: #16122e; }
+.c-vert      { --seq: #43c46f; --seq-clair: #8ae9aa; --seq-fonce: #2a8a4b; --seq-texte: #16122e; }
+.c-marine    { --seq: #3b5bdb; --seq-clair: #a3b6ff; --seq-fonce: #263c9e; --seq-texte: #ffffff; }
+.c-corail, .c-violet, .c-turquoise, .c-ocre, .c-vert, .c-marine { --seq-accent: var(--seq-clair); }
+:root[data-theme="clair"] .c-corail    { --seq-accent: #b13a30; }
+:root[data-theme="clair"] .c-violet    { --seq-accent: #6a40d4; }
+:root[data-theme="clair"] .c-turquoise { --seq-accent: #0b7272; }
+:root[data-theme="clair"] .c-ocre      { --seq-accent: #8a5f12; }
+:root[data-theme="clair"] .c-vert      { --seq-accent: #1f7a3e; }
+:root[data-theme="clair"] .c-marine    { --seq-accent: #263c9e; }
+
+/* Base -------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--police);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--texte);
+  background-color: var(--fond);
+  background-image:
+    radial-gradient(circle at 12% -5%, var(--halo-1), transparent 38%),
+    radial-gradient(circle at 92% 8%, var(--halo-2), transparent 32%),
+    linear-gradient(var(--grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  display: flex;
+  flex-direction: column;
+}
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img { max-width: 100%; display: block; }
+a { color: var(--lien); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+code { font-family: Consolas, "Courier New", monospace; background: var(--voile-fort); padding: 0.05em 0.35em; border-radius: 6px; font-size: 0.92em; }
+
+.icone { width: 1.25em; height: 1.25em; flex: none; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+h1:focus, [tabindex="-1"]:focus { outline: none; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.lien-evitement {
+  position: absolute; left: 1rem; top: -100px; z-index: 100;
+  background: var(--lime); color: var(--encre); font-weight: 700; padding: 0.8rem 1.2rem; border-radius: 12px;
+}
+.lien-evitement:focus { top: 0.8rem; }
+
+/* Barre de navigation (persistante) ---------------------------------------- */
+.barre-haut {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--barre-fond);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bord);
+}
+.barre-haut-interieur {
+  max-width: var(--largeur-max); margin: 0 auto; height: var(--hauteur-barre);
+  padding: 0 1.5rem; display: flex; align-items: center; gap: 1.25rem;
+}
+.logo { text-decoration: none; flex: none; }
+.logo-badge {
+  display: inline-block;
+  font-family: var(--police-titre); font-weight: 900; font-size: 1.05rem; letter-spacing: 0.04em;
+  color: var(--encre); background: var(--lime);
+  padding: 0.35rem 0.85rem; border-radius: 999px;
+  box-shadow: 0 4px 0 var(--lime-ombre);
+  transform: rotate(-3deg);
+  transition: transform var(--transition);
+}
+.logo:hover .logo-badge { transform: rotate(-3deg) scale(1.05); }
+
+.nav-principale { flex: 1; }
+.nav-principale ul { display: flex; gap: 0.4rem; justify-content: center; }
+.nav-principale a {
+  display: flex; align-items: center; gap: 0.5rem;
+  min-height: 46px; padding: 0 1rem; border-radius: 999px;
+  color: var(--texte-doux); text-decoration: none; font-weight: 700; white-space: nowrap;
+  border: 2px solid transparent;
+  transition: background var(--transition), color var(--transition);
+}
+.nav-principale a:hover { background: var(--voile); color: var(--texte); }
+.nav-principale a[aria-current="page"] {
+  background: var(--lime); color: var(--encre);
+  box-shadow: 0 4px 0 var(--lime-ombre);
+}
+.barre-haut-droite { flex: none; min-width: 1px; }
+
+/* Pilules HUD --------------------------------------------------------------- */
+.pilule {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  min-height: 38px; padding: 0.3rem 0.95rem; border-radius: 999px;
+  background: var(--voile); border: 2px solid var(--bord);
+  font-weight: 700; font-size: 0.95rem; color: var(--texte); text-decoration: none; white-space: nowrap;
+}
+.pilule-encours { border-color: var(--seq-accent); }
+.pilule-encours .icone { color: var(--seq-accent); }
+.pilule-encours:hover { background: var(--voile-fort); }
+
+/* Boutons 3D -------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  min-height: 48px; padding: 0.5rem 1.2rem; border-radius: 14px; border: 0;
+  font-weight: 700; font-size: 1rem; line-height: 1.15; text-decoration: none; text-align: center;
+  transition: transform 90ms ease, box-shadow 90ms ease, background var(--transition), filter var(--transition);
+}
+.btn-3d { position: relative; }
+.btn-jouer { background: var(--lime); color: var(--encre); box-shadow: 0 5px 0 var(--lime-ombre); font-family: var(--police-titre); font-weight: 900; letter-spacing: 0.02em; }
+.btn-sombre { background: var(--btn-sombre-fond); color: var(--texte); box-shadow: 0 5px 0 var(--btn-sombre-ombre); border: 2px solid var(--bord); }
+.btn-clair { background: #fff; color: var(--encre); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); }
+.btn-3d:hover { filter: brightness(1.08); }
+.btn-3d:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--lime-ombre); }
+.btn-sombre:active { box-shadow: 0 2px 0 var(--btn-sombre-ombre); }
+.btn-clair:active { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.btn-inactif {
+  background: var(--voile); color: var(--texte-doux);
+  border: 2px dashed var(--bord-fort); cursor: not-allowed; font-size: 0.95rem;
+}
+.btn-bientot { border-color: rgba(255, 210, 63, 0.5); color: var(--jaune-texte); }
+.btn-geant { min-height: 66px; padding: 0.6rem 2rem; font-size: 1.35rem; border-radius: 18px; }
+.btn-geant .icone { width: 1.4em; height: 1.4em; }
+
+/* Mise en page -------------------------------------------------------------- */
+.contenu {
+  flex: 1; width: 100%; max-width: var(--largeur-max); margin: 0 auto;
+  padding: 1.75rem 1.5rem 3rem;
+}
+.contenu:focus { outline: none; }
+.pied { text-align: center; padding: 1.25rem 1rem 1.75rem; color: var(--texte-doux); font-size: 0.88rem; border-top: 1px solid var(--bord); }
+
+.section { margin-top: 2.5rem; }
+.titre-section {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: var(--police-titre); font-weight: 900; font-size: 1.4rem; line-height: 1.2;
+  margin-bottom: 1rem;
+}
+.titre-section .icone { color: var(--accent-texte); }
+.titre-section-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.lien-fleche { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; color: var(--lien); text-decoration: none; padding: 0.4rem 0.2rem; }
+.lien-fleche:hover { text-decoration: underline; }
+.intro-section { color: var(--texte-doux); margin: -0.4rem 0 1rem; }
+.compteur { font-family: var(--police); font-weight: 700; font-size: 1rem; color: var(--encre); background: var(--lime); border-radius: 999px; padding: 0.1rem 0.7rem; }
+
+.entete-page { margin-bottom: 1.5rem; }
+.entete-page h1 {
+  display: flex; align-items: center; gap: 0.7rem;
+  font-family: var(--police-titre); font-weight: 900; font-size: clamp(1.9rem, 3.4vw, 2.5rem); line-height: 1.1;
+}
+.entete-page h1 .icone { color: var(--accent-texte); width: 1.1em; height: 1.1em; }
+.entete-page > p { color: var(--texte-doux); font-size: 1.15rem; margin-top: 0.35rem; }
+
+.panneau { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 1.15rem 1.3rem; }
+.panneau-titre { display: flex; align-items: center; gap: 0.5rem; font-family: var(--police-titre); font-weight: 900; font-size: 1.05rem; margin-bottom: 0.6rem; color: var(--seq-accent, var(--accent-texte)); }
+
+/* Chargement ------------------------------------------------------------------ */
+.chargement-page { display: flex; align-items: center; justify-content: center; gap: 0.8rem; padding: 4rem 1rem; color: var(--texte-doux); font-weight: 700; }
+.roue { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--bord); border-top-color: var(--accent-texte); animation: tourner 0.9s linear infinite; }
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+/* Accueil ---------------------------------------------------------------------- */
+.hero {
+  display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 1.5rem;
+  padding: 2rem 2.2rem; border-radius: 28px;
+  background: linear-gradient(135deg, rgba(155, 109, 255, 0.18), rgba(53, 224, 255, 0.08));
+  border: 1px solid var(--bord);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.titre-arcade {
+  display: inline-block;
+  font-family: var(--police-titre); font-weight: 900; font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: 1;
+  color: var(--lime); letter-spacing: 0.01em;
+  transform: rotate(-4deg);
+  transform-origin: left center;
+  text-shadow: 0 5px 0 var(--lime-ombre), 0 12px 26px rgba(0, 0, 0, 0.45);
+  margin: 0.4rem 0 1.1rem;
+}
+.hero-phrase { font-size: 1.3rem; font-weight: 700; max-width: 32ch; }
+.hud { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+.hud .icone { color: var(--lime); }
+
+.hero-deco { position: relative; height: 210px; }
+.hero-deco.avec-personnages { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; }
+.personnage { max-height: 230px; width: auto; object-fit: contain; }
+.deco-bouton {
+  position: absolute; width: 62px; height: 62px; border-radius: 50%;
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.25), 0 6px 0 rgba(0, 0, 0, 0.35);
+  animation: flotter 5s ease-in-out infinite;
+}
+.deco-bouton.b1 { background: var(--rose); top: 20px; right: 120px; }
+.deco-bouton.b2 { background: var(--cyan); top: 82px; right: 52px; animation-delay: -1.2s; }
+.deco-bouton.b3 { background: var(--jaune); top: 82px; right: 188px; animation-delay: -2.4s; }
+.deco-bouton.b4 { background: var(--lime); top: 144px; right: 120px; animation-delay: -3.6s; }
+.deco-croix {
+  position: absolute; left: 8%; top: 64px; width: 96px; height: 96px;
+  background:
+    linear-gradient(var(--encre-4), var(--encre-4)) center / 32px 96px no-repeat,
+    linear-gradient(var(--encre-4), var(--encre-4)) center / 96px 32px no-repeat;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+}
+.deco-etoile { position: absolute; width: 14px; height: 14px; background: var(--texte); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0.7; animation: briller 3.5s ease-in-out infinite; }
+.deco-etoile.e1 { left: 2%; top: 14px; }
+.deco-etoile.e2 { right: 6%; top: 176px; animation-delay: -1s; }
+.deco-etoile.e3 { left: 44%; top: 30px; animation-delay: -2s; width: 10px; height: 10px; }
+@keyframes flotter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes briller { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.85; } }
+
+.cartes-principales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 1.75rem; }
+.carte-espace {
+  --accent: var(--lime); --accent-ombre: var(--lime-ombre);
+  position: relative; display: flex; flex-direction: column; gap: 0.35rem;
+  padding: 1.35rem 1.4rem 1.4rem; border-radius: 22px;
+  background: var(--surface); border: 2px solid var(--bord);
+  color: var(--texte); text-decoration: none;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+.carte-espace.accent-cyan { --accent: var(--cyan); --accent-ombre: var(--cyan-ombre); }
+.carte-espace.accent-rose { --accent: var(--rose); --accent-ombre: var(--rose-ombre); }
+.carte-espace:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 28px var(--ombre-carte); }
+.carte-espace-icone {
+  display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; margin-bottom: 0.5rem;
+  background: var(--accent); color: var(--encre); box-shadow: 0 5px 0 var(--accent-ombre);
+}
+.carte-espace-icone .icone { width: 32px; height: 32px; }
+.carte-espace-titre { font-family: var(--police-titre); font-weight: 900; font-size: 1.45rem; line-height: 1.15; }
+.carte-espace-phrase { color: var(--texte-doux); font-size: 1.05rem; padding-right: 2.5rem; }
+.carte-espace-fleche { position: absolute; right: 1.2rem; bottom: 1.2rem; color: var(--accent); }
+.carte-espace-fleche .icone { width: 30px; height: 30px; }
+
+.seq-vedette {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.4rem;
+  padding: 1.35rem 1.5rem; border-radius: 24px; text-decoration: none;
+  background: linear-gradient(120deg, var(--seq) 0%, var(--seq-fonce) 100%);
+  color: var(--seq-texte);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+  transition: transform var(--transition);
+}
+.seq-vedette:hover { transform: translateY(-3px); }
+.seq-vedette-texte { display: flex; flex-direction: column; gap: 0.25rem; }
+.surtitre { font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.seq-vedette-titre { font-family: var(--police-titre); font-weight: 900; font-size: 1.75rem; line-height: 1.1; }
+.seq-vedette-mission { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 700; }
+.seq-vedette-mission .icone { margin-top: 0.15em; }
+.seq-vedette-action { display: flex; flex-direction: column; align-items: flex-end; gap: 0.7rem; }
+.seq-vedette-jeux { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; background: rgba(22, 18, 46, 0.85); color: #fff; padding: 0.3rem 0.85rem; border-radius: 999px; }
+
+/* Nœuds de niveau (numéros des séquences) ---------------------------------- */
+.noeud {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--seq); color: var(--seq-texte);
+  font-family: var(--police-titre); font-weight: 900; font-size: 1.35rem;
+  border: 4px solid var(--fond); box-shadow: 0 4px 0 var(--seq-fonce);
+}
+.noeud .icone { width: 22px; height: 22px; }
+.noeud.grand { width: 76px; height: 76px; font-size: 2rem; background: var(--encre); color: var(--seq-clair); border-color: rgba(255, 255, 255, 0.85); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
+.noeud.geant { width: 92px; height: 92px; font-size: 2.6rem; background: var(--encre); color: var(--seq-clair); border-color: rgba(255, 255, 255, 0.85); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3); flex: none; }
+.noeud.geant .icone { width: 38px; height: 38px; }
+
+/* Mon parcours : carte de niveaux ---------------------------------------------- */
+.legende { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1rem; color: var(--texte-doux); }
+.legende li { display: flex; align-items: center; gap: 0.5rem; }
+.periode { margin-top: 2.2rem; }
+.chemin-continu { margin-top: 0.6rem; }
+.periode-titre { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.periode-num {
+  font-family: var(--police-titre); font-weight: 900; font-size: 1.15rem; letter-spacing: 0.03em;
+  color: var(--encre); background: var(--jaune); padding: 0.3rem 1rem; border-radius: 999px;
+  box-shadow: 0 4px 0 var(--jaune-ombre); transform: rotate(-2deg);
+}
+.periode-detail { color: var(--texte-doux); font-weight: 700; }
+.chemin {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2.4rem 1.5rem; padding: 1.6rem 0 0.5rem; overflow: hidden;
+}
+.etape { position: relative; display: flex; }
+/* Le « chemin » pointillé qui relie les nœuds d'une même ligne. */
+.etape::before {
+  content: ""; position: absolute; z-index: 0; top: 7px; left: 0; right: -1.5rem; height: 0;
+  border-top: 4px dashed var(--chemin);
+}
+.carte-seq {
+  position: relative; z-index: 1; flex: 1;
+  display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 2.3rem 1.2rem 1.15rem; border-radius: var(--rayon);
+  background: var(--surface); border: 2px solid var(--bord); border-top: 6px solid var(--seq);
+  color: var(--texte); text-decoration: none;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+.carte-seq:hover { transform: translateY(-4px); border-color: var(--seq-accent); box-shadow: 0 12px 26px var(--ombre-carte); }
+.carte-seq .noeud { position: absolute; top: -20px; left: 16px; }
+.carte-seq-haut { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; min-height: 30px; margin-top: -1.55rem; padding-left: 50px; }
+.carte-seq-num { margin-right: auto; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--seq-accent); white-space: nowrap; }
+.carte-seq-titre { font-family: var(--police-titre); font-weight: 900; font-size: 1.25rem; line-height: 1.15; margin-top: 0.35rem; }
+.carte-seq-periode { color: var(--texte-doux); font-size: 0.92rem; font-weight: 700; }
+.carte-seq-mission { display: flex; gap: 0.45rem; align-items: flex-start; font-size: 0.97rem; }
+.carte-seq-mission .icone { color: var(--seq-accent); margin-top: 0.15em; }
+.carte-seq-notions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.carte-seq-notions span { font-size: 0.84rem; background: var(--voile); border-radius: 999px; padding: 0.15rem 0.6rem; }
+.carte-seq-jeux { display: flex; align-items: center; gap: 0.45rem; margin-top: auto; padding-top: 0.6rem; border-top: 1px solid var(--bord); font-weight: 700; color: var(--texte-doux); }
+.carte-seq-jeux.a-des-jeux { color: var(--accent-texte); }
+
+.carte-seq.est-fermee { background: var(--surface-fermee); border-top-color: #5b5480; }
+.carte-seq.est-fermee .noeud { background: #4a4470; color: #fff; box-shadow: 0 4px 0 #2a2548; }
+.carte-seq.est-fermee .carte-seq-num { color: var(--texte-doux); }
+.carte-seq.est-en-cours { box-shadow: 0 0 0 3px var(--anneau), 0 12px 26px var(--ombre-carte); }
+
+.badge-seq { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; border: 2px solid; white-space: nowrap; }
+.badge-seq .icone { width: 1em; height: 1em; }
+.badge-seq.ouverte { color: var(--accent-texte); border-color: var(--accent-bord); }
+.badge-seq.fermee { color: var(--texte-doux); border-color: var(--bord-fort); }
+.badge-encours { font-size: 0.78rem; font-weight: 700; color: var(--encre); background: var(--lime); padding: 0.15rem 0.6rem; border-radius: 999px; }
+
+/* Séquence : page détaillée ---------------------------------------------------- */
+.lien-retour { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 700; color: var(--texte-doux); text-decoration: none; padding: 0.5rem 0.2rem; margin-bottom: 0.8rem; }
+.lien-retour:hover { color: var(--texte); }
+.entete-seq {
+  display: flex; align-items: center; gap: 1.4rem;
+  padding: 1.4rem 1.6rem; border-radius: 26px;
+  background: linear-gradient(125deg, var(--seq) 0%, var(--seq-fonce) 100%);
+  color: var(--seq-texte); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+}
+.entete-seq h1 { font-family: var(--police-titre); font-weight: 900; font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.08; margin: 0.15rem 0 0.5rem; }
+.entete-seq .badge-seq { background: var(--encre); color: #fff; border-color: transparent; }
+.entete-seq .badge-seq.ouverte .icone { color: var(--lime); }
+.seq-infos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin-top: 1.4rem; }
+.seq-mission { font-size: 1.15rem; font-weight: 700; }
+.liens-notions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.liens-notions a, .liens-notions span {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0.3rem 0.9rem; border-radius: 999px;
+  background: var(--voile); border: 2px solid var(--bord); color: var(--texte); text-decoration: none; font-weight: 700; font-size: 0.97rem;
+}
+.liens-notions a:hover { border-color: var(--accent-texte); color: var(--accent-texte); }
+
+.bandeau-verrou {
+  display: flex; align-items: center; gap: 1.1rem; margin-top: 1.4rem;
+  padding: 1.1rem 1.4rem; border-radius: var(--rayon);
+  background: var(--surface-2); border: 2px dashed var(--bord-fort);
+}
+.bandeau-verrou-icone { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--fond); color: var(--rose-texte); flex: none; }
+.bandeau-verrou-icone .icone { width: 30px; height: 30px; }
+.bandeau-verrou-titre { font-family: var(--police-titre); font-weight: 900; font-size: 1.2rem; }
+.bandeau-verrou p:not(.bandeau-verrou-titre) { color: var(--texte-doux); }
+.bandeau-verrou.bientot .bandeau-verrou-icone { color: var(--jaune-texte); }
+.bandeau-verrou.petit { margin-top: 0; }
+
+.zone-boss {
+  margin-top: 2.5rem; padding: 1.4rem 1.5rem 1.6rem; border-radius: 26px;
+  border: 3px solid var(--jaune);
+  background: linear-gradient(135deg, rgba(255, 210, 63, 0.13), rgba(255, 61, 129, 0.1));
+}
+.zone-boss .titre-section { color: var(--jaune-texte); }
+.zone-boss .titre-section .icone { color: var(--jaune-texte); }
+.seq-voisines { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; }
+
+/* Cartes de jeux ----------------------------------------------------------------- */
+.grille-jeux { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 1.25rem; }
+.carte-jeu {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 2px solid var(--bord); border-radius: var(--rayon);
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+.carte-jeu:hover { transform: translateY(-4px); border-color: var(--seq-accent); box-shadow: 0 12px 26px var(--ombre-carte); }
+.carte-jeu.est-boss { border-color: var(--jaune); background: linear-gradient(180deg, var(--boss-fond), var(--surface)); }
+.carte-jeu-image { position: relative; }
+.carte-jeu-badges { position: absolute; top: 0.6rem; left: 0.6rem; right: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; z-index: 2; }
+.badge-etat, .badge-nouveau, .badge-boss {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.82rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; line-height: 1.3;
+}
+.badge-etat .icone, .badge-nouveau .icone, .badge-boss .icone { width: 1em; height: 1em; }
+.badge-etat.etat-disponible { background: var(--lime); color: var(--encre); }
+.badge-etat.etat-verrouille { background: var(--encre); color: #fff; border: 2px solid rgba(255, 255, 255, 0.35); }
+.badge-etat.etat-prochainement { background: var(--jaune); color: var(--encre); }
+.badge-nouveau { background: var(--rose); color: var(--encre); margin-left: auto; }
+.badge-boss { background: var(--jaune); color: var(--encre); }
+.carte-jeu-image .badge-boss { position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 2; }
+
+.vignette {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  background: linear-gradient(135deg, var(--seq) 0%, var(--seq-fonce) 100%);
+  display: grid; place-items: center; color: var(--seq-texte);
+}
+.vignette-motif {
+  position: absolute; inset: 0; opacity: 0.5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.28) 2px, transparent 2.6px);
+  background-size: 18px 18px;
+}
+.vignette-icone { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 24px; background: rgba(22, 18, 46, 0.22); transform: rotate(-6deg); }
+.vignette-icone .icone { width: 50px; height: 50px; }
+.vignette-seq { position: absolute; right: 0.6rem; bottom: 0.6rem; font-family: var(--police-titre); font-weight: 900; font-size: 0.85rem; background: var(--encre); color: var(--seq-clair); padding: 0.15rem 0.55rem; border-radius: 8px; }
+.vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vignette-grande { aspect-ratio: 4 / 3; border-radius: 24px; }
+.vignette-grande .vignette-icone { width: 140px; height: 140px; border-radius: 36px; }
+.vignette-grande .vignette-icone .icone { width: 84px; height: 84px; }
+.vignette-grande .vignette-seq { font-size: 1.1rem; }
+
+.carte-jeu.etat-verrouille .vignette { filter: grayscale(0.7) brightness(0.75); }
+.carte-jeu.etat-prochainement .vignette { filter: saturate(0.75) brightness(0.9); }
+
+.carte-jeu-corps { flex: 1; display: flex; flex-direction: column; gap: 0.55rem; padding: 0.95rem 1.05rem 1.1rem; }
+.carte-jeu-titre { font-family: var(--police-titre); font-weight: 900; font-size: 1.1rem; line-height: 1.2; }
+.carte-jeu-desc { color: var(--texte-doux); font-size: 0.97rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.puce-seq { align-self: flex-start; display: inline-flex; gap: 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--seq-accent); border: 2px solid var(--seq-accent); border-radius: 999px; padding: 0.1rem 0.6rem; }
+.puces-notions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.puces-notions li { font-size: 0.84rem; background: var(--voile); border-radius: 999px; padding: 0.15rem 0.6rem; }
+.puce-plus { color: var(--texte-doux); }
+.carte-jeu-meta { display: flex; flex-wrap: wrap; gap: 0.6rem; color: var(--texte-doux); font-size: 0.9rem; }
+.carte-jeu-meta:empty { display: none; }
+.type-jeu { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.9rem; color: var(--texte-doux); }
+.niveaux { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.niveau { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 8px; background: var(--surface-2); }
+.pastille { width: 9px; height: 9px; border-radius: 50%; background: var(--texte-doux); }
+.diff-facile .pastille { background: var(--lime); }
+.diff-moyen .pastille { background: var(--jaune); }
+.diff-difficile .pastille { background: var(--rose); }
+.carte-jeu-action { margin-top: auto; padding-top: 0.45rem; }
+.carte-jeu-action .btn { width: 100%; }
+
+/* États vides et erreurs ----------------------------------------------------------- */
+.etat-vide, .erreur-chargement, .panneau-message {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6rem;
+  padding: 2.4rem 1.5rem; border-radius: 24px;
+  background: var(--voile-faible); border: 2px dashed var(--bord-fort);
+}
+.etat-vide-icone { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--surface-2); color: var(--jaune-texte); margin-bottom: 0.3rem; }
+.etat-vide-icone .icone { width: 38px; height: 38px; }
+.etat-vide-titre, .erreur-chargement h1, .panneau-message h1 { font-family: var(--police-titre); font-weight: 900; font-size: 1.3rem; line-height: 1.2; }
+.etat-vide-texte, .erreur-chargement p, .panneau-message p { color: var(--texte-doux); max-width: 46ch; }
+.etat-vide .btn, .erreur-chargement .btn { margin-top: 0.6rem; }
+.erreur-chargement { margin-top: 2rem; }
+.details-prof { margin-top: 1rem; max-width: 60ch; text-align: left; background: var(--surface); border-radius: 14px; padding: 0.7rem 1rem; color: var(--texte-doux); }
+.details-prof summary { cursor: pointer; font-weight: 700; color: var(--texte); }
+.details-prof p { margin-top: 0.5rem; }
+
+/* Je m'entraîne -------------------------------------------------------------------- */
+.barre-recherche { display: flex; gap: 0.8rem; align-items: center; }
+.champ-recherche {
+  flex: 1; display: flex; align-items: center; gap: 0.6rem;
+  min-height: 56px; padding: 0 1rem; border-radius: 16px;
+  background: var(--surface); border: 2px solid var(--bord-fort);
+}
+.champ-recherche:focus-within { border-color: var(--focus); }
+.champ-recherche .icone { color: var(--texte-doux); width: 24px; height: 24px; }
+.champ-recherche input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 1.15rem; padding: 0.6rem 0; }
+.champ-recherche input:focus { outline: none; }
+.champ-recherche input::placeholder { color: var(--placeholder); }
+.champ-recherche.compact { min-height: 48px; border-radius: 12px; padding: 0 0.75rem; background: var(--fond); }
+.champ-recherche.compact input { font-size: 1rem; }
+
+.section-filtres { margin-top: 1.6rem; }
+.titre-filtre { font-family: var(--police-titre); font-weight: 900; font-size: 1.15rem; margin-bottom: 0.75rem; }
+.tuiles-competences { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
+.tuile-competence {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 0.8rem; align-items: center; text-align: left;
+  padding: 0.85rem 1rem; border-radius: 18px; background: var(--surface); border: 2px solid var(--bord);
+  transition: transform 90ms ease, border-color var(--transition), background var(--transition);
+}
+.tuile-competence:hover { border-color: var(--lien); }
+.tuile-icone { grid-row: span 2; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--surface-2); color: var(--lien); }
+.tuile-icone .icone { width: 28px; height: 28px; }
+.tuile-action { font-family: var(--police-titre); font-weight: 900; font-size: 1.2rem; line-height: 1.1; }
+.tuile-libelle { font-size: 0.86rem; color: var(--texte-doux); }
+.tuile-competence[aria-pressed="true"] { background: var(--cyan); color: var(--encre); border-color: var(--cyan); box-shadow: 0 5px 0 var(--cyan-ombre); }
+.tuile-competence[aria-pressed="true"] .tuile-icone { background: var(--encre); color: var(--cyan); }
+.tuile-competence[aria-pressed="true"] .tuile-libelle { color: var(--encre); }
+
+.onglets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.onglet {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.35rem 1rem; border-radius: 999px;
+  background: var(--surface); border: 2px solid var(--bord); font-weight: 700;
+}
+.onglet:hover { border-color: var(--accent-texte); }
+.onglet[aria-pressed="true"] { background: var(--lime); color: var(--encre); border-color: var(--lime); box-shadow: 0 4px 0 var(--lime-ombre); }
+.groupe-notions { margin-bottom: 1rem; }
+.groupe-titre { display: flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-doux); margin-bottom: 0.5rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip-notion {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 42px; padding: 0.3rem 0.9rem; border-radius: 999px;
+  background: var(--voile); border: 2px solid var(--bord); font-weight: 700; font-size: 0.97rem; text-align: left;
+}
+.chip-notion:hover { border-color: var(--accent-texte); }
+.chip-notion.sans-jeu { color: var(--texte-doux); font-weight: 400; }
+.chip-seq { font-size: 0.75rem; font-weight: 700; color: var(--texte-doux); }
+.chip-compte { margin-right: -0.4rem; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 0.35rem; border-radius: 999px; background: var(--lime); color: var(--encre); font-size: 0.85rem; font-weight: 700; }
+.chip-compte.zero { background: var(--surface-2); color: var(--texte-doux); }
+.chip-notion[aria-pressed="true"] { background: var(--lime); color: var(--encre); border-color: var(--lime); font-weight: 700; }
+.chip-notion[aria-pressed="true"] .chip-seq { color: var(--encre); }
+.chip-notion[aria-pressed="true"] .chip-compte { background: var(--encre); color: var(--lime); }
+.aucune-notion { color: var(--texte-doux); padding: 0.5rem 0; }
+.resultats { margin-top: 2rem; }
+.note-resultats { display: flex; align-items: center; gap: 0.5rem; color: var(--texte-doux); margin-top: 1.1rem; }
+
+/* Tous les jeux --------------------------------------------------------------------- */
+.barre-filtres {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 0.8rem 0.9rem; align-items: end;
+  background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 1rem 1.1rem 1.15rem;
+}
+.champ { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.champ label { font-size: 0.88rem; font-weight: 700; color: var(--texte-doux); }
+.champ-large { grid-column: span 2; }
+.champ select {
+  min-height: 48px; width: 100%; padding: 0 0.7rem; border-radius: 12px;
+  background: var(--fond); border: 2px solid var(--bord-fort); color: var(--texte);
+}
+.champ select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.champ select option, .champ select optgroup { background: var(--fond); color: var(--texte); }
+.champ-bouton .btn { width: 100%; }
+.compte-resultats { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin: 1.2rem 0 1rem; }
+.compte-resultats .icone { color: var(--accent-texte); }
+
+/* Page de jeu ------------------------------------------------------------------------ */
+.barre-jeu {
+  position: sticky; top: 0; z-index: 50; height: var(--hauteur-barre);
+  display: flex; align-items: center; gap: 1rem; padding: 0 1.2rem;
+  background: var(--barre-opaque); border-bottom: 1px solid var(--bord);
+}
+.btn-retour { min-height: 44px; flex: none; }
+.barre-jeu-titre { flex: 1; min-width: 0; font-family: var(--police-titre); font-weight: 900; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barre-jeu-actions { display: flex; gap: 0.6rem; flex: none; }
+.barre-jeu-actions[hidden] { display: none; }
+.barre-jeu-actions .btn { min-height: 44px; }
+.contenu-jeu { max-width: 1100px; }
+.intro-jeu { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 2rem; align-items: start; background: var(--surface); border: 2px solid var(--bord); border-radius: 28px; padding: 1.6rem; }
+.intro-jeu.est-boss { border-color: var(--jaune); }
+.intro-jeu-texte { display: flex; flex-direction: column; gap: 0.7rem; }
+.intro-jeu-texte h1 { font-family: var(--police-titre); font-weight: 900; font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.1; }
+.intro-jeu-texte .badge-boss { align-self: flex-start; }
+.intro-jeu-desc { font-size: 1.15rem; color: var(--texte-doux); }
+.intro-jeu-infos { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+.intro-sous-titre { display: flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--texte-doux); margin-top: 0.4rem; }
+.intro-jeu .puces-notions li { font-size: 0.95rem; }
+.intro-jeu .niveau { font-size: 0.92rem; }
+.intro-jeu-action { margin-top: 0.8rem; }
+.note-direct { display: flex; gap: 0.45rem; align-items: flex-start; color: var(--texte-doux); font-size: 0.95rem; margin-top: 0.8rem; }
+.panneau-message { max-width: 720px; margin: 2rem auto; }
+.panneau-message .boutons { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 0.6rem; }
+
+body.en-jeu { overflow: hidden; }
+body.en-jeu .contenu-jeu { max-width: none; padding: 0; }
+.cadre-jeu { position: relative; width: 100%; height: calc(100vh - var(--hauteur-barre)); height: calc(100dvh - var(--hauteur-barre)); background: #000; }
+.cadre-jeu:fullscreen { height: 100vh; }
+.cadre-jeu iframe { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+.chargement-jeu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; background: var(--fond); font-weight: 700; color: var(--texte-doux); }
+.chargement-jeu[hidden] { display: none; }
+.chargement-lent { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin-top: 0.8rem; }
+.chargement-lent[hidden] { display: none; }
+
+/* Bouton de thème (clair / foncé) ------------------------------------------------------ */
+.bouton-theme {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  min-height: 44px; min-width: 44px; padding: 0.3rem 0.95rem; border-radius: 999px;
+  background: var(--voile); border: 2px solid var(--bord); color: var(--texte); font-weight: 700; white-space: nowrap;
+  transition: background var(--transition), border-color var(--transition);
+}
+.bouton-theme:hover { background: var(--voile-fort); border-color: var(--bord-fort); }
+.bouton-theme .icone { color: var(--jaune-texte); width: 1.3em; height: 1.3em; }
+
+/* Thème clair : le bandeau d'accueil reste un « écran » foncé pour garder le titre lime lisible. */
+:root[data-theme="clair"] .hero {
+  --texte: #f5f3ff; --texte-doux: #c9c3ea; --bord: rgba(255, 255, 255, 0.2); --voile: rgba(255, 255, 255, 0.08);
+  color: var(--texte);
+  background: linear-gradient(135deg, #3b2d7a 0%, #16122e 100%);
+  border-color: transparent;
+  box-shadow: 0 10px 0 rgba(40, 30, 90, 0.16);
+}
+:root[data-theme="clair"] .carte-espace-fleche { color: var(--texte); }
+:root[data-theme="clair"] .carte-seq.est-fermee .noeud { background: #6b6496; box-shadow: 0 4px 0 #4a4470; }
+
+/* Écrans moyens et petits -------------------------------------------------------------- */
+@media (max-width: 1200px) {
+  .barre-haut-droite { display: none; }
+}
+@media (max-width: 1100px) {
+  .bouton-theme { padding: 0.3rem; }
+  .bouton-theme .texte-theme { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .tuiles-competences { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding: 1.6rem; }
+  .hero-deco { display: none; }
+  .hero-deco.avec-personnages { display: flex; height: auto; }
+  .cartes-principales { grid-template-columns: 1fr; }
+  .seq-vedette { grid-template-columns: auto 1fr; }
+  .seq-vedette-action { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .seq-infos { grid-template-columns: 1fr; }
+  .intro-jeu { grid-template-columns: 1fr; }
+}
+@media (max-width: 960px) {
+  /* Navigation en bas de l'écran (tablettes, téléphones).
+     Le flou est retiré : il empêcherait la barre de se fixer en bas de l'écran. */
+  .barre-haut { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--barre-opaque); }
+  .barre-haut-interieur { justify-content: center; position: relative; }
+  .bouton-theme { position: absolute; right: 1rem; top: 11px; }
+  .nav-principale {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--barre-opaque); border-top: 1px solid var(--bord);
+    padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+  }
+  .nav-principale ul { justify-content: space-around; gap: 0.2rem; }
+  .nav-principale li { flex: 1; }
+  .nav-principale a { flex-direction: column; gap: 0.15rem; min-height: 56px; padding: 0.3rem; border-radius: 14px; font-size: 0.8rem; justify-content: center; white-space: normal; text-align: center; line-height: 1.1; }
+  .nav-principale a .icone { width: 24px; height: 24px; }
+  .nav-principale a[aria-current="page"] { box-shadow: none; }
+  body { padding-bottom: 76px; }
+  .page-jeu { padding-bottom: 0; }
+}
+@media (max-width: 640px) {
+  .contenu { padding: 1.2rem 1rem 2.5rem; }
+  .barre-recherche { flex-direction: column; align-items: stretch; }
+  .tuiles-competences { grid-template-columns: 1fr 1fr; }
+  .champ-large { grid-column: 1 / -1; }
+  .entete-seq { flex-direction: column; align-items: flex-start; }
+  .barre-jeu { padding: 0 0.6rem; gap: 0.5rem; }
+  .barre-jeu-actions .btn span, .btn-retour span { display: none; }
+  .seq-vedette { grid-template-columns: 1fr; }
+  .seq-vedette .noeud { display: none; }
+}
+
+/* Préférence « réduire les animations » ------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .carte-jeu:hover, .carte-seq:hover, .carte-espace:hover, .seq-vedette:hover { transform: none; }
+  .roue { animation: tourner 2.5s linear infinite !important; animation-duration: 2.5s !important; animation-iteration-count: infinite !important; }
+}
+
+/* Contraste renforcé (Windows) --------------------------------------------------------- */
+@media (forced-colors: active) {
+  .btn, .onglet, .chip-notion, .tuile-competence, .carte-seq, .carte-jeu { border: 2px solid CanvasText; }
+}

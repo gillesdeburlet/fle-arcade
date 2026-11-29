@@ -1,0 +1,5 @@
+SONS DE LA PLATEFORME
+=====================
+
+Dossier réservé. La version 1.0 de FLE ARCADE n'utilise aucun son d'interface.
+Les sons des jeux restent dans le dossier de chaque jeu (jeux/<identifiant>/).

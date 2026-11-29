@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jouer · FLE ARCADE</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16122e">
+  <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Thème clair / foncé : appliqué avant l'affichage. -->
+  <script src="js/theme.js"></script>
+</head>
+<body class="page-jeu">
+  <header class="barre-jeu">
+    <a class="btn btn-3d btn-jouer btn-retour" href="index.html" data-retour>
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      <span>FLE ARCADE</span>
+    </a>
+    <p class="barre-jeu-titre" id="titre-barre"></p>
+    <div class="barre-jeu-actions" id="actions-jeu" hidden>
+      <button type="button" class="btn btn-3d btn-sombre" id="bouton-recharger">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/></svg>
+        <span>Recommencer</span>
+      </button>
+      <button type="button" class="btn btn-3d btn-sombre" id="bouton-plein-ecran" aria-pressed="false">
+        <span>Plein écran</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenu" class="contenu contenu-jeu">
+    <section id="ecran-intro" aria-live="polite">
+      <div class="chargement-page" role="status"><span class="roue" aria-hidden="true"></span><span>Chargement…</span></div>
+    </section>
+
+    <section id="ecran-jeu" hidden>
+      <div class="cadre-jeu" id="cadre-jeu">
+        <iframe id="cadre-iframe" title="Jeu" allow="fullscreen; autoplay"></iframe>
+        <div class="chargement-jeu" id="chargement" role="status">
+          <span class="roue" aria-hidden="true"></span>
+          <span>Le jeu se charge…</span>
+          <div class="chargement-lent" id="chargement-lent" hidden>
+            <p>Le jeu met du temps à charger.</p>
+            <button type="button" class="btn btn-3d btn-sombre" id="bouton-ouvrir-direct">Ouvrir le jeu seul</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecran-message" hidden></section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/acces.js"></script>
+  <script src="js/catalogue.js"></script>
+  <script src="js/filtres.js"></script>
+  <script src="js/game-bridge.js"></script>
+  <script src="js/composants.js"></script>
+  <script src="js/vues.js"></script>
+  <script src="js/jouer.js"></script>
+</body>
+</html>

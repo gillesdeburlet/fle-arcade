@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "description": "Référentiels centralisés : catégories de notions, compétences, niveaux de difficulté et notions. Les identifiants (id) sont stables : ne les modifie pas une fois utilisés dans jeux.json. Les séquences liées à chaque notion sont calculées automatiquement à partir de data/sequences.json.",
+  "categories": [
+    { "id": "grammaire", "libelle": "Grammaire", "icone": "grammaire" },
+    { "id": "conjugaison", "libelle": "Conjugaison", "icone": "conjugaison" },
+    { "id": "vocabulaire", "libelle": "Vocabulaire", "icone": "vocabulaire" },
+    { "id": "actes-de-parole", "libelle": "Actes de parole", "icone": "parole" },
+    { "id": "strategies", "libelle": "Stratégies", "icone": "cerveau" }
+  ],
+  "competences": [
+    { "id": "comprehension-orale", "libelle": "Compréhension orale", "action": "Écouter", "icone": "oreille" },
+    { "id": "comprehension-ecrite", "libelle": "Compréhension écrite", "action": "Lire", "icone": "livre" },
+    { "id": "production-orale", "libelle": "Production orale", "action": "Parler", "icone": "micro" },
+    { "id": "production-ecrite", "libelle": "Production écrite", "action": "Écrire", "icone": "crayon" }
+  ],
+  "difficultes": [
+    { "id": "facile", "libelle": "Facile", "ordre": 1 },
+    { "id": "moyen", "libelle": "Moyen", "ordre": 2 },
+    { "id": "difficile", "libelle": "Difficile", "ordre": 3 }
+  ],
+  "notions": [
+    { "id": "etre-avoir-sappeler", "libelle": "Être, avoir, s'appeler", "categorie": "conjugaison", "synonymes": ["être", "avoir", "s'appeler", "je suis", "j'ai", "je m'appelle", "verbes"] },
+    { "id": "nombres", "libelle": "Les nombres", "categorie": "vocabulaire", "synonymes": ["nombre", "chiffres", "compter", "septante", "nonante"] },
+    { "id": "pays-langues", "libelle": "Les pays et les langues", "categorie": "vocabulaire", "synonymes": ["pays", "langues", "nationalités"] },
+    { "id": "questions", "libelle": "Les questions", "categorie": "grammaire", "synonymes": ["question", "poser une question", "interrogation", "qui", "où", "quand", "comment"] },
+    { "id": "se-presenter", "libelle": "Se présenter", "categorie": "actes-de-parole", "synonymes": ["présentation", "me présenter", "je m'appelle"] },
+    { "id": "presenter-quelquun", "libelle": "Présenter quelqu'un", "categorie": "actes-de-parole", "synonymes": ["présentation", "présenter un ami"] },
+    { "id": "coordonnees", "libelle": "Les coordonnées", "categorie": "vocabulaire", "synonymes": ["téléphone", "numéro de téléphone", "adresse", "e-mail"] },
+
+    { "id": "physique-caractere", "libelle": "Le physique et le caractère", "categorie": "vocabulaire", "synonymes": ["description", "portrait", "décrire", "personnalité"] },
+    { "id": "masculin-feminin", "libelle": "Le masculin et le féminin", "categorie": "grammaire", "synonymes": ["genre", "accord", "féminin", "masculin"] },
+    { "id": "couleurs", "libelle": "Les couleurs", "categorie": "vocabulaire", "synonymes": ["couleur"] },
+    { "id": "il-est-il-a", "libelle": "Il est, il a", "categorie": "grammaire", "synonymes": ["description", "être", "avoir"] },
+
+    { "id": "aimer-articles-definis", "libelle": "Aimer + le, la, les", "categorie": "grammaire", "synonymes": ["articles définis", "j'aime", "goûts", "le la les"] },
+    { "id": "articles-partitifs", "libelle": "Les articles partitifs (du, de la, des)", "categorie": "grammaire", "synonymes": ["partitif", "partitifs", "du", "de la", "des"] },
+    { "id": "quantites", "libelle": "Les quantités", "categorie": "vocabulaire", "synonymes": ["quantité", "beaucoup", "un peu", "kilo", "litre"] },
+    { "id": "il-faut", "libelle": "Il faut", "categorie": "grammaire", "synonymes": ["il faut + infinitif", "nécessité", "obligation"] },
+    { "id": "aliments", "libelle": "L'alimentation", "categorie": "vocabulaire", "synonymes": ["aliments", "nourriture", "manger", "repas", "plats"] },
+
+    { "id": "heure", "libelle": "L'heure", "categorie": "vocabulaire", "synonymes": ["heures", "horaires", "quelle heure"] },
+    { "id": "jours", "libelle": "Les jours", "categorie": "vocabulaire", "synonymes": ["jour", "semaine", "lundi", "calendrier"] },
+    { "id": "vouloir-pouvoir", "libelle": "Vouloir et pouvoir", "categorie": "conjugaison", "synonymes": ["vouloir", "pouvoir", "je veux", "je peux"] },
+    { "id": "inviter-accepter-refuser", "libelle": "Inviter, proposer, accepter, refuser", "categorie": "actes-de-parole", "synonymes": ["invitation", "inviter", "proposer", "accepter", "refuser"] },
+    { "id": "prendre-rendez-vous", "libelle": "Prendre rendez-vous", "categorie": "actes-de-parole", "synonymes": ["rendez-vous", "rdv"] },
+    { "id": "disponibilites", "libelle": "Les disponibilités et l'organisation", "categorie": "actes-de-parole", "synonymes": ["disponible", "libre", "organiser", "organisation", "horaires"] },
+
+    { "id": "imperatif", "libelle": "L'impératif", "categorie": "conjugaison", "synonymes": ["ordre", "ordres", "donner un ordre"] },
+    { "id": "devoir", "libelle": "Devoir : on doit, tu dois", "categorie": "conjugaison", "synonymes": ["obligation", "obligations", "on doit", "tu dois", "règles"] },
+    { "id": "interdiction", "libelle": "Il est interdit de", "categorie": "actes-de-parole", "synonymes": ["interdit", "interdictions", "défendu", "règles"] },
+    { "id": "consignes", "libelle": "Les consignes", "categorie": "actes-de-parole", "synonymes": ["consigne", "instructions", "règles"] },
+    { "id": "verbes-action", "libelle": "Les verbes d'action", "categorie": "vocabulaire", "synonymes": ["actions", "verbes"] },
+
+    { "id": "prepositions-lieu", "libelle": "Les prépositions de lieu", "categorie": "grammaire", "synonymes": ["à gauche", "à droite", "devant", "derrière", "lieu"] },
+    { "id": "aller-prendre", "libelle": "Aller et prendre", "categorie": "conjugaison", "synonymes": ["aller", "prendre", "je vais", "je prends"] },
+    { "id": "transports", "libelle": "Les transports", "categorie": "vocabulaire", "synonymes": ["transport", "métro", "tram", "bus", "trajet"] },
+
+    { "id": "passe-compose", "libelle": "Le passé composé (avoir et être)", "categorie": "conjugaison", "synonymes": ["passé", "hier", "auxiliaire"] },
+    { "id": "connecteurs-chronologiques", "libelle": "D'abord, ensuite, enfin", "categorie": "grammaire", "synonymes": ["connecteurs", "chronologie", "ordre", "raconter"] },
+
+    { "id": "avoir-mal", "libelle": "Avoir mal au, à la, aux", "categorie": "grammaire", "synonymes": ["douleur", "santé", "corps", "malade", "médecin"] },
+    { "id": "depuis", "libelle": "Depuis", "categorie": "grammaire", "synonymes": ["durée"] },
+
+    { "id": "demonstratifs", "libelle": "Ce, cet, cette, ces", "categorie": "grammaire", "synonymes": ["démonstratifs", "adjectifs démonstratifs"] },
+    { "id": "prix", "libelle": "Les prix", "categorie": "vocabulaire", "synonymes": ["prix", "euros", "argent", "combien"] },
+    { "id": "je-voudrais", "libelle": "Je voudrais", "categorie": "actes-de-parole", "synonymes": ["politesse", "demander", "commander", "acheter"] },
+
+    { "id": "possessifs", "libelle": "Mon, ma, mes, notre, vos", "categorie": "grammaire", "synonymes": ["possessifs", "adjectifs possessifs"] },
+    { "id": "meteo", "libelle": "La météo", "categorie": "vocabulaire", "synonymes": ["temps", "climat", "saisons"] },
+    { "id": "comparaison", "libelle": "Plus, moins, aussi… que", "categorie": "grammaire", "synonymes": ["comparatif", "comparer", "comparaison"] },
+
+    { "id": "imparfait", "libelle": "L'imparfait", "categorie": "conjugaison", "synonymes": ["souvenir", "avant", "quand j'étais petit"] },
+    { "id": "imparfait-passe-compose", "libelle": "L'imparfait et le passé composé", "categorie": "conjugaison", "synonymes": ["imparfait", "passé composé", "temps du passé"] },
+
+    { "id": "dates", "libelle": "Les dates", "categorie": "vocabulaire", "synonymes": ["date", "années", "mois"] },
+    { "id": "il-y-a", "libelle": "Il y a (dans le temps)", "categorie": "grammaire", "synonymes": ["il y a", "il y a deux ans"] },
+    { "id": "recit-passe", "libelle": "Le récit au passé", "categorie": "actes-de-parole", "synonymes": ["raconter", "récit", "histoire", "biographie"] },
+
+    { "id": "futur-proche", "libelle": "Le futur proche", "categorie": "conjugaison", "synonymes": ["futur", "aller + infinitif", "je vais"] },
+    { "id": "futur-simple", "libelle": "Le futur simple", "categorie": "conjugaison", "synonymes": ["futur", "demain", "plus tard"] },
+    { "id": "metiers", "libelle": "Les métiers", "categorie": "vocabulaire", "synonymes": ["métier", "professions", "travail"] },
+
+    { "id": "donner-son-avis", "libelle": "Je pense que, à mon avis", "categorie": "actes-de-parole", "synonymes": ["avis", "opinion", "je pense que", "à mon avis", "débat"] },
+    { "id": "accord-desaccord", "libelle": "D'accord, pas d'accord", "categorie": "actes-de-parole", "synonymes": ["accord", "désaccord", "débat"] },
+    { "id": "conseiller", "libelle": "Tu devrais", "categorie": "actes-de-parole", "synonymes": ["conseil", "conseiller", "conseils"] },
+
+    { "id": "vous-politesse", "libelle": "Le vous de politesse", "categorie": "actes-de-parole", "synonymes": ["vous", "politesse", "vouvoyer", "formel"] },
+    { "id": "questions-formelles", "libelle": "Les questions formelles", "categorie": "grammaire", "synonymes": ["questions", "est-ce que", "inversion", "formel"] },
+    { "id": "formulaire", "libelle": "Le formulaire", "categorie": "vocabulaire", "synonymes": ["formulaire", "remplir", "fiche", "coordonnées"] },
+
+    { "id": "memorisation", "libelle": "La mémorisation", "categorie": "strategies", "synonymes": ["mémoire", "retenir", "mémoriser"] }
+  ]
+}

@@ -1,0 +1,12 @@
+DOSSIER DES JEUX
+================
+
+Un dossier par jeu, nommé comme l'identifiant de sa fiche :
+  jeux/kika-run/index.html
+  jeux/kika-piscine/index.html
+  jeux/course-aux-nombres/index.html
+
+Les fichiers du jeu (images, sons) restent dans son dossier, avec des chemins relatifs.
+Le dossier « modele-de-jeu » est un petit jeu d'exemple pour tester l'intégration.
+Il n'est PAS dans le catalogue : les élèves ne le voient pas.
+Voir docs/AJOUTER-UN-JEU.md.
