@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLE ARCADE</title>
+  <meta name="description" content="FLE ARCADE : des jeux pour apprendre le français.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16122e">
+  <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Thème clair / foncé : appliqué avant l'affichage. -->
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="barre-haut">
+    <div class="barre-haut-interieur">
+      <a class="logo" href="#/" aria-label="FLE ARCADE, accueil">
+        <span class="logo-badge">FLE ARCADE</span>
+      </a>
+      <nav class="nav-principale" aria-label="Navigation principale">
+        <ul>
+          <li><a href="#/" data-espace="accueil"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Accueil</span></a></li>
+          <li><a href="#/parcours" data-espace="parcours"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mon parcours</span></a></li>
+          <li><a href="#/entrainement" data-espace="entrainement"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Je m’entraîne</span></a></li>
+          <li><a href="#/jeux" data-espace="jeux"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5v.5a3.5 3.5 0 0 1-6.3 2.1L15 15H9l-.7.6A3.5 3.5 0 0 1 2 13.5V13a5 5 0 0 1 5-5z"/><path d="M7.5 10.5v3.5M5.75 12.25h3.5"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg><span>Tous les jeux</span></a></li>
+        </ul>
+      </nav>
+      <button type="button" class="bouton-theme" data-bouton-theme aria-label="Changer de thème"></button>
+      <div class="barre-haut-droite" id="pilule-en-cours"></div>
+    </div>
+  </header>
+
+  <main id="contenu" class="contenu" tabindex="-1">
+    <div class="chargement-page" role="status">
+      <span class="roue" aria-hidden="true"></span>
+      <span>Chargement…</span>
+    </div>
+    <noscript><p class="erreur-chargement">FLE ARCADE a besoin de JavaScript pour fonctionner.</p></noscript>
+  </main>
+
+  <footer class="pied">
+    <p>FLE ARCADE 1.0 · version pilote · Aucune donnée personnelle n’est collectée.</p>
+  </footer>
+
+  <!-- Ordre de chargement : outils, règles d'accès, catalogue, interface, démarrage. -->
+  <script src="js/utils.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/acces.js"></script>
+  <script src="js/catalogue.js"></script>
+  <script src="js/filtres.js"></script>
+  <script src="js/game-bridge.js"></script>
+  <script src="js/composants.js"></script>
+  <script src="js/vues.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
