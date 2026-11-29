@@ -2,16 +2,56 @@
   "schema": 1,
   "description": "Catalogue central de FLE ARCADE. Toutes les pages lisent ce fichier. Modifie-le avec outils/gestion-catalogue.html. Le format est décrit dans docs/SCHEMA-DES-DONNEES.md.",
   "types": [
-    { "id": "course", "libelle": "Course", "icone": "voiture" },
-    { "id": "runner", "libelle": "Runner", "icone": "course" },
-    { "id": "simulation", "libelle": "Simulation", "icone": "telephone" },
-    { "id": "reparation", "libelle": "Réparation", "icone": "outil" },
-    { "id": "interview", "libelle": "Interview", "icone": "micro" },
-    { "id": "livraison", "libelle": "Livraison", "icone": "colis" },
-    { "id": "reflexion", "libelle": "Réflexion", "icone": "cerveau" },
-    { "id": "mini-defis", "libelle": "Mini-défis", "icone": "eclair" },
-    { "id": "enquete", "libelle": "Enquête / escape game", "icone": "loupe" },
-    { "id": "boss-final", "libelle": "Boss final", "icone": "couronne" }
+    {
+      "id": "course",
+      "libelle": "Course",
+      "icone": "voiture"
+    },
+    {
+      "id": "runner",
+      "libelle": "Runner",
+      "icone": "course"
+    },
+    {
+      "id": "simulation",
+      "libelle": "Simulation",
+      "icone": "telephone"
+    },
+    {
+      "id": "reparation",
+      "libelle": "Réparation",
+      "icone": "outil"
+    },
+    {
+      "id": "interview",
+      "libelle": "Interview",
+      "icone": "micro"
+    },
+    {
+      "id": "livraison",
+      "libelle": "Livraison",
+      "icone": "colis"
+    },
+    {
+      "id": "reflexion",
+      "libelle": "Réflexion",
+      "icone": "cerveau"
+    },
+    {
+      "id": "mini-defis",
+      "libelle": "Mini-défis",
+      "icone": "eclair"
+    },
+    {
+      "id": "enquete",
+      "libelle": "Enquête / escape game",
+      "icone": "loupe"
+    },
+    {
+      "id": "boss-final",
+      "libelle": "Boss final",
+      "icone": "couronne"
+    }
   ],
   "jeux": [
     {
@@ -23,18 +63,30 @@
       "notions": ["nombres", "memorisation"],
       "competences": ["comprehension-orale", "comprehension-ecrite"],
       "niveaux": [
-        { "id": "0-20", "titre": "De 0 à 20", "difficulte": "facile" },
-        { "id": "0-100", "titre": "De 0 à 100", "difficulte": "moyen" },
-        { "id": "nombres-difficiles", "titre": "Nombres difficiles", "difficulte": "difficile" }
+        {
+          "id": "0-20",
+          "titre": "De 0 à 20",
+          "difficulte": "facile"
+        },
+        {
+          "id": "0-100",
+          "titre": "De 0 à 100",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "nombres-difficiles",
+          "titre": "Nombres difficiles",
+          "difficulte": "difficile"
+        }
       ],
       "type": "course",
       "image": null,
       "url": "jeux/course-aux-nombres/index.html",
       "lancement": "iframe",
-      "statut": "en-developpement",
+      "statut": "pret",
       "bossFinal": false,
-      "nouveaute": false,
-      "dateAjout": null
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
     },
     {
       "id": "standard-telephonique",
