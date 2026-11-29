@@ -297,7 +297,6 @@
       "description": "Pose des questions et trouve le personnage mystère.",
       "sequencePrincipale": 2,
       "sequencesAssociees": [
-        1,
         2
       ],
       "notions": [
