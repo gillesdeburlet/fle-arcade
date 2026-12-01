@@ -71,6 +71,18 @@
     }).join('') + '</ul>';
   }
 
+  /** Difficulté du jeu entier : 1, 2 ou 3 étoiles + le mot (pas seulement une couleur). */
+  function badgeDifficulte(jeu, modele) {
+    var d = jeu.difficulte && modele.difficultesParId.get(jeu.difficulte);
+    if (!d) return '';
+    var n = Math.max(1, Math.min(3, d.ordre));
+    var etoiles = '';
+    for (var i = 1; i <= 3; i++) etoiles += '<span class="etoile-diff' + (i <= n ? ' pleine' : '') + '">★</span>';
+    return '<span class="badge-diff diff-' + e(d.id) + '" title="Difficulté : ' + e(d.libelle) + '">' +
+      '<span class="etoiles-diff" aria-hidden="true">' + etoiles + '</span>' +
+      '<span class="sr-only">Difficulté : </span>' + e(d.libelle) + '</span>';
+  }
+
   function typeDeJeu(jeu, modele) {
     var t = jeu.type && modele.typesParId.get(jeu.type);
     if (!t) return '';
@@ -106,7 +118,7 @@
         (jeu.description ? '<p class="carte-jeu-desc">' + e(jeu.description) + '</p>' : '') +
         (options.sansSequence ? '' : puceSequence(jeu)) +
         listeNotions(jeu, modele, options.maxNotions) +
-        '<div class="carte-jeu-meta">' + typeDeJeu(jeu, modele) + '</div>' +
+        '<div class="carte-jeu-meta">' + badgeDifficulte(jeu, modele) + typeDeJeu(jeu, modele) + '</div>' +
         listeNiveaux(jeu, modele) +
         '<div class="carte-jeu-action">' + boutonAction(jeu) + '</div>' +
       '</div>' +
@@ -158,7 +170,7 @@
           (ouverte ? '<span class="badge-seq ouverte">' + I('cadenas-ouvert') + 'Ouverte</span>' : '<span class="badge-seq fermee">' + I('cadenas') + 'Fermée</span>') +
         '</span>' +
         '<span class="carte-seq-titre">' + e(seq.titre) + '</span>' +
-        (seq.page ? '<span class="carte-seq-periode">Manuel p. ' + e(seq.page) + '</span>' : '') +
+        (seq.page ? '<span class="carte-seq-periode">Manuel p. ' + e(seq.page) + '</span>' : '') +
         '<span class="carte-seq-mission">' + I('drapeau') + '<span><b>Mission :</b> ' + e(seq.mission) + '</span></span>' +
         '<span class="carte-seq-notions">' + seq.contenus.map(function (c) { return '<span>' + e(c.texte) + '</span>'; }).join('') + '</span>' +
         '<span class="carte-seq-jeux' + (stats.disponibles && ouverte ? ' a-des-jeux' : '') + '">' + I('manette') + texteNombreJeux(stats, ouverte) + '</span>' +
@@ -185,6 +197,7 @@
     listeNotions: listeNotions,
     listeNiveaux: listeNiveaux,
     typeDeJeu: typeDeJeu,
+    badgeDifficulte: badgeDifficulte,
     boutonAction: boutonAction,
     carteJeu: carteJeu,
     grilleJeux: grilleJeux,

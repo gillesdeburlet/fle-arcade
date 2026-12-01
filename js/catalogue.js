@@ -192,6 +192,9 @@
       var url = texte(j.url);
       if (statut === 'pret' && !U.cheminRelatifValide(url)) avertissements.push('Le jeu « ' + id + ' » est « pret » mais son chemin n’est pas valide : il ne sera pas jouable.');
 
+      var difficulte = texte(j.difficulte) || null;
+      if (difficulte && !difficultesParId.has(difficulte)) { avertissements.push('Le jeu « ' + id + ' » a une difficulté inconnue (« ' + difficulte + ' »).'); difficulte = null; }
+
       var type = texte(j.type) || null;
       if (type && !typesParId.has(type)) avertissements.push('Le jeu « ' + id + ' » a un type inconnu (« ' + type + ' »).');
 
@@ -204,6 +207,8 @@
         notions: notionsJeu,
         competences: competencesJeu,
         niveaux: niveaux,
+        difficulte: difficulte,
+        difficulteOrdre: difficulte ? difficultesParId.get(difficulte).ordre : null,
         type: type,
         image: image,
         url: url,
@@ -224,6 +229,7 @@
       if (type && typesParId.has(type)) morceaux.push(typesParId.get(type).libelle);
       if (jeu.sequence) morceaux.push(jeu.sequence.titre);
       jeu.niveaux.forEach(function (n) { morceaux.push(n.titre); });
+      if (difficulte) morceaux.push(difficultesParId.get(difficulte).libelle);
       if (jeu.bossFinal) morceaux.push('boss final');
       jeu.texteRecherche = U.normaliser(morceaux.join(' '));
 

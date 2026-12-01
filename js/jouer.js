@@ -69,7 +69,7 @@
         (jeu.bossFinal ? '<span class="badge-boss">' + I('couronne') + 'Boss final</span>' : '') +
         '<h1 tabindex="-1">' + e(jeu.titre) + '</h1>' +
         (jeu.description ? '<p class="intro-jeu-desc">' + e(jeu.description) + '</p>' : '') +
-        '<div class="intro-jeu-infos">' + C.puceSequence(jeu) + C.typeDeJeu(jeu, modele) + '</div>' +
+        '<div class="intro-jeu-infos">' + C.puceSequence(jeu) + C.badgeDifficulte(jeu, modele) + C.typeDeJeu(jeu, modele) + '</div>' +
         (notions.length ? '<h2 class="intro-sous-titre">' + I('livre') + 'J’apprends</h2><ul class="puces-notions">' + notions.map(function (n) { return '<li>' + e(n) + '</li>'; }).join('') + '</ul>' : '') +
         (jeu.niveaux.length ? '<h2 class="intro-sous-titre">' + I('eclair') + 'Niveaux</h2>' + C.listeNiveaux(jeu, modele) : '') +
         '<div class="intro-jeu-action">' + bloc + '</div>' +

@@ -1,0 +1,12 @@
+/* FLE ARCADE — difficulté du jeu entier : badge ★ à ★★★ (le mot est toujours écrit à côté des étoiles). */
+.badge-diff { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 800; font-size: 0.85rem; padding: 0.15rem 0.6rem 0.15rem 0.45rem; border-radius: 999px; background: var(--surface-2); color: var(--texte); }
+.etoiles-diff { display: inline-flex; letter-spacing: -0.05em; font-size: 0.95rem; line-height: 1; }
+.etoile-diff { color: var(--texte-doux); opacity: 0.35; }
+.diff-facile .etoile-diff.pleine { color: var(--lime); opacity: 1; }
+.diff-moyen .etoile-diff.pleine { color: var(--jaune); opacity: 1; }
+.diff-difficile .etoile-diff.pleine { color: var(--rose); opacity: 1; }
+/* Thème clair : couleurs plus foncées pour bien voir les étoiles sur fond clair. */
+:root[data-theme="clair"] .etoile-diff { opacity: 0.45; }
+:root[data-theme="clair"] .diff-facile .etoile-diff.pleine { color: #3f8a12; opacity: 1; }
+:root[data-theme="clair"] .diff-moyen .etoile-diff.pleine { color: #b07a00; opacity: 1; }
+:root[data-theme="clair"] .diff-difficile .etoile-diff.pleine { color: #c4245f; opacity: 1; }

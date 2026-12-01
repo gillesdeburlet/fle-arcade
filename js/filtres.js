@@ -75,9 +75,10 @@
       if (c.competence && j.competences.indexOf(c.competence) < 0) return false;
       if (c.type && j.type !== c.type) return false;
       if (c.difficulte) {
+        // La difficulté du jeu entier compte d'abord ; sinon, celle de ses niveaux.
         if (c.difficulte === 'non-renseignee') {
-          if (j.niveaux.some(function (n) { return n.difficulte; })) return false;
-        } else if (!j.niveaux.some(function (n) { return n.difficulte === c.difficulte; })) return false;
+          if (j.difficulte || j.niveaux.some(function (n) { return n.difficulte; })) return false;
+        } else if (j.difficulte ? j.difficulte !== c.difficulte : !j.niveaux.some(function (n) { return n.difficulte === c.difficulte; })) return false;
       }
       if (c.texte && !correspondTexte(j.texteRecherche, c.texte)) return false;
       return true;
@@ -90,12 +91,20 @@
     return notions.filter(function (n) { return correspondTexte(n.texteRecherche, recherche); });
   }
 
+  function ordreDifficulte(j) { return j.difficulteOrdre === null || j.difficulteOrdre === undefined ? 99 : j.difficulteOrdre; }
   function comparerSequence(a, b) {
     var sa = a.sequencePrincipale === null ? 999 : a.sequencePrincipale;
     var sb = b.sequencePrincipale === null ? 999 : b.sequencePrincipale;
     if (sa !== sb) return sa - sb;
     if (a.bossFinal !== b.bossFinal) return a.bossFinal ? 1 : -1; // le boss final à la fin de sa séquence
+    var da = ordreDifficulte(a), db = ordreDifficulte(b);
+    if (da !== db) return da - db; // du plus facile au plus difficile
     return a.ordre - b.ordre;
+  }
+  function comparerDifficulte(a, b) {
+    var da = ordreDifficulte(a), db = ordreDifficulte(b);
+    if (da !== db) return da - db;
+    return comparerSequence(a, b);
   }
   function comparerAlpha(a, b) {
     return a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' });
@@ -109,6 +118,7 @@
 
   var TRIS = {
     sequence: { libelle: 'Par séquence', comparer: comparerSequence },
+    difficulte: { libelle: 'Du plus facile au plus difficile', comparer: comparerDifficulte },
     alpha: { libelle: 'De A à Z', comparer: comparerAlpha },
     nouveaute: { libelle: 'Nouveautés', comparer: comparerNouveaute }
   };
