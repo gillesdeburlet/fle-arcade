@@ -182,6 +182,7 @@
     'introuvable': 'fiche incomplète'
   };
 
+  var DIFF_ETOILES = { facile: '★', moyen: '★★', difficile: '★★★' };
   function rafraichirListe() {
     var r = regles();
     var filtre = U.normaliser($('filtre-jeux').value);
@@ -191,7 +192,7 @@
       var a = r.etatJeu(j);
       var non = a.raison === 'non-integre' && !config().afficherJeuxEnDeveloppement;
       return '<tr>' +
-        '<td><b>' + e(j.titre || '(sans titre)') + '</b>' + (j.bossFinal ? ' 👑' : '') + '<span class="id">' + e(j.id) + '</span></td>' +
+        '<td><b>' + e(j.titre || '(sans titre)') + '</b>' + (j.bossFinal ? ' 👑' : '') + (DIFF_ETOILES[j.difficulte] ? ' <span title="Difficulté">' + DIFF_ETOILES[j.difficulte] + '</span>' : '') + '<span class="id">' + e(j.id) + '</span></td>' +
         '<td>' + e(j.sequencePrincipale) + '</td>' +
         '<td>' + e(LIBELLES_STATUT[j.statut] || j.statut || '—') + '</td>' +
         '<td><span class="pastille p-' + a.etat + '">' + LIBELLES_ETAT[a.etat] + '</span><span class="raison">' + e(non ? 'en préparation (non affiché)' : RAISONS[a.raison] || '') + '</span></td>' +
@@ -335,7 +336,7 @@
     idTouche = index >= 0;
     var j = index >= 0 ? listeJeux()[index] : {
       id: '', titre: '', description: '', sequencePrincipale: (config().sequenceEnCours || 1), sequencesAssociees: [],
-      notions: [], competences: [], niveaux: [], type: null, image: null, url: '', lancement: 'iframe',
+      notions: [], competences: [], niveaux: [], difficulte: null, type: null, image: null, url: '', lancement: 'iframe',
       statut: 'en-developpement', bossFinal: false, nouveaute: true, dateAjout: new Date().toISOString().slice(0, 10)
     };
     $('titre-dialogue').textContent = index >= 0 ? 'Modifier : ' + (j.titre || j.id) : 'Nouveau jeu';
@@ -345,6 +346,9 @@
     $('j-desc').value = j.description || '';
     $('j-type').innerHTML = '<option value="">(non précisé)</option>' + (donnees.jeux.types || []).map(function (t) {
       return '<option value="' + e(t.id) + '"' + (t.id === j.type ? ' selected' : '') + '>' + e(t.libelle) + '</option>';
+    }).join('');
+    $('j-difficulte').innerHTML = '<option value="">(non précisée)</option>' + (donnees.notions.difficultes || []).map(function (d) {
+      return '<option value="' + e(d.id) + '"' + (d.id === j.difficulte ? ' selected' : '') + '>' + e(d.libelle) + '</option>';
     }).join('');
     optionsSequences($('j-seq'), null, parseInt(j.sequencePrincipale, 10));
     $('j-assoc').innerHTML = sequences().map(function (s) {
@@ -395,6 +399,7 @@
       notions: memoireNotions.slice(),
       competences: Array.prototype.map.call(document.querySelectorAll('input[name=j-comp]:checked'), function (c) { return c.value; }),
       niveaux: niveaux,
+      difficulte: $('j-difficulte').value || null,
       type: $('j-type').value || null,
       image: $('j-image').value.trim() || null,
       url: $('j-url').value.trim(),
