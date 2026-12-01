@@ -28,6 +28,7 @@ Format des identifiants : minuscules sans accents, chiffres, tirets — ex. `art
 | `notions` | liste d'id | non | Identifiants de `notions.json`. Plusieurs notions possibles. |
 | `competences` | liste d'id | non | `comprehension-orale`, `comprehension-ecrite`, `production-orale`, `production-ecrite`. |
 | `niveaux` | liste | non | `{ "id": "0-20", "titre": "De 0 à 20", "difficulte": "facile" }`. `difficulte` : `facile`, `moyen`, `difficile` ou `null`. Liste vide = niveaux inconnus (rien n'est affiché). |
+| `difficulte` | `facile` / `moyen` / `difficile` ou `null` | non | Difficulté du **jeu entier** : étoiles sur la carte (★ à ★★★), filtre « Difficulté », tri « Du plus facile au plus difficile », et ordre des jeux dans une séquence (facile → difficile, boss final toujours en dernier). |
 | `type` | id | non | Un `id` de la liste `types`. |
 | `image` | chemin ou `null` | non | Vignette (chemin relatif). Absente ou introuvable → vignette générique. |
 | `url` | chemin | oui si « pret » | Fichier HTML du jeu, relatif à la racine : `jeux/kika-run/index.html`. Refusé s'il commence par `http`, `/` ou contient `..`. |

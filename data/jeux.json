@@ -87,6 +87,7 @@
           "difficulte": "difficile"
         }
       ],
+      "difficulte": "facile",
       "type": "course",
       "image": "course-aux-nombres.webp",
       "url": "jeux/course-aux-nombres/index.html",
@@ -113,6 +114,7 @@
         "comprehension-orale"
       ],
       "niveaux": [],
+      "difficulte": "facile",
       "type": "reparation",
       "image": "robots-deregles.webp",
       "url": "jeux/robots-deregles/index.html",
@@ -141,6 +143,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "difficile",
       "type": "interview",
       "image": "kika-journaliste.webp",
       "url": "jeux/kika-journaliste/index.html",
@@ -169,6 +172,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "difficile",
       "type": "simulation",
       "image": "standard-telephonique.webp",
       "url": "jeux/standard-telephonique/index.html",
@@ -198,6 +202,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "difficile",
       "type": "boss-final",
       "image": "dossiers-disparus.webp",
       "url": "jeux/dossiers-disparus/index.html",
@@ -226,6 +231,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "simulation",
       "image": "atelier-portraits.webp",
       "url": "jeux/atelier-portraits/index.html",
@@ -255,6 +261,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "reparation",
       "image": "usine-clones.webp",
       "url": "jeux/usine-clones/index.html",
@@ -282,6 +289,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "mini-defis",
       "image": "droles-de-personnages.webp",
       "url": "jeux/droles-de-personnages/index.html",
@@ -311,6 +319,7 @@
         "production-orale"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "reflexion",
       "image": "qui-est-ce-duel.webp",
       "url": "jeux/qui-est-ce-duel/index.html",
@@ -340,6 +349,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "difficile",
       "type": "boss-final",
       "image": "parc-josaphat.webp",
       "url": "jeux/parc-josaphat/index.html",
@@ -365,6 +375,7 @@
         "comprehension-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "facile",
       "type": "runner",
       "image": "partitif-runner.webp",
       "url": "jeux/partitif-runner/index.html",
@@ -392,6 +403,7 @@
         "comprehension-orale"
       ],
       "niveaux": [],
+      "difficulte": "facile",
       "type": "livraison",
       "image": "livreur-rendez-vous.webp",
       "url": "jeux/livreur-rendez-vous/index.html",
@@ -418,6 +430,7 @@
         "comprehension-orale"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "simulation",
       "image": "telephone-invitations.webp",
       "url": "jeux/telephone-invitations/index.html",
@@ -445,6 +458,7 @@
         "comprehension-orale"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "reflexion",
       "image": "planificateur-sorties.webp",
       "url": "jeux/planificateur-sorties/index.html",
@@ -474,6 +488,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "difficile",
       "type": "enquete",
       "image": "enquete-invitations.webp",
       "url": "jeux/enquete-invitations/index.html",
@@ -502,6 +517,7 @@
         "production-ecrite"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "mini-defis",
       "image": "mission-consignes.webp",
       "url": "jeux/mission-consignes/index.html",
@@ -528,6 +544,7 @@
         "comprehension-orale"
       ],
       "niveaux": [],
+      "difficulte": "facile",
       "type": "runner",
       "image": "kika-run.webp",
       "url": "jeux/kika-run/index.html",
@@ -555,6 +572,7 @@
         "comprehension-orale"
       ],
       "niveaux": [],
+      "difficulte": "moyen",
       "type": "simulation",
       "image": "kika-piscine.webp",
       "url": "jeux/kika-piscine/index.html",
