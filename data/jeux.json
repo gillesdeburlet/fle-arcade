@@ -491,6 +491,107 @@
       "dateAjout": "2026-12-02"
     },
     {
+      "id": "fete-sarah",
+      "titre": "La fête de Sarah",
+      "description": "Écoute les goûts des amis de Sarah, remplis le sondage, prépare le buffet et réponds aux messages.",
+      "sequencePrincipale": 3,
+      "sequencesAssociees": [
+        3
+      ],
+      "notions": [
+        "aimer-articles-definis",
+        "aliments",
+        "articles-partitifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "le-sondage",
+          "titre": "Le sondage",
+          "difficulte": "facile"
+        },
+        {
+          "id": "adore-deteste",
+          "titre": "J’adore, je déteste",
+          "difficulte": "facile"
+        },
+        {
+          "id": "le-buffet",
+          "titre": "Le buffet de la fête",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "les-messages",
+          "titre": "Les messages",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "fete-sarah.svg",
+      "url": "jeux/fete-sarah/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
+    },
+    {
+      "id": "courses-bellevue",
+      "titre": "Les courses au supermarché Bellevue",
+      "description": "Lis la liste, choisis les bonnes quantités, vérifie le ticket et paie le compte juste (septante, nonante).",
+      "sequencePrincipale": 3,
+      "sequencesAssociees": [
+        3
+      ],
+      "notions": [
+        "quantites",
+        "aliments",
+        "articles-partitifs",
+        "prix",
+        "nombres"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "liste-de-maman",
+          "titre": "La liste de maman",
+          "difficulte": "facile"
+        },
+        {
+          "id": "les-quantites",
+          "titre": "Les quantités",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "crepes-pour-8",
+          "titre": "Les crêpes pour 8",
+          "difficulte": "difficile"
+        },
+        {
+          "id": "budget-de-la-fete",
+          "titre": "Le budget de la fête",
+          "difficulte": "difficile"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "courses-bellevue.svg",
+      "url": "jeux/courses-bellevue/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
+    },
+    {
       "id": "livreur-rendez-vous",
       "titre": "Le livreur de rendez-vous",
       "description": "Livre au bon jour et à la bonne heure.",
