@@ -1,0 +1,691 @@
+{
+  "schema": 1,
+  "description": "Catalogue central de FLE ARCADE. Toutes les pages lisent ce fichier. Modifie-le avec outils/gestion-catalogue.html. Le format est décrit dans docs/SCHEMA-DES-DONNEES.md.",
+  "types": [
+    {
+      "id": "course",
+      "libelle": "Course",
+      "icone": "voiture"
+    },
+    {
+      "id": "runner",
+      "libelle": "Runner",
+      "icone": "course"
+    },
+    {
+      "id": "simulation",
+      "libelle": "Simulation",
+      "icone": "telephone"
+    },
+    {
+      "id": "reparation",
+      "libelle": "Réparation",
+      "icone": "outil"
+    },
+    {
+      "id": "interview",
+      "libelle": "Interview",
+      "icone": "micro"
+    },
+    {
+      "id": "livraison",
+      "libelle": "Livraison",
+      "icone": "colis"
+    },
+    {
+      "id": "reflexion",
+      "libelle": "Réflexion",
+      "icone": "cerveau"
+    },
+    {
+      "id": "mini-defis",
+      "libelle": "Mini-défis",
+      "icone": "eclair"
+    },
+    {
+      "id": "enquete",
+      "libelle": "Enquête / escape game",
+      "icone": "loupe"
+    },
+    {
+      "id": "boss-final",
+      "libelle": "Boss final",
+      "icone": "couronne"
+    }
+  ],
+  "jeux": [
+    {
+      "id": "course-aux-nombres",
+      "titre": "Kiko et la course aux nombres",
+      "description": "Conduis ta voiture et relève des défis sur les nombres.",
+      "sequencePrincipale": 1,
+      "sequencesAssociees": [
+        1
+      ],
+      "notions": [
+        "nombres",
+        "memorisation"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "0-20",
+          "titre": "De 0 à 20",
+          "difficulte": "facile"
+        },
+        {
+          "id": "0-100",
+          "titre": "De 0 à 100",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "nombres-difficiles",
+          "titre": "Nombres difficiles",
+          "difficulte": "difficile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "course",
+      "image": "course-aux-nombres.webp",
+      "url": "jeux/course-aux-nombres/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "robots-deregles",
+      "titre": "Kiko et les robots déréglés",
+      "description": "Répare les robots avec être, avoir et s'appeler.",
+      "sequencePrincipale": 1,
+      "sequencesAssociees": [
+        1
+      ],
+      "notions": [
+        "etre-avoir-sappeler",
+        "se-presenter"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "facile",
+      "type": "reparation",
+      "image": "robots-deregles.webp",
+      "url": "jeux/robots-deregles/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "kika-journaliste",
+      "titre": "Kika journaliste",
+      "description": "Interviewe, note, écris et publie ton article.",
+      "sequencePrincipale": 1,
+      "sequencesAssociees": [
+        1
+      ],
+      "notions": [
+        "questions",
+        "se-presenter",
+        "presenter-quelquun"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "interview",
+      "image": "kika-journaliste.webp",
+      "url": "jeux/kika-journaliste/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "standard-telephonique",
+      "titre": "Kika au standard",
+      "description": "Décroche, écoute, fais épeler et note les bonnes informations.",
+      "sequencePrincipale": 1,
+      "sequencesAssociees": [
+        1
+      ],
+      "notions": [
+        "nombres",
+        "coordonnees",
+        "questions"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "simulation",
+      "image": "standard-telephonique.webp",
+      "url": "jeux/standard-telephonique/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "dossiers-disparus",
+      "titre": "Kika et les dossiers disparus",
+      "description": "Mène l'enquête à l'école et retrouve les dossiers.",
+      "sequencePrincipale": 1,
+      "sequencesAssociees": [
+        1
+      ],
+      "notions": [
+        "etre-avoir-sappeler",
+        "nombres",
+        "pays-langues",
+        "questions"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "dossiers-disparus.webp",
+      "url": "jeux/dossiers-disparus/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "atelier-portraits",
+      "titre": "L'atelier des portraits",
+      "description": "Crée des personnages et décris-les.",
+      "sequencePrincipale": 2,
+      "sequencesAssociees": [
+        2
+      ],
+      "notions": [
+        "physique-caractere",
+        "il-est-il-a",
+        "couleurs"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "atelier-portraits.webp",
+      "url": "jeux/atelier-portraits/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "usine-clones",
+      "titre": "L'usine des clones",
+      "description": "Fais tourner les machines : masculin, féminin, pluriel et couleurs.",
+      "sequencePrincipale": 2,
+      "sequencesAssociees": [
+        2
+      ],
+      "notions": [
+        "masculin-feminin",
+        "couleurs",
+        "il-est-il-a",
+        "physique-caractere"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "reparation",
+      "image": "usine-clones.webp",
+      "url": "jeux/usine-clones/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "droles-de-personnages",
+      "titre": "Kika et les drôles de personnages",
+      "description": "Observe, écoute et décris le caractère des personnages.",
+      "sequencePrincipale": 2,
+      "sequencesAssociees": [
+        2
+      ],
+      "notions": [
+        "physique-caractere",
+        "masculin-feminin"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "mini-defis",
+      "image": "droles-de-personnages.webp",
+      "url": "jeux/droles-de-personnages/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "qui-est-ce-duel",
+      "titre": "Qui est-ce ? – Le duel",
+      "description": "Pose des questions et trouve le personnage mystère.",
+      "sequencePrincipale": 2,
+      "sequencesAssociees": [
+        2
+      ],
+      "notions": [
+        "physique-caractere",
+        "il-est-il-a",
+        "couleurs",
+        "questions"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "qui-est-ce-duel.webp",
+      "url": "jeux/qui-est-ce-duel/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "parc-josaphat",
+      "titre": "Kiko et le mystère du parc Josaphat",
+      "description": "Mène l'enquête dans le parc avec tout ce que tu as appris.",
+      "sequencePrincipale": 2,
+      "sequencesAssociees": [
+        2
+      ],
+      "notions": [
+        "physique-caractere",
+        "masculin-feminin",
+        "couleurs",
+        "il-est-il-a"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "parc-josaphat.webp",
+      "url": "jeux/parc-josaphat/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "partitif-runner",
+      "titre": "La course aux partitifs",
+      "description": "Cours, saute et choisis du, de la, de l' ou des.",
+      "sequencePrincipale": 3,
+      "sequencesAssociees": [
+        3
+      ],
+      "notions": [
+        "articles-partitifs",
+        "aliments"
+      ],
+      "competences": [
+        "comprehension-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "facile",
+      "type": "runner",
+      "image": "partitif-runner.webp",
+      "url": "jeux/partitif-runner/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "cantine-kiko",
+      "titre": "La cantine de Kiko",
+      "description": "Écoute les commandes et prépare les plateaux de la cantine.",
+      "sequencePrincipale": 3,
+      "sequencesAssociees": [
+        3
+      ],
+      "notions": [
+        "aliments",
+        "aimer-articles-definis",
+        "articles-partitifs",
+        "quantites"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "premier-service",
+          "titre": "Premier service",
+          "difficulte": "facile"
+        },
+        {
+          "id": "heure-de-midi",
+          "titre": "L’heure de midi",
+          "difficulte": "facile"
+        },
+        {
+          "id": "attention-aux-gouts",
+          "titre": "Attention aux goûts !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "menu-du-jour",
+          "titre": "Le menu du jour",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "rush",
+          "titre": "Mode Rush",
+          "difficulte": "difficile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "cantine-kiko.webp",
+      "url": "jeux/cantine-kiko/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
+    },
+    {
+      "id": "recettes-kika",
+      "titre": "Les recettes de Kika",
+      "description": "Aide Kika en cuisine : lis ou écoute la recette, pèse et fais les bons gestes.",
+      "sequencePrincipale": 3,
+      "sequencesAssociees": [
+        3
+      ],
+      "notions": [
+        "il-faut",
+        "quantites",
+        "aliments",
+        "connecteurs-chronologiques"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "je-lis-la-recette",
+          "titre": "Je lis la recette",
+          "difficulte": "facile"
+        },
+        {
+          "id": "kika-explique",
+          "titre": "Kika explique",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "pour-8-personnes",
+          "titre": "Pour 8 personnes !",
+          "difficulte": "difficile"
+        },
+        {
+          "id": "recettes-en-desordre",
+          "titre": "Les recettes en désordre",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "recettes-kika.webp",
+      "url": "jeux/recettes-kika/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
+    },
+    {
+      "id": "livreur-rendez-vous",
+      "titre": "Le livreur de rendez-vous",
+      "description": "Livre au bon jour et à la bonne heure.",
+      "sequencePrincipale": 4,
+      "sequencesAssociees": [
+        4
+      ],
+      "notions": [
+        "heure",
+        "jours",
+        "prendre-rendez-vous"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "facile",
+      "type": "livraison",
+      "image": "livreur-rendez-vous.webp",
+      "url": "jeux/livreur-rendez-vous/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "telephone-invitations",
+      "titre": "Le téléphone des invitations",
+      "description": "Invite, propose, accepte ou refuse au téléphone.",
+      "sequencePrincipale": 4,
+      "sequencesAssociees": [
+        4
+      ],
+      "notions": [
+        "inviter-accepter-refuser",
+        "vouloir-pouvoir"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "telephone-invitations.webp",
+      "url": "jeux/telephone-invitations/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "planificateur-sorties",
+      "titre": "Le planificateur de sorties",
+      "description": "Trouve le bon moment pour sortir ensemble.",
+      "sequencePrincipale": 4,
+      "sequencesAssociees": [
+        4
+      ],
+      "notions": [
+        "disponibilites",
+        "heure",
+        "jours"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "planificateur-sorties.webp",
+      "url": "jeux/planificateur-sorties/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "enquete-invitations",
+      "titre": "Kiko et le mystère de la sortie secrète",
+      "description": "Mène l'enquête et découvre la sortie secrète.",
+      "sequencePrincipale": 4,
+      "sequencesAssociees": [
+        4
+      ],
+      "notions": [
+        "heure",
+        "jours",
+        "vouloir-pouvoir",
+        "inviter-accepter-refuser"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "enquete",
+      "image": "enquete-invitations.webp",
+      "url": "jeux/enquete-invitations/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "mission-consignes",
+      "titre": "Mission Consignes",
+      "description": "Comprends les consignes et réussis les défis.",
+      "sequencePrincipale": 5,
+      "sequencesAssociees": [
+        5
+      ],
+      "notions": [
+        "consignes",
+        "verbes-action",
+        "imperatif"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "mini-defis",
+      "image": "mission-consignes.webp",
+      "url": "jeux/mission-consignes/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "kika-run",
+      "titre": "Kika Run",
+      "description": "Cours avec Kika et suis les consignes.",
+      "sequencePrincipale": 5,
+      "sequencesAssociees": [
+        5
+      ],
+      "notions": [
+        "consignes",
+        "imperatif"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "facile",
+      "type": "runner",
+      "image": "kika-run.webp",
+      "url": "jeux/kika-run/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "kika-piscine",
+      "titre": "Kika à la piscine",
+      "description": "Découvre les règles de la piscine.",
+      "sequencePrincipale": 5,
+      "sequencesAssociees": [
+        5
+      ],
+      "notions": [
+        "devoir",
+        "interdiction",
+        "imperatif"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "kika-piscine.webp",
+      "url": "jeux/kika-piscine/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-11-29"
+    }
+  ]
+}
