@@ -148,6 +148,12 @@ b{font-weight:900}
 #bText{font:900 clamp(17px,1.55vw,22px)/1.32 var(--font)}
 #bFb{margin-top:7px;padding:6px 10px;border-radius:12px;background:#fff1f6;border:2px solid var(--pink);font:800 clamp(16px,1.4vw,20px)/1.3 var(--font);color:#b8124f;display:flex;gap:8px;align-items:center;cursor:pointer}
 #bFb.ok{background:#eaffd0;border-color:#5aa800;color:#2f6b00}
+.listen{display:inline-flex;align-items:center;gap:6px;font:900 clamp(17px,1.5vw,21px)/1.2 var(--font);color:#5b4bb8;margin-right:6px}
+.listen .w{display:inline-flex;align-items:center;gap:3px;height:22px}
+.listen .w i{display:block;width:5px;border-radius:3px;background:var(--pink);animation:wave 1s ease-in-out infinite}
+.listen .w i:nth-child(2){animation-delay:.15s}.listen .w i:nth-child(3){animation-delay:.3s}.listen .w i:nth-child(4){animation-delay:.45s}
+.mini.reveal{background:var(--yellow);box-shadow:0 3px 0 #c49a12;margin-top:6px}
+@keyframes wave{0%,100%{height:6px}50%{height:22px}}
 #patience{height:10px;border-radius:99px;background:#e8e3fa;margin-top:8px;overflow:hidden;border:2px solid var(--ink)}
 #patience .pf{height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--yellow),var(--lime));transition:width .2s linear}
 #trayZone{flex:none;height:clamp(196px,36vh,250px);display:flex;flex-direction:column;gap:7px;padding:9px 10px 10px;border-radius:22px}
@@ -345,7 +351,7 @@ const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 function rng(seed){let s=seed>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 
 const SAVE_KEY='kikoCantineV1';
-function freshDB(){return {v:1,prefs:{volVoice:1,volMusic:.35,volSfx:.8,rate:1,autoRead:true},tutoDone:false,run:null,best:{},rushBest:0,lex:{},history:[]};}
+function freshDB(){return {v:1,prefs:{volVoice:1,volMusic:.35,volSfx:.8,rate:1,autoRead:true,showText:false},tutoDone:false,run:null,best:{},rushBest:0,lex:{},history:[]};}
 let DB=freshDB();
 function loadDB(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(d&&d.v===1){const f=freshDB();DB=Object.assign(f,d);DB.prefs=Object.assign(f.prefs,d.prefs||{});DB.best=DB.best||{};DB.lex=DB.lex||{};if(!Array.isArray(DB.history))DB.history=[];}}catch(e){DB=freshDB();}}
 function saveDB(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(DB));return true;}catch(e){return false;}}
@@ -809,20 +815,28 @@ function nextClient(){if(!S)return;
   let o;if(S.mode==='rush'){o=S.queue.shift();S.rush.seen=(S.rush.seen||[]).concat(o.text).slice(-8);let nx,g=0;const lastWho=(S.queue[S.queue.length-1]||o).who;
     do{nx=genRush(S.rush.r,lastWho);g++;}while(g<15&&(S.rush.seen.includes(nx.text)||S.queue.some(q=>q.text===nx.text)));S.queue.push(nx);S.rush.patMax=Math.max(26,40-S.rush.served*1.2);S.rush.pat=S.rush.patMax;}
   else o=S.orders[S.idx];
-  S.cur=o;S.tray=[];S.tries=0;S.aide=false;S.shown=false;S.firstErr='';S.phase='enter';S.namesUntil=0;SEL=null;
+  S.cur=o;S.revealed=false;S.tray=[];S.tries=0;S.aide=false;S.shown=false;S.firstErr='';S.phase='enter';S.namesUntil=0;SEL=null;
   renderTray();renderGrid();renderHUD();$('bShow').classList.add('hidden');
   if(S.level===4&&o.day){const prev=S.idx>0?S.orders[S.idx-1].day:null;$('hDay').textContent='📅 Aujourd’hui : '+o.day;if(o.day!==prev&&S.idx>0)banner(cap(o.day),'Le menu du jour : regarde le tableau !');renderBoard();}
   S.client={who:o.who,x:SCW+60,tx:SCW*.2,state:'in',dir:false,expr:'normal',exprT:0,ph:0,carry:null};
   kSay(pick(['Un client arrive !','Voilà '+PEOPLE[o.who].name+' !','Attention, un client !']));}
 function clientArrived(){if(!S||!S.cur)return;S.phase='order';Sfx.bell();setBubble(S.cur);sayOrder();
   if(S.mode==='level'&&S.level===1&&!DB.tutoDone&&S.idx===0){S.tuto=1;later(400,()=>tutoStep());}
-  else kSay(S.mode==='rush'?'Vite ! Sers le client avant la fin de la barre.':S.level===1?'Écoute et lis la commande. Puis prépare le plateau.':namesOn()?'Prépare le plateau.':'Prépare le plateau. Besoin des noms ? <b>💡 Noms</b>');}
+  else kSay(S.mode==='rush'?'Vite ! Sers le client avant la fin de la barre.':S.level===1?(textHidden()?'Écoute la commande. Puis prépare le plateau. Pour lire : <b>👁 Voir le texte</b>.':'Écoute et lis la commande. Puis prépare le plateau.'):namesOn()?'Prépare le plateau.':'Prépare le plateau. Besoin des noms ? <b>💡 Noms</b>');}
 function sayOrder(slow){const o=curOrder();if(!o)return;Voice.say(o.text,{owner:'client',pitch:PEOPLE[o.who].pitch,slow});}
 function sayClient(txt,cb){const o=curOrder();Voice.say(txt,{owner:'client',pitch:o?PEOPLE[o.who].pitch:1,onend:cb});}
 
-function setBubble(o,fb,ok){const b=$('bubble');if(!o){b.classList.add('off');return;}
-  b.classList.remove('off');$('bName').textContent=PEOPLE[o.who].name.toUpperCase();$('bText').textContent=o.text;
-  const f=$('bFb');if(fb){f.classList.remove('hidden');f.classList.toggle('ok',!!ok);f.innerHTML='💬 '+esc(fb);f.onclick=()=>sayClient(fb);}else f.classList.add('hidden');
+/* Mode oral : le texte de la commande est caché ; un clic sur « 👁 Voir le texte » le montre (= une aide, sauf en Rush).
+   Si aucune voix française n'est disponible, le texte est toujours visible. Réglage dans ⚙️ Paramètres. */
+function textHidden(){return !!S&&!DB.prefs.showText&&Voice.usable&&!S.revealed;}
+function revealText(){if(!S||!S.cur||S.revealed||!textHidden())return;S.revealed=true;if(S.mode==='level'&&S.phase==='order')S.aide=true;Sfx.hint();
+  if(S.bubbleArgs)setBubble.apply(null,S.bubbleArgs);if(S.mode==='level'&&S.phase==='order')kSay('Voilà le texte ! (une étoile en moins)');}
+function setBubble(o,fb,ok){const b=$('bubble');if(S)S.bubbleArgs=[o,fb,ok];if(!o){b.classList.add('off');return;}
+  b.classList.remove('off');$('bName').textContent=PEOPLE[o.who].name.toUpperCase();
+  const hid=textHidden();
+  if(hid){$('bText').innerHTML=`<span class="listen"><span class="w"><i></i><i></i><i></i><i></i></span>Écoute ${esc(PEOPLE[o.who].name)} !</span><br><button class="mini reveal" id="bReveal" title="Voir le texte (T)">👁 Voir le texte <span class="kbd" style="background:rgba(0,0,0,.1);color:var(--ink)">T</span></button>`;$('bReveal').onclick=e=>{e.stopPropagation();revealText();};}
+  else $('bText').textContent=o.text;
+  const f=$('bFb');if(fb){f.classList.remove('hidden');f.classList.toggle('ok',!!ok);f.innerHTML=hid&&!ok?'💬 🔊 Écoute bien : '+esc(PEOPLE[o.who].name)+' n’est pas content'+(['sarah','amina','fatou','kika'].includes(o.who)?'e':'')+' !':'💬 '+esc(fb);f.onclick=()=>sayClient(fb);}else f.classList.add('hidden');
   $('patience').classList.toggle('hidden',!(S&&S.mode==='rush'));}
 
 /* ---------- Kiko (aide) ---------- */
@@ -885,7 +899,7 @@ function serve(){if(!S||S.phase!=='order'||UI.pause)return;const o=curOrder();
   if(S.mode==='rush'){S.rush.errors++;S.rush.pat=Math.max(1,S.rush.pat-5);}
   const fails=S.tries;
   if(fails>=2&&res.kind!=='missing')flashItem(res.id);
-  kSay(fails===1?'Oups ! <b>Lis</b> ce que dit '+PEOPLE[o.who].name+' et corrige le plateau.':fails===2?'Regarde bien la commande, mot par mot.':'Tu peux demander de l’aide : <b>👀 Montre-moi</b>.','think');
+  kSay(fails===1?(textHidden()?'Oups ! <b>Écoute</b> ce que dit ':'Oups ! <b>Lis</b> ce que dit ')+PEOPLE[o.who].name+' et corrige le plateau.':fails===2?(textHidden()?'Réécoute la commande avec 🔊 ou 🐢.':'Regarde bien la commande, mot par mot.'):'Tu peux demander de l’aide : <b>👀 Montre-moi</b>.','think');
   if(fails>=2&&S.mode==='level')$('bShow').classList.remove('hidden');}
 function success(){const o=curOrder();S.phase='served';clearSel();
   const stars=S.shown?0:Math.max(1,3-(S.tries-1)-(S.aide?1:0));
@@ -911,7 +925,7 @@ function showNames(){if(!S||S.mode==='rush'||LEVELS[S.level].names||S.phase!=='o
 
 /* ---------- Tutoriel (première partie) ---------- */
 function tutoStep(){clearTuto();if(!S||!S.tuto)return;
-  if(S.tuto===1){kSay('Lis la commande. Trouve les aliments dans le <b>buffet</b> et clique sur un aliment.','focus');$('colR').classList.add('tfocus');S.tuto=2;}
+  if(S.tuto===1){kSay((textHidden()?'Écoute la commande. ':'Lis la commande. ')+'Trouve les aliments dans le <b>buffet</b> et clique sur un aliment.','focus');$('colR').classList.add('tfocus');S.tuto=2;}
   else if(S.tuto===3){kSay('Super ! Tu peux aussi <b>glisser</b> un aliment sur le plateau. Le plateau est prêt ? Clique sur <b>✅ Servir</b>.','happy');$('bServe').classList.add('tfocus');}}
 function clearTuto(){document.querySelectorAll('.tfocus').forEach(e=>e.classList.remove('tfocus'));}
 
@@ -1025,13 +1039,13 @@ function levelScreen(){openBig(`<h2>🍽️ Choisis ton service</h2><p class="su
   $('bigCard').querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{const l=b.dataset.l;const go=()=>{closeBig();l==='rush'?startRush():startLevel(+l);};
     if(DB.run)modal('<h2>Nouvelle partie ?</h2><p>Une partie est en cours (niveau '+DB.run.level+'). Si tu commences une nouvelle partie, elle sera effacée.</p>',[['Oui, nouvelle partie','danger',()=>{DB.run=null;saveDB();go();}],['Non, annuler','ghost']]);else go();});}
 function howScreen(){openBig(`<h2>❓ Comment jouer ?</h2><p class="sub">Kiko travaille à la cantine. Les élèves commandent : tu prépares leur plateau !</p>
-  <div class="howto"><div><span class="ico">👂</span><b>Écoute et lis</b> la commande du client. 🔊 = réécouter, 🐢 = plus lentement.</div>
+  <div class="howto"><div><span class="ico">👂</span><b>Écoute</b> la commande du client. 🔊 = réécouter, 🐢 = plus lentement. <b>👁 Voir le texte</b> = lire la commande (une étoile en moins).</div>
   <div><span class="ico">👆</span><b>Clique</b> sur un aliment, puis sur le <b>plateau</b>. Tu peux aussi <b>glisser</b> l’aliment, ou cliquer deux fois dessus.</div>
   <div><span class="ico">✕</span>Pour enlever un aliment : clique sur <b>✕</b>. « Deux pommes » ? Pose deux fois la pomme.</div>
   <div><span class="ico">⚖️</span>Niveaux 3 et 4 : choisis <b>un peu</b> ou <b>beaucoup</b> sous l’aliment.</div>
   <div><span class="ico">✅</span>Clique sur <b>Servir</b>. Si c’est faux, le client te dit ce qui ne va pas : lis sa réponse !</div>
   <div><span class="ico">💡</span>Niveaux 2 à 4 : les noms sont cachés. <b>💡 Noms</b> les montre 5 secondes (une étoile en moins).</div>
-  <div><span class="ico">⌨️</span>Clavier : <span class="kbd">Tab</span> et flèches, <span class="kbd">Entrée</span> pour choisir, <span class="kbd">S</span> servir, <span class="kbd">R</span> réécouter, <span class="kbd">N</span> noms, <span class="kbd">Échap</span> pause.</div>
+  <div><span class="ico">⌨️</span>Clavier : <span class="kbd">Tab</span> et flèches, <span class="kbd">Entrée</span> pour choisir, <span class="kbd">S</span> servir, <span class="kbd">R</span> réécouter, <span class="kbd">T</span> texte, <span class="kbd">N</span> noms, <span class="kbd">Échap</span> pause.</div>
   <div><span class="ico">⭐</span>Du premier coup = 3 étoiles. Pas de chrono (sauf en mode Rush). La partie est sauvegardée sur cet ordinateur.</div></div>`);}
 function lexScreen(){const n=FOODS.filter(f=>DB.lex[f.id]).length;
   openBig(`<h2>📖 Mon lexique</h2><p class="sub">Clique sur un aliment pour l’écouter. ✓ = déjà servi correctement (${n}/${FOODS.length}).</p>
@@ -1040,10 +1054,12 @@ function lexScreen(){const n=FOODS.filter(f=>DB.lex[f.id]).length;
   $('bigCard').querySelectorAll('.lex').forEach(b=>b.onclick=()=>{Sfx.init();const f=F[b.dataset.id];Voice.say(label(f)+'. '+cap(part(f))+'.');});}
 function settingsScreen(){const p=DB.prefs;const sl=(id,lab,v,min,max,step)=>`<div class="optrow"><span class="grow">${lab}</span><span class="slider"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></span></div>`;
   openBig(`<h2>⚙️ Paramètres</h2><div style="display:flex;flex-direction:column;gap:8px">${sl('sVoice','🗣️ Volume des voix',p.volVoice,0,1,.05)}${sl('sMusic','🎵 Volume de la musique',p.volMusic,0,1,.05)}${sl('sSfx','🔔 Volume des effets sonores',p.volSfx,0,1,.05)}${sl('sRate','🐢 Vitesse de la voix',p.rate,.7,1.2,.05)}
+    <div class="optrow"><span class="grow">👁 Texte des commandes toujours visible<small>Désactivé : le jeu est à l’oral, l’élève clique sur « Voir le texte » pour lire.</small></span><button class="tgl ${p.showText?'on':''}" id="tText"></button></div>
     <div class="optrow"><span class="grow">🔊 Lecture automatique des commandes<small>Le client parle quand il arrive.</small></span><button class="tgl ${p.autoRead?'on':''}" id="tAuto"></button></div>
     <div class="optrow"><span class="grow">🔈 Tester la voix<small>${Voice.usable?'Voix : '+esc(Voice.v.name)+' ('+esc(Voice.v.lang)+')':'Aucune voix française trouvée : les commandes seront seulement écrites.'}</small></span><button class="btn small cyan" id="sTest">▶ Tester</button></div>
     <div class="optrow"><span class="grow">🗑 Réinitialiser toute la progression<small>Efface la partie en cours, les étoiles, le record et le lexique.</small></span><button class="btn small danger" id="sReset">Réinitialiser</button></div></div>`);
   const bind=(id,k)=>{$(id).oninput=e=>{p[k]=+e.target.value;Sfx.applyVol();saveDB();};};bind('sVoice','volVoice');bind('sMusic','volMusic');bind('sSfx','volSfx');bind('sRate','rate');
+  $('tText').onclick=()=>{p.showText=!p.showText;$('tText').classList.toggle('on',p.showText);saveDB();if(S&&S.bubbleArgs)setBubble.apply(null,S.bubbleArgs);};
   $('tAuto').onclick=()=>{p.autoRead=!p.autoRead;$('tAuto').classList.toggle('on',p.autoRead);saveDB();};
   $('sTest').onclick=()=>{Sfx.init();Voice.say('Bonjour Kiko ! Je voudrais du riz, de la soupe et de l’eau, s’il te plaît.');};
   $('sReset').onclick=()=>modal('<h2>Tout réinitialiser ?</h2><p>La partie en cours, les étoiles, le record du Rush et le lexique seront effacés. Les paramètres sont conservés.</p>',[['Oui, tout effacer','danger',()=>{const pr=DB.prefs;DB=freshDB();DB.prefs=pr;saveDB();closeBig();if(!S)showMenu();}],['Non','ghost']]);}
@@ -1064,7 +1080,8 @@ addEventListener('keydown',e=>{const k=e.key;
   if(e.target&&e.target.tagName==='INPUT')return;
   if(k==='s'||k==='S'){e.preventDefault();serve();}
   else if(k==='r'||k==='R'){e.preventDefault();_sayOrder(false);}
-  else if(k==='n'||k==='N'){e.preventDefault();showNames();}});
+  else if(k==='n'||k==='N'){e.preventDefault();showNames();}
+  else if(k==='t'||k==='T'){e.preventDefault();revealText();}});
 
 /* ---------- Démarrage ---------- */
 function onResize(){resizeFx();if(S&&!UI.menu){sizeScene();if(S.client&&S.client.state==='idle'){S.client.x=SCW*.2;S.client.tx=SCW*.2;}}}
@@ -1074,7 +1091,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!UI.men
 showMenu();requestAnimationFrame(loop);
 
 /* Accès pour les tests automatiques */
-window.__CK={get S(){return S;},DB:()=>DB,F,FOODS,PEOPLE,genLevel,genRush,checkTray,rng,part,qty,def,de,label,startLevel,startRush,serve,addToTray,tileClick,showMenu,MENU,canEat,UI};
+window.__CK={revealText,Voice,get S(){return S;},DB:()=>DB,F,FOODS,PEOPLE,genLevel,genRush,checkTray,rng,part,qty,def,de,label,startLevel,startRush,serve,addToTray,tileClick,showMenu,MENU,canEat,UI};
 })();
 </script>
 </body>

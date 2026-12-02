@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16122e">
-<title>La fête de Sarah — FLE Arcade</title>
+<title>La fête de Kika — FLE Arcade</title>
 <!--
-  LA FÊTE DE SARAH · FLE Arcade · séquence 3 « À table ! » (manuel p. 55 et 58)
+  LA FÊTE DE KIKA · FLE Arcade · séquence 3 « À table ! » (manuel p. 55 et 58)
   Lancement : ouvrir ce fichier dans Google Chrome (ordinateur ou Chromebook). Aucun serveur, aucune connexion Internet.
 
   Commandes : clic sur un aliment puis clic sur la case (ou glisser-déposer).
@@ -147,6 +147,12 @@ b{font-weight:900}
 #bText{font:900 clamp(17px,1.55vw,22px)/1.32 var(--font)}
 #bFb{margin-top:7px;padding:6px 10px;border-radius:12px;background:#fff1f6;border:2px solid var(--pink);font:800 clamp(16px,1.4vw,20px)/1.3 var(--font);color:#b8124f;display:flex;gap:8px;align-items:center;cursor:pointer}
 #bFb.ok{background:#eaffd0;border-color:#5aa800;color:#2f6b00}
+.listen{display:inline-flex;align-items:center;gap:6px;font:900 clamp(17px,1.5vw,21px)/1.2 var(--font);color:#5b4bb8;margin-right:6px}
+.listen .w{display:inline-flex;align-items:center;gap:3px;height:22px}
+.listen .w i{display:block;width:5px;border-radius:3px;background:var(--pink);animation:wave 1s ease-in-out infinite}
+.listen .w i:nth-child(2){animation-delay:.15s}.listen .w i:nth-child(3){animation-delay:.3s}.listen .w i:nth-child(4){animation-delay:.45s}
+.mini.reveal{background:var(--yellow);box-shadow:0 3px 0 #c49a12;margin-top:6px}
+@keyframes wave{0%,100%{height:6px}50%{height:22px}}
 #patience{height:10px;border-radius:99px;background:#e8e3fa;margin-top:8px;overflow:hidden;border:2px solid var(--ink)}
 #patience .pf{height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--yellow),var(--lime));transition:width .2s linear}
 #trayZone{flex:none;height:clamp(196px,36vh,250px);display:flex;flex-direction:column;gap:7px;padding:9px 10px 10px;border-radius:22px}
@@ -270,7 +276,7 @@ b{font-weight:900}
 @media (max-height:660px){.hud{padding:8px 10px}.pill,.ibtn,.prog{height:42px}.ibtn{width:42px}#game{padding-top:60px}#trayZone{height:196px}#kikoCv{width:40px;height:40px}#kRow{min-height:40px}.gbtn.valid{height:56px}}
 @media (max-width:1100px){.hud .pill.lvl .lt{display:none}}
 
-/* =================== La fête de Sarah — styles propres =================== */
+/* =================== La fête de Kika — styles propres =================== */
 #game{background:radial-gradient(1200px 600px at 50% 110%,rgba(255,61,129,.22),transparent 60%),linear-gradient(180deg,#1d1450,#16122e)}
 #game.m-phone #scene{display:none}
 #game:not(.m-phone) #phone{display:none}
@@ -280,7 +286,7 @@ b{font-weight:900}
 #game.m-phone #trayZone{height:auto}
 #game.m-survey #trayZone{height:clamp(220px,40vh,290px)}
 #kRow .mini{flex:none}
-#sarahCv{width:46px;height:46px;flex:none;border-radius:14px;background:linear-gradient(180deg,#ff8ab5,#ff3d81);border:3px solid var(--ink)}
+#hostCv{width:46px;height:46px;flex:none;border-radius:14px;background:linear-gradient(180deg,#ff8ab5,#ff3d81);border:3px solid var(--ink)}
 
 /* Autocollants (niveaux 1-2) */
 #stickers{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:7px}
@@ -397,9 +403,9 @@ table.sv tr.cur td.cell.wait{animation:glowS2 1s infinite}
         <div id="bFb" class="hidden" title="Réécouter"></div>
       </div>
     </div>
-    <div id="phone"><div class="phHead">💬 La fête de vendredi 🎉 <small>Sarah · groupe</small></div><div id="chat" aria-live="polite"></div></div>
+    <div id="phone"><div class="phHead">💬 La fête de vendredi 🎉 <small>Kika · groupe</small></div><div id="chat" aria-live="polite"></div></div>
     <div id="trayZone" class="card">
-      <div id="kRow"><canvas id="sarahCv" width="92" height="92"></canvas><div id="kSay"></div><button class="mini hidden" id="bShow" style="background:var(--orange);box-shadow:0 3px 0 #b85a1d">👀 Montre-moi</button></div>
+      <div id="kRow"><canvas id="hostCv" width="92" height="92"></canvas><div id="kSay"></div><button class="mini hidden" id="bShow" style="background:var(--orange);box-shadow:0 3px 0 #b85a1d">👀 Montre-moi</button></div>
       <div id="stickers" role="group" aria-label="Les autocollants"></div>
       <div id="tRow">
         <div id="tray" tabindex="0" role="button" aria-label="L’assiette"><div id="trayIn"></div></div>
@@ -443,10 +449,10 @@ function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 function rng(seed){let s=seed>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
-const SAVE_KEY='sarahFeteV1';
-function freshDB(){return {v:1,prefs:{volVoice:1,volMusic:.35,volSfx:.8,rate:1,autoRead:true},run:null,best:{},history:[]};}
+const SAVE_KEY='kikaFeteV1',OLD_KEY='sarahFeteV1';
+function freshDB(){return {v:1,prefs:{volVoice:1,volMusic:.35,volSfx:.8,rate:1,autoRead:true,showText:false},run:null,best:{},history:[]};}
 let DB=freshDB();
-function loadDB(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(d&&d.v===1){const f=freshDB();DB=Object.assign(f,d);DB.prefs=Object.assign(f.prefs,d.prefs||{});DB.best=DB.best||{};if(!Array.isArray(DB.history))DB.history=[];}}catch(e){DB=freshDB();}}
+function loadDB(){try{let d=JSON.parse(localStorage.getItem(SAVE_KEY));if(!d){const o=JSON.parse(localStorage.getItem(OLD_KEY));if(o&&o.v===1){d={v:1,prefs:o.prefs,best:o.best,history:o.history,run:null};}}if(d&&d.v===1){const f=freshDB();DB=Object.assign(f,d);DB.prefs=Object.assign(f.prefs,d.prefs||{});DB.best=DB.best||{};if(!Array.isArray(DB.history))DB.history=[];}}catch(e){DB=freshDB();}}
 function saveDB(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(DB));return true;}catch(e){return false;}}
 loadDB();
 
@@ -555,8 +561,8 @@ const fillT=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
 /* =====================================================================
    4. LES AMIS ET LEURS GOÛTS (modifiable)
    Les goûts reprennent le sondage du manuel (p. 55) : Fatou aime le chocolat / n'aime pas le fromage,
-   Ivan aime les pommes / n'aime pas la viande, Sarah aime le jus d'orange / n'aime pas le lait.
-   Ils sont cohérents avec « La cantine de Kiko ».
+   Ivan aime les pommes / n'aime pas la viande, Sara(h) aime le jus d'orange / n'aime pas le lait.
+   Kika organise la fête (elle adore les crêpes, déteste les carottes : comme dans « La cantine de Kiko »).
    ===================================================================== */
 const PEOPLE={
   kika:{name:'Kika',kid:true,pitch:1.18},
@@ -583,10 +589,11 @@ const PROF={
   diego:{adore:'poulet',aime:['riz','eau'],naime:'the',deteste:'salade'},
   ilyes:{adore:'couscous',aime:['chocolat','eau'],naime:'lait',deteste:'confiture'},
   ruslan:{adore:'fromage',aime:['pain','the'],naime:'jus',deteste:'beurre'},
-  kika:{adore:'crepe',aime:['banane','lait'],naime:'poisson',deteste:'carottes'},
+  kika:{adore:'crepe',aime:['banane','pizza'],naime:'lait',deteste:'carottes'},
   kiko:{adore:'frites',aime:['pizza','jus'],naime:'soupe',deteste:'cafe'}
 };
-const GUESTS=Object.keys(PROF).filter(w=>w!=='sarah');
+const HOST='kika';
+const GUESTS=Object.keys(PROF).filter(w=>w!==HOST);
 const liked=w=>[PROF[w].adore,...PROF[w].aime];
 const kindOf=(w,id)=>{const p=PROF[w];return id===p.adore?'adore':p.aime.includes(id)?'aime':id===p.naime?'naime':id===p.deteste?'deteste':null;};
 const POS=k=>k==='adore'||k==='aime';
@@ -594,10 +601,10 @@ const il=w=>PEOPLE[w].f?'elle':'il';
 const DISTR=['pain','riz','eau','soupe','frites','pomme','lait','pizza','banane','poisson','fromage','chocolat','the','cafe','biscuits','salade','carottes','oeuf','cereales','jus','viande','crepe','pates','poulet'];
 
 const LEVELS={
-  1:{name:'Le sondage',ico:'📋',d:'Écoute et lis. Colle l’aliment dans la bonne case : aime ou n’aime pas ?',names:true,n:6},
+  1:{name:'Le sondage',ico:'📋',d:'Écoute. Colle l’aliment dans la bonne case : aime ou n’aime pas ?',names:true,n:6},
   2:{name:'J’adore, je déteste',ico:'😍',d:'Quatre cases : adore, aime, n’aime pas, déteste. Les noms sont cachés : 💡 pour les voir.',names:false,n:5},
   3:{name:'Le buffet de la fête',ico:'🍕',d:'Lis le sondage et prépare l’assiette de chaque invité. Attention aux goûts !',names:false,n:6},
-  4:{name:'Les messages',ico:'💬',d:'Lis le message de Fatou. Puis Sarah répond à ses amis : construis ses phrases.',names:false,n:7}
+  4:{name:'Les messages',ico:'💬',d:'Lis le message de Fatou. Puis Kika répond à ses amis : construis ses phrases.',names:false,n:7}
 };
 const COLS={
   aime:{h:'aime…',em:'🙂'},naime:{h:'n’aime pas…',em:'🙁'},
@@ -606,10 +613,10 @@ const COLS={
 
 /* ---------- Niveau 1 : le sondage (aime / n'aime pas) ---------- */
 const MANUAL=[['fatou','chocolat','fromage'],['ivan','pomme','viande'],['sarah','jus','lait']];
-const T1=['Bonjour Sarah ! J’aime {a}. Je n’aime pas {b}.','Salut ! Moi, j’aime {a}, mais je n’aime pas {b}.','Je n’aime pas {b}. Mais j’aime {a} !','Coucou Sarah ! Je n’aime pas {b}, mais j’aime {a}.'];
-function genL1(r){const others=shuffle(GUESTS.filter(w=>w!=='fatou'&&w!=='ivan'),r).slice(0,3);
-  const rows=[MANUAL[0],MANUAL[1]].concat(others.map(w=>{const p=PROF[w];return [w,pick(liked(w),r),pick([p.naime,p.deteste],r)];}),[MANUAL[2]]);
-  return rows.map(([w,a,b])=>{const t=w==='sarah'?'Et moi ? J’aime {a}. Je n’aime pas {b}.':pick(T1,r);
+const T1=['Bonjour Kika ! J’aime {a}. Je n’aime pas {b}.','Salut ! Moi, j’aime {a}, mais je n’aime pas {b}.','Je n’aime pas {b}. Mais j’aime {a} !','Coucou Kika ! Je n’aime pas {b}, mais j’aime {a}.'];
+function genL1(r){const others=shuffle(GUESTS.filter(w=>w!=='fatou'&&w!=='ivan'&&w!=='sarah'),r).slice(0,2);
+  const rows=[MANUAL[0],MANUAL[1],MANUAL[2]].concat(others.map(w=>{const p=PROF[w];return [w,pick(liked(w),r),pick([p.naime,p.deteste],r)];}),[[HOST,'crepe','carottes']]);
+  return rows.map(([w,a,b])=>{const t=w===HOST?'Et moi ? J’aime {a}. Je n’aime pas {b}.':pick(T1,r);
     return {kind:'survey',who:w,cols:['aime','naime'],text:fillT(t,{a:def(a),b:def(b)}),want:{[a]:'aime',[b]:'naime'},tray:trayFor([a,b],r)};});}
 function trayFor(ids,r){const d=shuffle(DISTR.filter(x=>!ids.includes(x)),r).slice(0,10-ids.length);return shuffle(ids.concat(d),r);}
 
@@ -625,7 +632,7 @@ function genL2(r){const ws=shuffle(GUESTS,r).slice(0,5);
   return ws.map((w,i)=>{const p=PROF[w];let parts=[['adore',p.adore],['deteste',p.deteste]];
     if(i<2)parts.push(r()<.5?['aime',pick(p.aime,r)]:['naime',p.naime]);else parts.push(['aime',pick(p.aime,r)],['naime',p.naime]);
     parts=shuffle(parts,r);const want={};parts.forEach(([k,id])=>want[id]=k);
-    return {kind:'survey',who:w,cols:['adore','aime','naime','deteste'],text:pick(['Salut Sarah ! ','Bonjour ! ','Coucou ! ',''],r)+speech(parts),want,tray:trayFor(parts.map(x=>x[1]),r)};});}
+    return {kind:'survey',who:w,cols:['adore','aime','naime','deteste'],text:pick(['Salut Kika ! ','Bonjour ! ','Coucou ! ',''],r)+speech(parts),want,tray:trayFor(parts.map(x=>x[1]),r)};});}
 
 /* ---------- Niveau 3 : le buffet ---------- */
 const REQ={
@@ -645,26 +652,26 @@ function feasible(w,slots){const lk=liked(w);if(slots.length===1)return lk.some(
   for(let i=0;i<lk.length;i++)for(let j=i+1;j<lk.length;j++)if(matchAll(w,[lk[i],lk[j]],slots))return true;return false;}
 function genL3(r){const ws=shuffle(GUESTS,r).slice(0,6);const order=['two','fav','drink','dessert','drinkfav','drinkdes','food'];const used={};
   return ws.map(w=>{const ok=shuffle(order,r).filter(k=>feasible(w,REQ[k].slots));ok.sort((a,b)=>(used[a]||0)-(used[b]||0));const k=ok[0];used[k]=(used[k]||0)+1;
-    return {kind:'buffet',who:w,req:k,text:(w==='ivan'?'Bonsoir Sarah ! ':'')+REQ[k].t};});}
+    return {kind:'buffet',who:w,req:k,text:(w==='ivan'?'Bonsoir Kika ! ':'')+REQ[k].t};});}
 function boardGuests(){return S.items.map(x=>x.who);}
 
 /* ---------- Niveau 4 : les messages ---------- */
-const FATOU_MSG=[{t:'Salut Sarah ! Pour la fête de vendredi, j’apporte du jus d’orange et des biscuits. Tu apportes de la pizza ?',tm:'18:02'},{t:'Attention : Ivan ne mange pas de viande ! Bisous, Fatou',tm:'18:03'}];
+const FATOU_MSG=[{t:'Salut Kika ! Pour la fête de vendredi, j’apporte du jus d’orange et des biscuits. Tu apportes de la pizza ?',tm:'18:02'},{t:'Attention : Ivan ne mange pas de viande ! Bisous, Fatou',tm:'18:03'}];
 const SHELF=['jus','biscuits','pizza','chocolat','fromage','saucisse','pomme','eau','viande','lait'];
 const YN=['oui,','non,'];
 /* ok : réponses acceptées (étiquettes) · kind : gout (le, la, les) / part (du, de la, des) / neg (pas de) */
 const QB=[
-  {id:'lait',from:'adam',q:'Sarah, tu aimes le lait ?',food:'lait',kind:'gout',ok:[['non,','je déteste','le','lait'],['non,','je n’aime pas','le','lait']],vb:['j’adore','j’aime','je n’aime pas','je déteste'],ar:['le','la','les','du'],nn:['lait','thé']},
-  {id:'bisc',from:'kika',q:'Tu aimes les biscuits ?',food:'biscuits',kind:'gout',ok:[['oui,','j’aime','les','biscuits'],['oui,','j’adore','les','biscuits']],vb:['j’aime','je n’aime pas','je déteste'],ar:['le','la','les','des'],nn:['biscuits','pizza']},
-  {id:'the',from:'amina',q:'Et le thé ? Tu aimes le thé ?',food:'the',kind:'gout',ok:[['non,','je n’aime pas','le','thé']],vb:['j’adore','j’aime','je n’aime pas'],ar:['le','la','l’','les'],nn:['thé','lait']},
-  {id:'pref',from:'yanis',q:'Tu préfères le jus d’orange ou le lait ?',food:'jus',kind:'gout',ok:[['je préfère','le','jus d’orange']],vb:['je préfère','je déteste','j’apporte'],ar:['le','la','du','les'],nn:['jus d’orange','lait']},
-  {id:'jus',from:'diego',q:'Tu aimes le jus d’orange ?',food:'jus',kind:'gout',ok:[['oui,','j’adore','le','jus d’orange'],['oui,','j’aime','le','jus d’orange']],vb:['j’adore','je n’aime pas','je déteste'],ar:['le','la','l’','du'],nn:['jus d’orange','thé']},
+  {id:'lait',from:'adam',q:'Kika, tu aimes le lait ?',food:'lait',kind:'gout',ok:[['non,','je n’aime pas','le','lait']],vb:['j’adore','j’aime','je n’aime pas','je déteste'],ar:['le','la','les','du'],nn:['lait','thé']},
+  {id:'crepe',from:'kiko',q:'Tu aimes les crêpes ?',food:'crepe',kind:'gout',ok:[['oui,','j’adore','les','crêpes'],['oui,','j’aime','les','crêpes']],vb:['j’adore','je n’aime pas','je déteste'],ar:['le','la','les','des'],nn:['crêpes','carottes']},
+  {id:'carottes',from:'amina',q:'Et les carottes ? Tu aimes les carottes ?',food:'carottes',kind:'gout',ok:[['non,','je déteste','les','carottes'],['non,','je n’aime pas','les','carottes']],vb:['j’adore','j’aime','je déteste'],ar:['le','la','l’','les'],nn:['carottes','crêpes']},
+  {id:'pref',from:'yanis',q:'Tu préfères les crêpes ou les carottes ?',food:'crepe',kind:'gout',ok:[['je préfère','les','crêpes']],vb:['je préfère','je déteste','j’apporte'],ar:['le','la','des','les'],nn:['crêpes','carottes']},
+  {id:'banane',from:'diego',q:'Tu aimes les bananes ?',food:'banane',kind:'gout',ok:[['oui,','j’aime','les','bananes'],['oui,','j’adore','les','bananes']],vb:['j’aime','je n’aime pas','je déteste'],ar:['le','la','les','des'],nn:['bananes','thé']},
   {id:'pizza',from:'ilyes',q:'Tu aimes la pizza ?',food:'pizza',kind:'gout',ok:[['oui,','j’aime','la','pizza'],['oui,','j’adore','la','pizza']],vb:['j’aime','je n’aime pas','je déteste'],ar:['le','la','les','de la'],nn:['pizza','biscuits']},
   {id:'app',from:'fatou',q:'Alors, tu apportes quoi à la fête ?',food:'pizza',kind:'part',ok:[['j’apporte','de la','pizza']],vb:['j’apporte','j’aime','je déteste'],ar:['la','de la','du','des'],nn:['pizza','biscuits']},
   {id:'bois',from:'ruslan',q:'Tu bois du lait le matin ?',food:'lait',kind:'neg',ok:[['non,','je ne bois pas','de','lait']],vb:['je bois','je ne bois pas','j’aime'],ar:['du','de','le','de la'],nn:['lait','jus d’orange']}
 ];
-const NN2ID={'lait':'lait','thé':'the','biscuits':'biscuits','pizza':'pizza','jus d’orange':'jus'};
-function genL4(r){const must=['app','bois','lait'],opt=shuffle(['bisc','the','pref','jus','pizza'],r).slice(0,3);
+const NN2ID={'lait':'lait','thé':'the','biscuits':'biscuits','pizza':'pizza','jus d’orange':'jus','crêpes':'crepe','carottes':'carottes','bananes':'banane'};
+function genL4(r){const must=['app','bois','lait'],opt=shuffle(['crepe','carottes','pref','banane','pizza'],r).slice(0,3);
   const qs=shuffle(must.concat(opt),r);return [{kind:'fatou',who:'fatou'}].concat(qs.map(id=>Object.assign({kind:'chat',who:QB.find(q=>q.id===id).from},{q:id})));}
 function genLevel(l,seed){const r=rng(seed);return l===1?genL1(r):l===2?genL2(r):l===3?genL3(r):genL4(r);}
 
@@ -827,7 +834,7 @@ function drawClient(who,x,y,sc,dirRight,o){const p=PEOPLE[who];o=o||{};
   else drawPerson(p.look,x,y,sc,dirRight?-1:1,o);}
 function drawCarryTray(x,y,sc,items,dirRight){ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);rr(-26,-6,52,10,4);fs('#35e0ff',OUT,2.5);
   const n=Math.min(items.length,4);items.slice(0,4).forEach((id,i)=>{const im=IMG[id];if(im&&im.complete)ctx.drawImage(im,-24+i*(48/Math.max(n,1))+(n<3?8:0),-22,18,18);});ctx.restore();}
-/* Le salon de Sarah, décoré pour la fête */
+/* Le salon de Kika, décoré pour la fête */
 function drawRoom(c,W,H,opt){withCtx(c,()=>{opt=opt||{};
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3b2178');g.addColorStop(1,'#26185e');c.fillStyle=g;c.fillRect(0,0,W,H);
   const fy=H*(opt.floor||.8);
@@ -869,7 +876,7 @@ const cur=()=>S&&S.items[S.idx];
 const modeOf=l=>l<=2?'survey':l===3?'buffet':'phone';
 
 function newState(l){return {level:l,tok:Math.random(),seed:Math.floor(Math.random()*1e9),items:[],idx:0,results:[],start:Date.now(),phase:'idle',client:null,leaving:[],
-  tries:0,aide:false,shown:false,firstErr:'',namesUntil:0,placed:{},plate:[],bags:{fatou:[],sarah:[]},reply:[],chat:[]};}
+  tries:0,aide:false,shown:false,firstErr:'',namesUntil:0,placed:{},plate:[],bags:{fatou:[],kika:[]},reply:[],chat:[]};}
 function startLevel(l,run){Sfx.init();closeAll();S=newState(l);
   if(run){S.seed=run.seed;S.items=run.items;S.idx=run.idx;S.results=run.results||[];S.chat=run.chat||[];S.start=Date.now()-(run.elapsed||0)*1000;}
   else S.items=genLevel(l,S.seed);
@@ -877,38 +884,46 @@ function startLevel(l,run){Sfx.init();closeAll();S=newState(l);
   later(run?600:1300,next);}
 function enterGame(){UI.menu=false;$('scrMenu').classList.add('hidden');$('cv').classList.add('hidden');$('hud').classList.remove('hidden');$('game').classList.remove('hidden');
   const m=modeOf(S.level);$('game').className='m-'+m;SEL=null;
-  $('rTitle').textContent=m==='survey'?'LE SONDAGE':m==='buffet'?'LE BUFFET':'SARAH RÉPOND';
+  $('rTitle').textContent=m==='survey'?'LE SONDAGE':m==='buffet'?'LE BUFFET':'KIKA RÉPOND';
   $('bNames').classList.toggle('hidden',LEVELS[S.level].names);
   sizeScene();renderAll();setBubble(null);
   sSay(m==='phone'?'Regarde mon téléphone : mes amis m’écrivent !':'Bonjour ! Vendredi, c’est la fête chez moi. <b>Tu m’aides ?</b>','happy');Music.start();}
 function namesOn(){return !S||LEVELS[S.level].names||Date.now()<S.namesUntil;}
 function renderAll(){renderHUD();const m=modeOf(S.level);if(m==='survey'){renderSheet();renderStickers();}else if(m==='buffet'){renderBoard();renderGrid();renderTray();}else{renderChat();renderWork();}}
 
-/* ---------- Sarah (aide) ---------- */
+/* ---------- Kika, l’hôtesse (aide) ---------- */
 let kExpr='normal';
 function sSay(html,expr){$('kSay').innerHTML=html;kExpr=expr||'normal';}
-function drawSarahBox(cv,expr){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
-  withCtx(c,()=>{const s=cv.width/56;c.translate(cv.width*.55,cv.height*.5+86*s);drawPerson(PEOPLE.sarah.look,0,0,s,1,{expr:expr==='happy'?'happy':expr==='err'?'surprise':'normal',talk:Voice.speaking&&Voice.owner==='sarah'&&Math.sin(T.time*18)>0});});}
+function drawHostBox(cv,expr){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+  withCtx(c,()=>{const s=cv.width/60;c.translate(cv.width*.56-3*s,cv.height*.5+87*s);drawKid('kika',0,0,s,1,'idle',expr==='happy'?'happy':expr==='err'?'surprise':'normal',Voice.speaking&&Voice.owner==='host'&&Math.sin(T.time*18)>0,0);});}
 
 /* ---------- Clients (niveaux 1 à 3) ---------- */
 function next(){if(!S)return;if(S.idx>=S.items.length){endLevel();return;}
-  const o=cur();S.tries=0;S.aide=false;S.shown=false;S.firstErr='';S.namesUntil=0;S.placed={};S.plate=[];S.bags={fatou:[],sarah:[]};S.reply=[];SEL=null;$('bShow').classList.add('hidden');
+  const o=cur();S.revealed=false;S.tries=0;S.aide=false;S.shown=false;S.firstErr='';S.namesUntil=0;S.placed={};S.plate=[];S.bags={fatou:[],kika:[]};S.reply=[];SEL=null;$('bShow').classList.add('hidden');
   renderAll();
   if(o.kind==='fatou'||o.kind==='chat'){S.phase='order';startChatItem();return;}
   S.phase='enter';S.client={who:o.who,x:SCW+60,tx:SCW*.2,state:'in',dir:false,expr:'normal',exprT:0,ph:0,carry:null};
-  sSay(o.who==='sarah'?'Et moi aussi, je réponds au sondage !':pick(['Ding dong ! Voilà '+PEOPLE[o.who].name+' !','Tiens, '+PEOPLE[o.who].name+' arrive !','Quelqu’un sonne…']));}
+  sSay(o.who===HOST?'Et moi aussi, je réponds au sondage !':pick(['Ding dong ! Voilà '+PEOPLE[o.who].name+' !','Tiens, '+PEOPLE[o.who].name+' arrive !','Quelqu’un sonne…']));}
 function clientArrived(){if(!S||!cur())return;S.phase='order';Sfx.bell();setBubble(cur());sayOrder();
-  const l=S.level;sSay(l===1?(S.idx===0?'Écoute et lis. Clique sur un aliment, puis sur la bonne case de la fiche.':'Colle les aliments dans la bonne case.'):l===2?'Écoute bien : il <b>adore</b> ? il <b>aime</b> ? il <b>n’aime pas</b> ? il <b>déteste</b> ?'.replace(/il/g,il(cur().who)):'Lis le sondage. Puis prépare l’assiette et clique sur <b>✅ Servir</b>.','normal');
+  const l=S.level;sSay(l===1?(S.idx===0?(textHidden()?'Écoute bien. Pour lire : <b>👁 Voir le texte</b>. Clique sur un aliment, puis sur la bonne case de la fiche.':'Écoute et lis. Clique sur un aliment, puis sur la bonne case de la fiche.'):'Colle les aliments dans la bonne case.'):l===2?'Écoute bien : il <b>adore</b> ? il <b>aime</b> ? il <b>n’aime pas</b> ? il <b>déteste</b> ?'.replace(/il/g,il(cur().who)):'Lis le sondage. Puis prépare l’assiette et clique sur <b>✅ Servir</b>.','normal');
   renderSheet();renderBoard();renderTray();}
 function sayOrder(slow){const o=cur();if(!o||!o.text)return;if(slow===undefined&&!DB.prefs.autoRead)return;Voice.say(o.text,{owner:'client',pitch:PEOPLE[o.who].pitch,slow});}
 function sayClient(txt){const o=cur();Voice.say(txt,{owner:'client',pitch:o?PEOPLE[o.who].pitch:1});}
-function setBubble(o,fb,ok){const b=$('bubble');if(!o){b.classList.add('off');return;}
-  b.classList.remove('off');$('bName').textContent=PEOPLE[o.who].name.toUpperCase();$('bText').textContent=o.text;
-  const f=$('bFb');if(fb){f.classList.remove('hidden');f.classList.toggle('ok',!!ok);f.innerHTML='💬 '+esc(fb);f.onclick=()=>sayClient(fb);}else f.classList.add('hidden');}
+/* Mode oral : ce que disent les amis est caché ; « 👁 Voir le texte » le montre (= une aide : une étoile en moins).
+   Si aucune voix française n'est disponible, le texte est toujours visible. Réglage dans ⚙️ Paramètres. */
+function textHidden(){return !!S&&!DB.prefs.showText&&Voice.usable&&!S.revealed;}
+function revealText(){if(!S||!cur()||S.revealed||!textHidden()||modeOf(S.level)==='phone')return;S.revealed=true;if(S.phase==='order')S.aide=true;Sfx.hint();
+  if(S.bubbleArgs)setBubble.apply(null,S.bubbleArgs);if(S.phase==='order')sSay('Voilà le texte ! (une étoile en moins)');}
+function setBubble(o,fb,ok){const b=$('bubble');if(S)S.bubbleArgs=[o,fb,ok];if(!o){b.classList.add('off');return;}
+  b.classList.remove('off');$('bName').textContent=PEOPLE[o.who].name.toUpperCase();
+  const hid=textHidden();
+  if(hid){$('bText').innerHTML=`<span class="listen"><span class="w"><i></i><i></i><i></i><i></i></span>Écoute ${esc(PEOPLE[o.who].name)} !</span><br><button class="mini reveal" id="bReveal" title="Voir le texte (T)">👁 Voir le texte <span class="kbd" style="background:rgba(0,0,0,.1);color:var(--ink)">T</span></button>`;$('bReveal').onclick=e=>{e.stopPropagation();revealText();};}
+  else $('bText').textContent=o.text;
+  const f=$('bFb');if(fb){f.classList.remove('hidden');f.classList.toggle('ok',!!ok);f.innerHTML=hid&&!ok?'💬 🔊 Écoute bien : '+esc(PEOPLE[o.who].name)+' n’est pas content'+(PEOPLE[o.who].f?'e':'')+' !':'💬 '+esc(fb);f.onclick=()=>sayClient(fb);}else f.classList.add('hidden');}
 function errFb(msg,el){if(!S.firstErr)S.firstErr=msg;S.tries++;Sfx.soft();if(S.client){S.client.expr='surprise';S.client.exprT=1.6;}
   setBubble(cur(),msg);const b=$('bubble');b.classList.remove('err');void b.offsetWidth;b.classList.add('err');sayClient(msg);
   if(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');}
-  sSay(S.tries===1?'Oups ! <b>Lis</b> ce que dit '+PEOPLE[cur().who].name+'.':S.tries===2?'Écoute encore (🔊 ou 🐢) et regarde bien.':'Tu peux demander de l’aide : <b>👀 Montre-moi</b>.','err');
+  sSay(S.tries===1?(textHidden()?'Oups ! <b>Écoute</b> ce que dit ':'Oups ! <b>Lis</b> ce que dit ')+PEOPLE[cur().who].name+'.':S.tries===2?'Écoute encore (🔊 ou 🐢) et regarde bien.':'Tu peux demander de l’aide : <b>👀 Montre-moi</b>.','err');
   if(S.tries>=2)$('bShow').classList.remove('hidden');}
 function starsNow(){return S.shown?0:Math.max(1,3-S.tries-(S.aide?1:0));}
 function success(thanks,lexIds){const o=cur();S.phase='served';SEL=null;clearSel();const stars=starsNow();
@@ -947,7 +962,7 @@ function clearSel(){SEL=null;document.querySelectorAll('.tile.sel').forEach(t=>t
 function markWait(){const on=!!SEL;document.querySelectorAll('tr.cur td.cell,.bag').forEach(e=>e.classList.toggle('wait',on));$('tray').classList.toggle('wait',on&&modeOf(S?S.level:1)==='buffet');}
 function placeSticker(id,col){const o=cur();if(S.placed[id])return;const want=o.want[id];const td=document.querySelector(`tr.cur td.cell[data-col="${col}"]`);clearSel();
   if(want===col){S.placed[id]=col;Sfx.drop();renderSheet();renderStickers();
-    if(Object.keys(o.want).every(x=>S.placed[x])){const p=Object.keys(o.want);success(pick(['Merci Sarah !','Super, à vendredi !','Merci ! C’est noté ?','Génial, merci !']),p);}
+    if(Object.keys(o.want).every(x=>S.placed[x])){const p=Object.keys(o.want);success(pick(['Merci Kika !','Super, à vendredi !','Merci ! C’est noté ?','Génial, merci !']),p);}
     else sSay(pick(['Oui !','C’est ça !','Très bien !'])+' Continue.','happy');return;}
   if(want){const s=sent(want,id,false);errFb((POS(want)===POS(col)?'Pas tout à fait : ':'Non ! ')+s,td);return;}
   errFb('Je n’ai pas dit « '+def(id)+' » ! Écoute encore.',td);}
@@ -990,15 +1005,15 @@ function serve(){if(!S||S.phase!=='order'||UI.pause)return;const o=cur();if(o.ki
     else if(slots.some(s=>s.set==='adore')&&!S.plate.includes(p.adore))m='J’aime ça, mais ce n’est pas ce que j’adore !';
     else if(slots.some(s=>s.cat==='food'))m='Je n’ai pas soif ! Je voudrais quelque chose à manger.';
     errFb(m,$('tray'));return;}
-  const a=S.plate.includes(p.adore)?p.adore:null;const thanks=a?'Miam ! J’adore '+def(a)+' ! Merci Sarah !':'Merci ! J’aime '+S.plate.map(def).join(' et ')+'.';
+  const a=S.plate.includes(p.adore)?p.adore:null;const thanks=a?'Miam ! J’adore '+def(a)+' ! Merci Kika !':'Merci ! J’aime '+S.plate.map(def).join(' et ')+'.';
   success(thanks,S.plate);}
 
 /* ---------- Niveau 4 : le téléphone ---------- */
 function nowT(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
 function pushMsg(m){S.chat.push(m);if(S.chat.length>40)S.chat.shift();renderChat();}
 function renderChat(){if(!S||modeOf(S.level)!=='phone')return;const box=$('chat');
-  box.innerHTML=S.chat.map((m,i)=>`<div class="msg${m.me?' me':''}" data-i="${i}" title="Écouter">${m.me?'<span class="who">SARAH</span>':`<span class="who">${esc(PEOPLE[m.from].name.toUpperCase())}</span>`}${esc(m.t)}<span class="tm">${m.tm||''}</span></div>`).join('');
-  box.querySelectorAll('.msg').forEach(el=>el.onclick=()=>{Sfx.init();const m=S.chat[+el.dataset.i];Voice.say(m.t,{owner:m.me?'sarah':'client',pitch:PEOPLE[m.me?'sarah':m.from].pitch});});
+  box.innerHTML=S.chat.map((m,i)=>`<div class="msg${m.me?' me':''}" data-i="${i}" title="Écouter">${m.me?'<span class="who">KIKA</span>':`<span class="who">${esc(PEOPLE[m.from].name.toUpperCase())}</span>`}${esc(m.t)}<span class="tm">${m.tm||''}</span></div>`).join('');
+  box.querySelectorAll('.msg').forEach(el=>el.onclick=()=>{Sfx.init();const m=S.chat[+el.dataset.i];Voice.say(m.t,{owner:m.me?'host':'client',pitch:PEOPLE[m.me?HOST:m.from].pitch});});
   box.scrollTop=box.scrollHeight;}
 function lastFriendMsg(){for(let i=S.chat.length-1;i>=0;i--)if(!S.chat[i].me)return S.chat[i];return null;}
 function startChatItem(){const o=cur();renderWork();
@@ -1009,51 +1024,51 @@ function startChatItem(){const o=cur();renderWork();
 function renderWork(){if(!S||modeOf(S.level)!=='phone')return;const o=cur(),w=$('work');if(!o){w.innerHTML='';return;}
   $('buSub').textContent='';$('bNames').classList.toggle('hidden',o.kind!=='fatou');
   if(o.kind==='fatou'){const show=namesOn();
-    const bag=k=>`<div class="bag" data-drop="bag:${k}" data-bag="${k}"><div class="bh">🛍️ ${k==='fatou'?'Fatou apporte…':'Sarah apporte…'}</div><div class="bi">${S.bags[k].map(id=>`<div class="bagit">${svgFood(id)}<button class="tx" data-rm="${k}:${id}" title="Enlever">✕</button></div>`).join('')}</div></div>`;
-    w.innerHTML=`<h3 class="wh">Qui apporte quoi à la fête ?</h3><div class="bags">${bag('fatou')}${bag('sarah')}</div>
-      <div id="shelf">${SHELF.map(id=>{const used=S.bags.fatou.includes(id)||S.bags.sarah.includes(id);return `<button class="tile${SEL===id?' sel':''}" data-drag="food:${id}" data-id="${id}" ${used?'disabled style="opacity:.3"':''} aria-label="${show?esc(label(id)):'Aliment'}">${svgFood(id)}${show?`<span class="tl">${labelHTML(id)}</span>`:''}</button>`;}).join('')}</div>
+    const bag=k=>`<div class="bag" data-drop="bag:${k}" data-bag="${k}"><div class="bh">🛍️ ${k==='fatou'?'Fatou apporte…':'Kika apporte…'}</div><div class="bi">${S.bags[k].map(id=>`<div class="bagit">${svgFood(id)}<button class="tx" data-rm="${k}:${id}" title="Enlever">✕</button></div>`).join('')}</div></div>`;
+    w.innerHTML=`<h3 class="wh">Qui apporte quoi à la fête ?</h3><div class="bags">${bag('fatou')}${bag('kika')}</div>
+      <div id="shelf">${SHELF.map(id=>{const used=S.bags.fatou.includes(id)||S.bags.kika.includes(id);return `<button class="tile${SEL===id?' sel':''}" data-drag="food:${id}" data-id="${id}" ${used?'disabled style="opacity:.3"':''} aria-label="${show?esc(label(id)):'Aliment'}">${svgFood(id)}${show?`<span class="tl">${labelHTML(id)}</span>`:''}</button>`;}).join('')}</div>
       <div class="cbtns"><button class="gbtn valid" id="bBags">✅ C’est prêt ! <span class="kbd">S</span></button></div>`;
     w.querySelectorAll('#shelf .tile').forEach(t=>t.onclick=()=>{if(dragSup){dragSup=false;return;}pickFood(t.dataset.id);});
     w.querySelectorAll('.bag').forEach(b=>b.onclick=e=>{if(dragSup){dragSup=false;return;}const rm=e.target.closest('[data-rm]');if(rm){const [k,id]=rm.dataset.rm.split(':');S.bags[k]=S.bags[k].filter(x=>x!==id);Sfx.remove();renderWork();return;}
       if(SEL)dropOn('food:'+SEL,'bag:'+b.dataset.bag);else sSay('Choisis d’abord un aliment.');});
     $('bBags').onclick=checkBags;$('bNames').classList.toggle('on',Date.now()<S.namesUntil);$('buSub').textContent=show?'':'Les noms sont cachés';markWait();return;}
-  const q=QB.find(x=>x.id===o.q);const P=PROF.sarah;
+  const q=QB.find(x=>x.id===o.q);const P=PROF[HOST];
   const chip=(id,e)=>`<div class="pchip">${svgFood(id)}<span class="e">${e}</span></div>`;
   const words=S.reply.map((t,i)=>`<span class="w" data-i="${i}" title="Enlever">${esc(i===0?cap(t):t)}</span>`);
   const tile=(t,c)=>`<button class="wt ${c}${S.reply.includes(t)?' used':''}" data-t="${esc(t)}">${esc(t)}</button>`;
-  w.innerHTML=`<div class="prof"><span class="pt">Les goûts de Sarah</span>${chip(P.adore,'😍')}${P.aime.map(id=>chip(id,'🙂')).join('')}${chip(P.naime,'🙁')}${chip(P.deteste,'🤢')}<span class="psep"></span><span class="pt">🎉 J’apporte</span>${chip('pizza','🛍️')}</div>
+  w.innerHTML=`<div class="prof"><span class="pt">Les goûts de Kika</span>${chip(P.adore,'😍')}${P.aime.map(id=>chip(id,'🙂')).join('')}${chip(P.naime,'🙁')}${chip(P.deteste,'🤢')}<span class="psep"></span><span class="pt">🎉 J’apporte</span>${chip('pizza','🛍️')}</div>
     <h3 class="wh">💬 ${esc(PEOPLE[q.from].name)} : « ${esc(q.q)} »</h3>
-    <div class="compose" id="compose">${words.length?words.join(' ').replace(/(l’)<\/span> <span/g,'$1</span><span')+'<span class="dot">.</span>':'<span class="ph">Clique sur les étiquettes pour écrire la réponse de Sarah…</span>'}</div>
+    <div class="compose" id="compose">${words.length?words.join(' ').replace(/(l’)<\/span> <span/g,'$1</span><span')+'<span class="dot">.</span>':'<span class="ph">Clique sur les étiquettes pour écrire la réponse de Kika…</span>'}</div>
     <div class="tilesG"><div class="row"><span class="lb">Oui / Non</span>${YN.map(t=>tile(t,'')).join('')}</div><div class="row"><span class="lb">Verbe</span>${q.vb.map(t=>tile(t,'v')).join('')}</div>
       <div class="row"><span class="lb">Article</span>${q.ar.map(t=>tile(t,'a')).join('')}</div><div class="row"><span class="lb">Aliment</span>${q.nn.map(t=>tile(t,'n')).join('')}</div></div>
     <div class="cbtns"><button class="gbtn ghost" id="bBack">⌫ Effacer</button><button class="gbtn valid" id="bSend">📨 Envoyer <span class="kbd">S</span></button></div>`;
   w.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{if(S.phase!=='order')return;if(S.reply.length>=6)return;Sfx.pick();S.reply.push(b.dataset.t);renderWork();});
   w.querySelectorAll('.compose .w').forEach(s=>s.onclick=()=>{S.reply.splice(+s.dataset.i,1);Sfx.remove();renderWork();});
   $('bBack').onclick=()=>{if(S.reply.length){S.reply.pop();Sfx.remove();renderWork();}};$('bSend').onclick=sendReply;}
-function checkBags(){if(!S||S.phase!=='order')return;const want={fatou:['jus','biscuits'],sarah:['pizza']};const bf=S.bags.fatou,bs=S.bags.sarah;const bagEl=k=>document.querySelector(`.bag[data-bag="${k}"]`);
+function checkBags(){if(!S||S.phase!=='order')return;const want={fatou:['jus','biscuits'],kika:['pizza']};const bf=S.bags.fatou,bs=S.bags.kika;const bagEl=k=>document.querySelector(`.bag[data-bag="${k}"]`);
   const failF=(m,k)=>{S.tries++;if(!S.firstErr)S.firstErr=m;Sfx.soft();sSay(esc(m),'err');const el=bagEl(k);if(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');}if(S.tries>=2)$('bShow').classList.remove('hidden');};
   const xf=bf.find(id=>!want.fatou.includes(id));if(xf){failF('Relis le message : Fatou n’apporte pas '+de(xf)+' !','fatou');return;}
-  const xs=bs.find(id=>!want.sarah.includes(id));if(xs){failF(F[xs].meat?'Attention : Ivan ne mange pas de viande ! Et Fatou demande : « Tu apportes de la pizza ? »':'Fatou ne demande pas '+part(xs)+'. Relis sa question !','sarah');return;}
+  const xs=bs.find(id=>!want.kika.includes(id));if(xs){failF(F[xs].meat?'Attention : Ivan ne mange pas de viande ! Et Fatou demande : « Tu apportes de la pizza ? »':'Fatou ne demande pas '+part(xs)+'. Relis sa question !','kika');return;}
   if(want.fatou.some(id=>!bf.includes(id))){failF('Il manque quelque chose dans le sac de Fatou. Relis : « j’apporte… »','fatou');return;}
-  if(!bs.length){failF('Et Sarah ? Relis la question de Fatou : « Tu apportes… ? »','sarah');return;}
-  pushMsg({me:true,t:'Oui, j’apporte de la pizza ! Et pas de viande pour Ivan 😉',tm:nowT()});Voice.say('Oui, j’apporte de la pizza ! Et pas de viande pour Ivan.',{owner:'sarah',pitch:PEOPLE.sarah.pitch});
+  if(!bs.length){failF('Et Kika ? Relis la question de Fatou : « Tu apportes… ? »','kika');return;}
+  pushMsg({me:true,t:'Oui, j’apporte de la pizza ! Et pas de viande pour Ivan 😉',tm:nowT()});Voice.say('Oui, j’apporte de la pizza ! Et pas de viande pour Ivan.',{owner:'host',pitch:PEOPLE.kika.pitch});
   success();}
 const ARTS={gout:['le','la','l’','les'],part:['du','de la','de l’','des'],neg:['de','d’']};
 function sendReply(){if(!S||S.phase!=='order')return;const o=cur();if(o.kind==='fatou'){checkBags();return;}if(o.kind!=='chat')return;const q=QB.find(x=>x.id===o.q),R=S.reply.slice();
   if(!R.length){sSay('Clique d’abord sur les étiquettes pour écrire ta réponse.');Sfx.soft();return;}
-  if(q.ok.some(a=>a.length===R.length&&a.every((t,i)=>t===R[i]))){const txt=sentenceOf(R);pushMsg({me:true,t:txt,tm:nowT()});Voice.say(txt,{owner:'sarah',pitch:PEOPLE.sarah.pitch});
+  if(q.ok.some(a=>a.length===R.length&&a.every((t,i)=>t===R[i]))){const txt=sentenceOf(R);pushMsg({me:true,t:txt,tm:nowT()});Voice.say(txt,{owner:'host',pitch:PEOPLE.kika.pitch});
     later(1100,()=>pushMsg({from:q.from,t:pick(['D’accord, merci !','Ok ! À vendredi !','Super 👍','Ah, d’accord !']),tm:nowT()}));success();return;}
   const ok0=q.ok[0],fail=m=>{S.tries++;if(!S.firstErr)S.firstErr=m;Sfx.soft();sSay(esc(m),'err');const c=$('compose');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');if(S.tries>=2)$('bShow').classList.remove('hidden');};
   const yn=R.filter(t=>YN.includes(t)),vb=R.filter(t=>q.vb.includes(t)),ar=R.filter(t=>q.ar.includes(t)),nn=R.filter(t=>q.nn.includes(t));
-  const wantYN=ok0.find(t=>YN.includes(t))||null;const food=q.food,k=kindOf('sarah',food);
+  const wantYN=ok0.find(t=>YN.includes(t))||null;const food=q.food,k=kindOf(HOST,food);
   if(wantYN&&!yn.length){fail('Commence par « Oui » ou par « Non ».');return;}
   if(!wantYN&&yn.length){fail('Ici, on ne répond pas par « oui » ou « non ». Relis la question.');return;}
   if(yn.length>1||vb.length!==1||ar.length!==1||nn.length!==1){fail('Ta phrase n’est pas complète. Il faut : '+(wantYN?'Oui / Non + ':'')+'un verbe + un article + un aliment.');return;}
-  if(wantYN&&yn[0]!==wantYN){fail('Regarde la fiche de Sarah : '+(POS(k)?'elle aime '+def(food)+' ! 🙂':'elle n’aime pas '+def(food)+' ! 🙁'));return;}
+  if(wantYN&&yn[0]!==wantYN){fail('Regarde la fiche de Kika : '+(POS(k)?'elle aime '+def(food)+' ! 🙂':'elle n’aime pas '+def(food)+' ! 🙁'));return;}
   if(!q.ok.some(a=>a.includes(vb[0]))){const neg=/n’|ne /.test(vb[0]);
-    if(q.kind==='gout'&&q.id!=='pref')fail(yn[0]==='oui,'&&neg||yn[0]==='non,'&&!neg?'« '+cap(yn[0])+' » et « '+vb[0]+' » : ce n’est pas logique !':'Regarde bien la fiche de Sarah : '+{adore:'😍 elle adore',aime:'🙂 elle aime',naime:'🙁 elle n’aime pas',deteste:'🤢 elle déteste'}[k]+' '+def(food)+'.');
-    else fail(q.id==='pref'?'La question est : « Tu préfères… ? » → Je préfère…':q.kind==='part'?'La question est : « Tu apportes quoi ? » → J’apporte…':'La question est : « Tu bois du lait ? » Regarde la fiche : Sarah déteste le lait 🤢.');return;}
-  if(!q.ok.some(a=>a.includes(nn[0]))){fail(q.id==='pref'?'Regarde la fiche : Sarah adore le jus d’orange 😍 et déteste le lait 🤢.':q.kind==='part'?'Relis le message de Fatou : Sarah apporte quoi ?':'Lis bien la question de '+PEOPLE[q.from].name+' : de quel aliment est-ce qu’on parle ?');return;}
+    if(q.kind==='gout'&&q.id!=='pref')fail(yn[0]==='oui,'&&neg||yn[0]==='non,'&&!neg?'« '+cap(yn[0])+' » et « '+vb[0]+' » : ce n’est pas logique !':'Regarde bien la fiche de Kika : '+{adore:'😍 elle adore',aime:'🙂 elle aime',naime:'🙁 elle n’aime pas',deteste:'🤢 elle déteste'}[k]+' '+def(food)+'.');
+    else fail(q.id==='pref'?'La question est : « Tu préfères… ? » → Je préfère…':q.kind==='part'?'La question est : « Tu apportes quoi ? » → J’apporte…':'La question est : « Tu bois du lait ? » Regarde la fiche : Kika n’aime pas le lait 🙁.');return;}
+  if(!q.ok.some(a=>a.includes(nn[0]))){fail(q.id==='pref'?'Regarde la fiche : Kika adore les crêpes 😍 et déteste les carottes 🤢.':q.kind==='part'?'Relis le message de Fatou : Kika apporte quoi ?':'Lis bien la question de '+PEOPLE[q.from].name+' : de quel aliment est-ce qu’on parle ?');return;}
   if(!q.ok.some(a=>a.includes(ar[0]))){const right=q.ok[0][q.ok[0].length-2];
     fail(q.kind==='gout'?'Avec aimer, adorer, détester, préférer, on dit le, la, l’, les : « '+right+' '+nn[0]+' ».':q.kind==='part'?'Pour dire ce qu’on apporte (une partie), on dit du, de la, des : « '+right+' '+nn[0]+' ».':'Après « ne … pas », on dit « de » : « je ne bois pas de lait ».');return;}
   fail('L’ordre des mots n’est pas bon. '+(wantYN?'Oui / Non, puis le verbe, l’article et l’aliment.':'Le verbe, puis l’article et l’aliment.'));}
@@ -1064,14 +1079,14 @@ $('bShow').onclick=()=>{if(!S||S.phase!=='order')return;const o=cur();S.shown=tr
   if(o.kind==='buffet'){const p=PROF[o.who],lk=liked(o.who),sl=REQ[o.req].slots;let sol=null;
     if(sl.length===1)sol=[lk.find(id=>matchAll(o.who,[id],sl))];else for(let i=0;i<lk.length&&!sol;i++)for(let j=i+1;j<lk.length;j++)if(matchAll(o.who,[lk[i],lk[j]],sl)){sol=[lk[i],lk[j]];break;}
     S.plate=sol;renderTray();sSay('Regarde : voilà une bonne assiette. Lis le sondage, puis clique sur <b>✅ Servir</b>.','normal');return;}
-  if(o.kind==='fatou'){S.bags={fatou:['jus','biscuits'],sarah:['pizza']};renderWork();sSay('Regarde : Fatou apporte du jus d’orange et des biscuits. Sarah apporte de la pizza. Clique sur <b>✅ C’est prêt !</b>','normal');return;}
+  if(o.kind==='fatou'){S.bags={fatou:['jus','biscuits'],kika:['pizza']};renderWork();sSay('Regarde : Fatou apporte du jus d’orange et des biscuits. Kika apporte de la pizza. Clique sur <b>✅ C’est prêt !</b>','normal');return;}
   const q=QB.find(x=>x.id===o.q);S.reply=q.ok[0].slice();renderWork();sSay('Regarde la phrase. Lis-la, puis clique sur <b>📨 Envoyer</b>.','normal');};
 
 /* ---------- Dépôt (clic ou glisser) ---------- */
 function dropOn(spec,target){if(!S||S.phase!=='order'||UI.pause)return;const id=spec.split(':')[1];
   if(target.startsWith('cell:'))placeSticker(id,target.slice(5));
   else if(target==='tray')addPlate(id);
-  else if(target.startsWith('bag:')){const k=target.slice(4);clearSel();if(S.bags.fatou.includes(id)||S.bags.sarah.includes(id))return;S.bags[k].push(id);Sfx.drop();renderWork();}}
+  else if(target.startsWith('bag:')){const k=target.slice(4);clearSel();if(S.bags.fatou.includes(id)||S.bags.kika.includes(id))return;S.bags[k].push(id);Sfx.drop();renderWork();}}
 let drag=null,dragSup=false;
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-drag]');if(!el||e.button>0||el.disabled)return;if(!S||S.phase!=='order')return;drag={spec:el.dataset.drag,x0:e.clientX,y0:e.clientY,on:false};});
 addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>9){drag.on=true;const gh=$('ghost');gh.innerHTML=svgFood(drag.spec.split(':')[1]);gh.classList.remove('hidden');clearSel();}
@@ -1114,7 +1129,7 @@ function endLevel(){const l=S.level,R=S.results;const tot=R.reduce((a,x)=>a+x.st
   $('eAgain').onclick=()=>startLevel(l);if($('eNext'))$('eNext').onclick=()=>startLevel(l+1);$('eMenu').onclick=()=>showMenu();}
 function showEnd(html,happy){$('scrEnd').classList.remove('hidden');$('endCard').innerHTML=html;UI.big=true;
   const cv=$('endCv');if(cv){cv.style.background='linear-gradient(180deg,#ff8ab5,#ff3d81)';const c=cv.getContext('2d');const draw=()=>{if($('scrEnd').classList.contains('hidden'))return;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,300,300);
-    withCtx(c,()=>{drawPerson(PEOPLE.sarah.look,150,285,2.3,1,{expr:happy?'happy':'normal',wave:true});});requestAnimationFrame(draw);};draw();}}
+    withCtx(c,()=>{drawKid('kika',140,285,2.2,1,happy?'cheer':'wave',happy?'happy':'normal',false,0);});requestAnimationFrame(draw);};draw();}}
 
 let toastT=0;function toast(html){const t=$('toast');$('toastIn').innerHTML=html;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2500);}
 function banner(t,s,gold){const b=$('banner');$('bannerT').textContent=t;$('bannerS').textContent=s||'';b.className=gold?'gold':'';void b.offsetWidth;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2000);}
@@ -1133,7 +1148,7 @@ let lastT=performance.now();
 function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!UI.pause)T.time+=dt;
   if(S&&!UI.menu&&!UI.pause)updateScene(dt);
   if(S&&!UI.menu&&modeOf(S.level)!=='phone')renderScene();else if(UI.menu)renderMenuScene();
-  if(S&&!UI.menu)drawSarahBox($('sarahCv'),kExpr);drawFx(dt);requestAnimationFrame(loop);}
+  if(S&&!UI.menu)drawHostBox($('hostCv'),kExpr);drawFx(dt);requestAnimationFrame(loop);}
 function updateScene(dt){const all=(S.client?[S.client]:[]).concat(S.leaving);const sp=SCW*1.1;
   for(const c of all){if(c.state==='in'||c.state==='out'){const d=c.tx-c.x;c.ph+=dt*11;if(Math.abs(d)<sp*dt){c.x=c.tx;if(c.state==='in'){c.state='idle';c.dir=true;clientArrived();}else c.gone=true;}else c.x+=Math.sign(d)*sp*dt;}
     if(c.exprT>0){c.exprT-=dt;if(c.exprT<=0&&c.expr!=='happy')c.expr='normal';}}
@@ -1154,8 +1169,8 @@ function renderMenuScene(){const cv=$('cv'),c=cv.getContext('2d');const W=innerW
   c.setTransform(d,0,0,d,0,0);drawRoom(c,W,H,{floor:.9,win:false,balloons:[[.03,'#ff3d81'],[.33,'#35e0ff'],[.67,'#ffd23f'],[.97,'#c6ff3d']]});
   const sc=H/250,feet=H*.93;
   drawTable(c,W*.38,H*.79,W*.24,['jus','biscuits','pizza','chocolat','pomme']);
-  withCtx(c,()=>{drawPerson(PEOPLE.fatou.look,W*.08,feet,sc*.95,-1,{});drawPerson(PEOPLE.sarah.look,W*.2,feet,sc*1.05,-1,{expr:'happy',wave:true});drawPerson(PEOPLE.ivan.look,W*.3,feet+3,sc*.92,-1,{});
-    drawKid('kika',W*.74,feet,sc,-1,'cheer','happy',false,0);drawKid('kiko',W*.86,feet,sc*1.02,-1,'idle','normal',false,0);drawPerson(PEOPLE.amina.look,W*.95,feet,sc*.92,1,{expr:'happy'});});}
+  withCtx(c,()=>{drawPerson(PEOPLE.fatou.look,W*.08,feet,sc*.95,-1,{});drawKid('kika',W*.2,feet,sc*1.08,1,'cheer','happy',false,0);drawPerson(PEOPLE.ivan.look,W*.3,feet+3,sc*.92,-1,{});
+    drawPerson(PEOPLE.sarah.look,W*.74,feet,sc*.95,1,{expr:'happy'});drawKid('kiko',W*.86,feet,sc*1.02,-1,'idle','normal',false,0);drawPerson(PEOPLE.amina.look,W*.95,feet,sc*.92,1,{expr:'happy'});});}
 
 /* =====================================================================
    7. ÉCRANS
@@ -1163,7 +1178,7 @@ function renderMenuScene(){const cv=$('cv'),c=cv.getContext('2d');const W=innerW
 function closeAll(){['scrBig','scrEnd','scrModal'].forEach(id=>$(id).classList.add('hidden'));UI.big=false;UI.modal=false;UI.pause=false;}
 function showMenu(){Voice.stop();Music.stop();if(S)S.tok=-1;S=null;closeAll();UI.menu=true;$('hud').classList.add('hidden');$('game').classList.add('hidden');$('cv').classList.remove('hidden');$('scrMenu').classList.remove('hidden');
   const run=DB.run;
-  $('menuBox').innerHTML=`<div class="episode">FLE ARCADE</div><div class="logo"><span class="l1">LA FÊTE DE</span><span class="l2">SARAH</span></div><div class="sublogo">À TABLE ! · LES GOÛTS</div>
+  $('menuBox').innerHTML=`<div class="episode">FLE ARCADE</div><div class="logo"><span class="l1">LA FÊTE DE</span><span class="l2">KIKA</span></div><div class="sublogo">À TABLE ! · LES GOÛTS</div>
     <div class="menubtns" style="margin-top:12px">${run?`<button class="btn big yellow" id="mCont">▶ Continuer <small>· Niv. ${run.level} · ${run.idx+1}/${run.items.length}</small></button>`:''}
       <button class="btn ${run?'':'big '}primary" id="mPlay">🎉 Jouer</button>
       <div class="row"><button class="btn" id="mHow">❓ Comment jouer ?</button><button class="btn ghost" id="mOpt">⚙️ Paramètres</button></div></div>`;
@@ -1178,21 +1193,23 @@ function levelScreen(){openBig(`<h2>🎉 Choisis ton niveau</h2><p class="sub">T
   <div class="lvgrid" style="grid-template-columns:repeat(2,1fr)">${[1,2,3,4].map(l=>`<button class="lvc" data-l="${l}"><span class="ln">NIVEAU ${l}</span><span class="ic">${LEVELS[l].ico}</span><span class="lt">${esc(LEVELS[l].name)}</span><span class="ld">${esc(LEVELS[l].d)}</span><span class="lb"><span>${LEVELS[l].n} ${l===4?'messages':'amis'}</span>${starsHTML(DB.best[l])}</span></button>`).join('')}</div>`);
   $('bigCard').querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{const l=+b.dataset.l;const go=()=>{closeBig();startLevel(l);};
     if(DB.run)modal('<h2>Nouvelle partie ?</h2><p>Une partie est en cours (niveau '+DB.run.level+'). Si tu commences une nouvelle partie, elle sera effacée.</p>',[['Oui, nouvelle partie','danger',()=>{DB.run=null;saveDB();go();}],['Non, annuler','ghost']]);else go();});}
-function howScreen(){openBig(`<h2>❓ Comment jouer ?</h2><p class="sub">Vendredi, Sarah fait une fête. Tu l’aides à connaître les goûts de ses amis !</p>
-  <div class="howto"><div><span class="ico">👂</span><b>Écoute et lis</b> ce que dit l’ami. 🔊 = réécouter, 🐢 = plus lentement.</div>
+function howScreen(){openBig(`<h2>❓ Comment jouer ?</h2><p class="sub">Vendredi, Kika fait une fête. Tu l’aides à connaître les goûts de ses amis !</p>
+  <div class="howto"><div><span class="ico">👂</span><b>Écoute</b> ce que dit l’ami. 🔊 = réécouter, 🐢 = plus lentement. <b>👁 Voir le texte</b> = lire (une étoile en moins).</div>
   <div><span class="ico">👆</span><b>Clique</b> sur un aliment, puis sur la bonne case. Tu peux aussi <b>glisser</b> l’aliment.</div>
   <div><span class="ico">😍</span><b>adore</b> ❤️❤️ · <b>aime</b> ❤️ · <b>n’aime pas</b> ✖ · <b>déteste</b> ✖✖</div>
   <div><span class="ico">🍕</span>Niveau 3 : lis le sondage, prépare l’assiette, puis clique sur <b>✅ Servir</b>.</div>
-  <div><span class="ico">💬</span>Niveau 4 : clique sur les étiquettes pour écrire la réponse de Sarah, puis sur <b>📨 Envoyer</b>.</div>
+  <div><span class="ico">💬</span>Niveau 4 : clique sur les étiquettes pour écrire la réponse de Kika, puis sur <b>📨 Envoyer</b>.</div>
   <div><span class="ico">📏</span><b>J’aime le chocolat</b> (le, la, l’, les) mais <b>j’apporte du chocolat</b> (du, de la, des).</div>
   <div><span class="ico">💡</span>Niveaux 2 à 4 : <b>💡 Noms</b> montre les noms 5 secondes (une étoile en moins). Après 2 erreurs : <b>👀 Montre-moi</b>.</div>
-  <div><span class="ico">⌨️</span><span class="kbd">Tab</span> et <span class="kbd">Entrée</span> pour choisir, <span class="kbd">S</span> servir / envoyer, <span class="kbd">R</span> réécouter, <span class="kbd">N</span> noms, <span class="kbd">Échap</span> pause. La partie est sauvegardée sur cet ordinateur.</div></div>`);}
+  <div><span class="ico">⌨️</span><span class="kbd">Tab</span> et <span class="kbd">Entrée</span> pour choisir, <span class="kbd">S</span> servir / envoyer, <span class="kbd">R</span> réécouter, <span class="kbd">T</span> texte, <span class="kbd">N</span> noms, <span class="kbd">Échap</span> pause. La partie est sauvegardée sur cet ordinateur.</div></div>`);}
 function settingsScreen(){const p=DB.prefs;const sl=(id,lab,v,min,max,step)=>`<div class="optrow"><span class="grow">${lab}</span><span class="slider"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></span></div>`;
   openBig(`<h2>⚙️ Paramètres</h2><div style="display:flex;flex-direction:column;gap:8px">${sl('sVoice','🗣️ Volume des voix',p.volVoice,0,1,.05)}${sl('sMusic','🎵 Volume de la musique',p.volMusic,0,1,.05)}${sl('sSfx','🔔 Volume des effets sonores',p.volSfx,0,1,.05)}${sl('sRate','🐢 Vitesse de la voix',p.rate,.7,1.2,.05)}
+    <div class="optrow"><span class="grow">👁 Texte toujours visible<small>Désactivé : le jeu est à l’oral, l’élève clique sur « Voir le texte » pour lire (niveaux 1 à 3).</small></span><button class="tgl ${p.showText?'on':''}" id="tText"></button></div>
     <div class="optrow"><span class="grow">🔊 Lecture automatique<small>Les amis parlent quand ils arrivent.</small></span><button class="tgl ${p.autoRead?'on':''}" id="tAuto"></button></div>
     <div class="optrow"><span class="grow">🔈 Tester la voix<small>${Voice.usable?'Voix : '+esc(Voice.v.name)+' ('+esc(Voice.v.lang)+')':'Aucune voix française trouvée : les phrases seront seulement écrites.'}</small></span><button class="btn small cyan" id="sTest">▶ Tester</button></div>
     <div class="optrow"><span class="grow">🗑 Réinitialiser toute la progression<small>Efface la partie en cours et les étoiles.</small></span><button class="btn small danger" id="sReset">Réinitialiser</button></div></div>`);
   const bind=(id,k)=>{$(id).oninput=e=>{p[k]=+e.target.value;Sfx.applyVol();saveDB();};};bind('sVoice','volVoice');bind('sMusic','volMusic');bind('sSfx','volSfx');bind('sRate','rate');
+  $('tText').onclick=()=>{p.showText=!p.showText;$('tText').classList.toggle('on',p.showText);saveDB();if(S&&S.bubbleArgs)setBubble.apply(null,S.bubbleArgs);};
   $('tAuto').onclick=()=>{p.autoRead=!p.autoRead;$('tAuto').classList.toggle('on',p.autoRead);saveDB();};
   $('sTest').onclick=()=>{Sfx.init();Voice.say('J’adore le chocolat, mais je déteste le fromage !');};
   $('sReset').onclick=()=>modal('<h2>Tout réinitialiser ?</h2><p>La partie en cours et les étoiles seront effacées. Les paramètres sont conservés.</p>',[['Oui, tout effacer','danger',()=>{const pr=DB.prefs;DB=freshDB();DB.prefs=pr;saveDB();closeBig();if(!S)showMenu();}],['Non','ghost']]);}
@@ -1208,7 +1225,8 @@ addEventListener('keydown',e=>{const k=e.key;
   if(e.target&&e.target.tagName==='INPUT')return;
   if(k==='s'||k==='S'){e.preventDefault();serve();}
   else if(k==='r'||k==='R'){e.preventDefault();replay();}
-  else if(k==='n'||k==='N'){e.preventDefault();showNames();}});
+  else if(k==='n'||k==='N'){e.preventDefault();showNames();}
+  else if(k==='t'||k==='T'){e.preventDefault();revealText();}});
 
 /* ---------- Démarrage ---------- */
 function onResize(){resizeFx();if(S&&!UI.menu){sizeScene();if(S.client&&S.client.state==='idle'){S.client.x=SCW*.2;S.client.tx=SCW*.2;}}}
@@ -1217,7 +1235,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(S&&!UI.menu)sizeScene();}).o
 showMenu();requestAnimationFrame(loop);
 
 /* Accès pour les tests automatiques */
-window.__SF={get S(){return S;},DB:()=>DB,F,PROF,QB,REQ,genLevel,startLevel,serve,dropOn,pickFood,showMenu,matchAll,feasible,kindOf,UI,sendReply};
+window.__SF={revealText,Voice,get S(){return S;},DB:()=>DB,F,PROF,QB,REQ,genLevel,startLevel,serve,dropOn,pickFood,showMenu,matchAll,feasible,kindOf,UI,sendReply};
 })();
 </script>
 </body>

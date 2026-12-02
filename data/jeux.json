@@ -492,8 +492,8 @@
     },
     {
       "id": "fete-sarah",
-      "titre": "La fête de Sarah",
-      "description": "Écoute les goûts des amis de Sarah, remplis le sondage, prépare le buffet et réponds aux messages.",
+      "titre": "La fête de Kika",
+      "description": "Écoute les goûts des amis de Kika, remplis le sondage, prépare le buffet et réponds aux messages.",
       "sequencePrincipale": 3,
       "sequencesAssociees": [
         3
