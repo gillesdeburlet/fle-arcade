@@ -386,6 +386,111 @@
       "dateAjout": "2026-11-29"
     },
     {
+      "id": "cantine-kiko",
+      "titre": "La cantine de Kiko",
+      "description": "Écoute les commandes et prépare les plateaux de la cantine.",
+      "sequencePrincipale": 3,
+      "sequencesAssociees": [
+        3
+      ],
+      "notions": [
+        "aliments",
+        "aimer-articles-definis",
+        "articles-partitifs",
+        "quantites"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "premier-service",
+          "titre": "Premier service",
+          "difficulte": "facile"
+        },
+        {
+          "id": "heure-de-midi",
+          "titre": "L’heure de midi",
+          "difficulte": "facile"
+        },
+        {
+          "id": "attention-aux-gouts",
+          "titre": "Attention aux goûts !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "menu-du-jour",
+          "titre": "Le menu du jour",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "rush",
+          "titre": "Mode Rush",
+          "difficulte": "difficile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "cantine-kiko.webp",
+      "url": "jeux/cantine-kiko/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
+    },
+    {
+      "id": "recettes-kika",
+      "titre": "Les recettes de Kika",
+      "description": "Aide Kika en cuisine : lis ou écoute la recette, pèse et fais les bons gestes.",
+      "sequencePrincipale": 3,
+      "sequencesAssociees": [
+        3
+      ],
+      "notions": [
+        "il-faut",
+        "quantites",
+        "aliments",
+        "connecteurs-chronologiques"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "je-lis-la-recette",
+          "titre": "Je lis la recette",
+          "difficulte": "facile"
+        },
+        {
+          "id": "kika-explique",
+          "titre": "Kika explique",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "pour-8-personnes",
+          "titre": "Pour 8 personnes !",
+          "difficulte": "difficile"
+        },
+        {
+          "id": "recettes-en-desordre",
+          "titre": "Les recettes en désordre",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "recettes-kika.webp",
+      "url": "jeux/recettes-kika/index.html",
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
+    },
+    {
       "id": "livreur-rendez-vous",
       "titre": "Le livreur de rendez-vous",
       "description": "Livre au bon jour et à la bonne heure.",
