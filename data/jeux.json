@@ -787,6 +787,104 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "kiko-livreur",
+      "titre": "Kiko le livreur",
+      "description": "Livre les colis dans le quartier : à côté, en face, entre…",
+      "notions": [
+        "prepositions-lieu",
+        "aller-prendre"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "premier-jour",
+          "titre": "Premier jour",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ou-exactement",
+          "titre": "Où exactement ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "devinettes",
+          "titre": "Les devinettes",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "centrale",
+          "titre": "À toi la centrale !",
+          "difficulte": "difficile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "livraison",
+      "image": "assets/images/kiko-livreur.webp",
+      "url": "jeux/kiko-livreur/index.html",
+      "sequencePrincipale": 6,
+      "sequencesAssociees": [
+        6
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
+    },
+    {
+      "id": "gps-kika",
+      "titre": "Le GPS de Kika",
+      "description": "Guide Kika à trottinette : à gauche, tout droit, à droite…",
+      "notions": [
+        "imperatif",
+        "vous-politesse",
+        "prepositions-lieu"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "premiers-tours",
+          "titre": "Premiers tours de roue",
+          "difficulte": "facile"
+        },
+        {
+          "id": "compte-les-rues",
+          "titre": "Compte les rues",
+          "difficulte": "facile"
+        },
+        {
+          "id": "gps-poli",
+          "titre": "Le GPS poli",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "chasse-au-tresor",
+          "titre": "La chasse au trésor",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/gps-kika.webp",
+      "url": "jeux/gps-kika/index.html",
+      "sequencePrincipale": 6,
+      "sequencesAssociees": [
+        6
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-02"
     }
   ]
 }
