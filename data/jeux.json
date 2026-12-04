@@ -885,6 +885,57 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-12-02"
+    },
+    {
+      "id": "excusez-moi",
+      "titre": "Excusez-moi, où est… ?",
+      "description": "Explique le chemin : tournez, allez, prenez… Tu ou vous ?",
+      "notions": [
+        "imperatif",
+        "vous-politesse",
+        "prepositions-lieu"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite",
+        "production-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "excusez-moi-madame",
+          "titre": "Excusez-moi, madame !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "tu-ou-vous",
+          "titre": "Tu ou vous ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "sans-montrer",
+          "titre": "Sans montrer",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "vraie-conversation",
+          "titre": "La vraie conversation",
+          "difficulte": "difficile"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/excusez-moi.webp",
+      "url": "jeux/excusez-moi/index.html",
+      "sequencePrincipale": 6,
+      "sequencesAssociees": [
+        6
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-04"
     }
   ]
 }
