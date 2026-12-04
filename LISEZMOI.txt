@@ -1,10 +1,12 @@
-« EXCUSEZ-MOI, OÙ EST… ? » : fichiers à déposer sur GitHub (dépôt gillesdeburlet/fle-arcade)
+SÉQUENCE 6 « DANS MA VILLE » : les deux jeux moyens, à déposer sur GitHub (dépôt gillesdeburlet/fle-arcade)
 
-Respecte les dossiers. Chaque fichier va au même endroit dans le dépôt :
-  jeux/excusez-moi/index.html        → nouveau dossier « excusez-moi » dans « jeux »
-  assets/images/excusez-moi.webp     → la vignette du jeu
-  data/jeux.json                     → remplace l'ancien fichier (même catalogue + la fiche du nouveau jeu)
+Chaque fichier va au même endroit dans le dépôt :
+  jeux/excusez-moi/index.html          « Excusez-moi, où est… ? » (version à jour)
+  jeux/rendez-vous-14h/index.html      « Rendez-vous à 14 h » (nouveau dossier)
+  assets/images/excusez-moi.webp       vignettes
+  assets/images/rendez-vous-14h.webp
+  data/jeux.json                       remplace l'ancien fichier (catalogue + les fiches des deux jeux)
 
-Ordre conseillé : 1) le dossier du jeu, 2) la vignette, 3) data/jeux.json.
-Après 1 à 3 minutes, le jeu apparaît dans FLE ARCADE (séquence 6 « Dans ma ville »).
-Le jeu fonctionne aussi seul : double-clic sur index.html (Chrome), sans Internet.
+Ordre conseillé : 1) les dossiers des jeux, 2) les vignettes, 3) data/jeux.json.
+Après 1 à 3 minutes, les jeux apparaissent dans FLE ARCADE (séquence 6).
+Chaque jeu fonctionne aussi seul : double-clic sur index.html (Chrome), sans Internet.

@@ -936,6 +936,58 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-12-04"
+    },
+    {
+      "id": "rendez-vous-14h",
+      "titre": "Rendez-vous à 14 h",
+      "description": "Tram, bus ou vrai métro de Bruxelles : la bonne ligne, STOP au bon arrêt… et à l’heure !",
+      "notions": [
+        "transports",
+        "aller-prendre",
+        "imperatif",
+        "prepositions-lieu",
+        "heure"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "le-message",
+          "titre": "Le message",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "message-vocal",
+          "titre": "Le message vocal",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "kiko-donne-rendez-vous",
+          "titre": "Kiko donne rendez-vous",
+          "difficulte": "difficile"
+        },
+        {
+          "id": "mission-ecrite",
+          "titre": "Ma mission écrite",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/rendez-vous-14h.webp",
+      "url": "jeux/rendez-vous-14h/index.html",
+      "sequencePrincipale": 6,
+      "sequencesAssociees": [
+        6
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-04"
     }
   ]
 }

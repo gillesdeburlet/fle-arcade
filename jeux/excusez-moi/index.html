@@ -1269,13 +1269,13 @@ function renderStep(){const box=$('stepBox'),it=S.cur;box.innerHTML='';$('bGD').
     case 'done':box.innerHTML='';break;}
   renderActs();}
 function setOpts(){const it=S.cur,v=S.reg==='tu';
-  if(S.phase==='idk')S.opts=shuffle([{t:'Désolé, je ne sais pas.',ok:true},{t:opText({k:'T',d:pick(['L','R'])},S.reg),ok:false},{t:'C’est à côté de la poste.',ok:false}]);
+  if(S.phase==='idk')S.opts=shuffle([{t:S.reg==='tu'?'Je ne sais pas, désolé.':'Désolé, je ne sais pas.',ok:true},{t:opText({k:'T',d:pick(['L','R'])},S.reg),ok:false},{t:'C’est à côté de la poste.',ok:false}]);
   else S.opts=shuffle([{t:v?'Merci, toi aussi !':'Merci, vous aussi !',ok:true},{t:v?'Merci, vous aussi !':'Merci, toi aussi !',ok:false,reg:true},{t:'Bon appétit !',ok:false}]);}
 function chooseOpt(i,btn){if(!S||(S.phase!=='idk'&&S.phase!=='merci'))return;const o=S.opts[i];
   if(!o.ok){S.err++;Sfx.soft();btn.classList.add('bad');btn.disabled=true;
     kSay(o.reg?(S.reg==='tu'?'C’est un copain : <b>toi</b> aussi !':'C’est un adulte : <b>vous</b> aussi !'):S.phase==='idk'?'Ce lieu n’est pas dans le quartier : tu ne peux pas expliquer le chemin !':'« Bon appétit », c’est pour manger ! Réponds à « Bonne journée ».','think',true);return;}
   btn.classList.add('ok');Sfx.correct();
-  if(S.phase==='idk'){askSay(PEOPLE[S.cur.who].adult?'Ah, pas de problème. Merci quand même !':'Pas grave ! Merci quand même !',true);kSay(`Bien ! ${esc(cap(S.cur.uname))} n’est pas sur le plan. On dit : <b>« Désolé, je ne sais pas. »</b>`,'happy');S.saidText='Désolé, je ne sais pas.';}
+  if(S.phase==='idk'){askSay(PEOPLE[S.cur.who].adult?'Ah, pas de problème. Merci quand même !':'Pas grave ! Merci quand même !',true);kSay(`Bien ! ${esc(cap(S.cur.uname))} n’est pas sur le plan. On dit : <b>« ${S.reg==='tu'?'Je ne sais pas, désolé.':'Désolé, je ne sais pas.'} »</b>`,'happy');S.saidText=S.reg==='tu'?'Je ne sais pas, désolé.':'Désolé, je ne sais pas.';}
   else{kSay('Parfait : une vraie conversation, poliment !','happy');}
   finishItem();}
 function renderBuilder(){const box=$('stepBox'),reg=S.reg,walking=S.phase==='walk',st=S.mode==='studio';
@@ -1558,14 +1558,14 @@ function howScreen(){openBig(`<h2>❓ Comment jouer ?</h2><p class="sub">Kiko et
   <div><span class="ico">💡</span>Aide : Kika montre le chemin en jaune, puis donne un exemple (moins d’étoiles).</div>
   <div><span class="ico">🎤</span><b>Ma mission orale</b> : explique le chemin depuis l’école, puis entraîne-toi à le dire (micro).</div>
   <div><span class="ico">⌨️</span><span class="kbd">Entrée</span> expliquer · <span class="kbd">⌫</span> effacer la dernière phrase · <span class="kbd">R</span> réécouter · <span class="kbd">G</span> gauche/droite · <span class="kbd">Échap</span> pause</div></div>`);}
-const LEXT=[
-  ['commencer poliment','Salut ! Excuse-moi…','Bonjour madame. Excusez-moi…'],
-  ['demander un lieu','C’est où, la poste ? Tu sais où est la poste ?','Où est la poste, s’il vous plaît ?'],
-  ['demander si c’est loin','C’est loin ?','C’est loin d’ici ?'],
-  ['expliquer le chemin','Va tout droit. Tourne à gauche. Prends la deuxième rue à droite. Traverse la rue Royale. Continue jusqu’à la place.','Allez tout droit. Tournez à gauche. Prenez la deuxième rue à droite. Traversez la rue Royale. Continuez jusqu’à la place.'],
-  ['dire où c’est','C’est sur ta gauche, à côté de la banque.','C’est sur votre droite, en face du supermarché.'],
-  ['ne pas savoir','Désolé, je ne sais pas.','Désolé, je ne sais pas.'],
-  ['remercier','Merci ! — De rien ! Merci, toi aussi !','Merci beaucoup ! Bonne journée ! — Merci, vous aussi !']];
+const LEXT=[   /* fiche outil, manuel p. 117 */
+  ['commencer poliment','Pardon, tu sais où est… ?','Excusez-moi, madame / monsieur…'],
+  ['demander un lieu','Il y a une pharmacie près d’ici ?','Où est la gare, s’il vous plaît ?'],
+  ['demander si c’est loin','C’est loin ? C’est à combien de minutes ?','C’est loin d’ici ? Je peux y aller à pied ?'],
+  ['expliquer le chemin','Va tout droit, tourne à gauche, traverse.','Allez tout droit, tournez à gauche, traversez.'],
+  ['dire où c’est','C’est à côté du parc, en face de l’école.','C’est au coin de la rue, entre la poste et la banque.'],
+  ['ne pas savoir','Je ne sais pas, désolé(e).','Désolé(e), je ne suis pas d’ici.'],
+  ['remercier','Merci ! Super !','Merci beaucoup, bonne journée !']];
 function lexScreen(){if(S)UI.pause=true;Voice.stop();
   openBig(`<h2>📖 Phrases utiles</h2><p class="sub">Avec un(e) camarade : <b>tu</b>. Avec un adulte : <b>vous</b>. Clique sur 🔊 pour écouter.</p>
   <div class="retiens"><div><span class="t">L’IMPÉRATIF · TU → VOUS</span>va → <b>allez</b> · tourne → <b>tournez</b><br>prends → <b>prenez</b> · traverse → <b>traversez</b><br>continue → <b>continuez</b> · fais → <b>faites</b></div>
@@ -1573,7 +1573,7 @@ function lexScreen(){if(S)UI.pause=true;Voice.stop();
   <div><span class="t">UN CHEMIN EN 4 PHRASES</span>1. Allez tout droit…<br>2. Tournez à…<br>3. Traversez… / Continuez jusqu’à…<br>4. C’est sur votre…, à côté de…</div></div>
   <table class="tbl"><tr><th>JE VEUX…</th><th>AVEC UN(E) CAMARADE · TU</th><th>AVEC UN ADULTE · VOUS</th></tr>
   ${LEXT.map((r,i)=>`<tr><td>${esc(r[0])}</td><td class="t2">${esc(r[1])}<button class="say" data-i="${i}" data-c="1">🔊</button></td><td class="v">${esc(r[2])}<button class="say" data-i="${i}" data-c="2">🔊</button></td></tr>`).join('')}</table>`);
-  $('bigCard').querySelectorAll('.say').forEach(b=>b.onclick=()=>{Sfx.init();Voice.say(LEXT[+b.dataset.i][+b.dataset.c].replace('—',','));});}
+  $('bigCard').querySelectorAll('.say').forEach(b=>b.onclick=()=>{Sfx.init();Voice.say(LEXT[+b.dataset.i][+b.dataset.c].replace(/\(e\)/g,'').replace(/ \/ monsieur/,''));});}
 function settingsScreen(){const p=DB.prefs;const sl=(id,lab,v,min,max,step)=>`<div class="optrow"><span class="grow">${lab}</span><span class="slider"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></span></div>`;
   openBig(`<h2>⚙️ Paramètres</h2><div style="display:flex;flex-direction:column;gap:8px">${sl('sVoice','🗣️ Volume des voix',p.volVoice,0,1,.05)}${sl('sMusic','🎵 Volume de la musique',p.volMusic,0,1,.05)}${sl('sSfx','🔔 Volume des effets sonores',p.volSfx,0,1,.05)}${sl('sRate','🐢 Vitesse de la voix',p.rate,.7,1.2,.05)}
     <div class="optrow"><span class="grow">🔊 Lecture automatique<small>La question et les phrases sont lues à voix haute.</small></span><button class="tgl ${p.autoRead?'on':''}" id="tAuto"></button></div>
