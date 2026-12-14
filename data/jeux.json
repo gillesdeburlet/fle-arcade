@@ -988,50 +988,6 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-12-04"
-    },
-    {
-      "id": "match-des-genres",
-      "titre": "Le Match des genres",
-      "description": "Glisse la carte : à gauche féminin, à droite masculin, en haut les deux. Enchaîne les séries pour gagner des bonus !",
-      "notions": [
-        "masculin-feminin",
-        "physique-caractere",
-        "couleurs",
-        "pays-langues"
-      ],
-      "competences": [
-        "comprehension-ecrite"
-      ],
-      "niveaux": [
-        {
-          "id": "facile",
-          "titre": "Masculin ou féminin",
-          "difficulte": "facile"
-        },
-        {
-          "id": "moyen",
-          "titre": "Avec « les deux »",
-          "difficulte": "moyen"
-        },
-        {
-          "id": "difficile",
-          "titre": "Contre la montre",
-          "difficulte": "difficile"
-        }
-      ],
-      "difficulte": "facile",
-      "type": "mini-defis",
-      "url": "jeux/match-des-genres/index.html",
-      "sequencePrincipale": 2,
-      "sequencesAssociees": [
-        2,
-        1
-      ],
-      "lancement": "iframe",
-      "statut": "pret",
-      "bossFinal": false,
-      "nouveaute": true,
-      "dateAjout": "2026-12-14"
     }
   ]
 }
