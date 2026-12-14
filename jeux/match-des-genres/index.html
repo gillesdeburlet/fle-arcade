@@ -84,6 +84,7 @@ h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
 .card.back{transform:scale(.94) translateY(14px);filter:brightness(.75);pointer-events:none}
 .card .theme{position:absolute;top:16px;left:18px;font-size:14px;font-weight:900;color:#6a40d4;text-transform:uppercase;letter-spacing:.08em}
 .card .emoji{font-size:clamp(56px,16vw,86px);line-height:1;margin-bottom:12px}
+.card .hint{margin-top:14px;font-size:15px;color:#4a4470}
 .card .word{font:900 clamp(34px,11vw,56px)/1.05 var(--display);text-align:center;word-break:break-word}
 .card .say{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;background:#ece8ff;font-size:22px;display:grid;place-items:center}
 .stamp{position:absolute;top:54px;padding:6px 14px;border:5px solid;border-radius:12px;font:900 26px/1 var(--display);opacity:0;pointer-events:none;letter-spacing:.04em}
@@ -279,8 +280,8 @@ function pair(c){
   const un = w => (t==='adj' ? 'il est ' : 'un ') + w;
   const une = w => (t==='adj' ? 'elle est ' : 'une ') + w;
   if (c.only) return c.ans==='m' ? 'un ' + c.word : 'une ' + c.word;
-  if (c.ans==='d') return t==='adj' ? 'il est / elle est ' + c.word : 'un / une ' + c.word;
-  return un(c.m) + ' · ' + une(c.f);
+  if (c.ans==='d') return t==='adj' ? 'elle est / il est ' + c.word : 'une / un ' + c.word;
+  return une(c.f) + ' · ' + un(c.m);
 }
 function sayText(c){
   const t = c.theme.type;
@@ -390,6 +391,7 @@ function cardHTML(c, back){
     <div class="theme">${c.theme.emoji} ${esc(c.theme.label)}</div>
     ${back ? '' : '<button class="say" aria-label="Écouter">🔊</button>'}
     <div class="word">${esc(c.word)}</div>
+    <div class="hint">${c.theme.type==='adj' ? 'elle est… ? il est… ?' : 'une… ? un… ?'}</div>
     <div class="stamp f">FÉMININ</div><div class="stamp m">MASCULIN</div><div class="stamp d">LES DEUX</div>
     ${G.level.time && !back ? '<div class="timer"><i></i></div>' : ''}
   </div>`;
