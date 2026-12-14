@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "description": "Rubrique « Grammaire en jeux » : jeux de grammaire rangés À PART du catalogue (ils n'apparaissent ni dans les séquences, ni dans Je m'entraîne, ni dans Tous les jeux). Statut : « pret » = jouable ; « en-developpement » = affiché « Bientôt » ; « masque » = invisible.",
+  "jeux": [
+    {
+      "id": "match-des-genres",
+      "titre": "Le Match des genres",
+      "description": "Glisse la carte : à gauche féminin, à droite masculin, en haut les deux. Enchaîne les séries pour gagner des bonus !",
+      "notion": "Le masculin et le féminin",
+      "themes": ["Professions", "Nationalités", "Couleurs", "Adjectifs", "À l’école"],
+      "couleur": "violet",
+      "image": null,
+      "url": "jeux/match-des-genres/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "dateAjout": "2026-12-14"
+    }
+  ]
+}

@@ -316,7 +316,7 @@ h1:focus, [tabindex="-1"]:focus { outline: none; }
 @keyframes flotter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes briller { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.85; } }
 
-.cartes-principales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 1.75rem; }
+.cartes-principales { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-top: 1.75rem; }
 .carte-espace {
   --accent: var(--lime); --accent-ombre: var(--lime-ombre);
   position: relative; display: flex; flex-direction: column; gap: 0.35rem;
@@ -327,6 +327,7 @@ h1:focus, [tabindex="-1"]:focus { outline: none; }
 }
 .carte-espace.accent-cyan { --accent: var(--cyan); --accent-ombre: var(--cyan-ombre); }
 .carte-espace.accent-rose { --accent: var(--rose); --accent-ombre: var(--rose-ombre); }
+.carte-espace.accent-jaune { --accent: var(--jaune); --accent-ombre: var(--jaune-ombre); }
 .carte-espace:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 28px var(--ombre-carte); }
 .carte-espace-icone {
   display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; margin-bottom: 0.5rem;
@@ -678,10 +679,11 @@ body.en-jeu .contenu-jeu { max-width: none; padding: 0; }
 :root[data-theme="clair"] .carte-seq.est-fermee .noeud { background: #6b6496; box-shadow: 0 4px 0 #4a4470; }
 
 /* Écrans moyens et petits -------------------------------------------------------------- */
-@media (max-width: 1200px) {
+@media (max-width: 1400px) {
   .barre-haut-droite { display: none; }
 }
 @media (max-width: 1100px) {
+  .cartes-principales { grid-template-columns: repeat(2, 1fr); }
   .bouton-theme { padding: 0.3rem; }
   .bouton-theme .texte-theme { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .tuiles-competences { grid-template-columns: repeat(2, 1fr); }

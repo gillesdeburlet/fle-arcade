@@ -95,3 +95,30 @@ Dans **Réglages** :
 C'est possible avec n'importe quel éditeur de texte (ou directement sur GitHub, bouton ✏). Attention aux virgules et aux guillemets : une seule erreur empêche la plateforme de s'ouvrir. Pour vérifier, charge les fichiers dans l'outil de gestion : il signale les erreurs. Le format est décrit dans [SCHEMA-DES-DONNEES.md](SCHEMA-DES-DONNEES.md).
 
 Pour **ajouter une notion** ou un **type de jeu**, il faut modifier `data/notions.json` ou la liste `types` de `data/jeux.json` à la main (en gardant des identifiants stables).
+
+## Ajouter un jeu à « Grammaire en jeux »
+
+Cette rubrique est **à part** : ses jeux ne sont pas dans `data/jeux.json`, donc ils n'apparaissent ni dans les séquences, ni dans « Je m'entraîne », ni dans « Tous les jeux ». L'outil de gestion ne la modifie pas encore : on édite `data/grammaire.json` à la main.
+
+1. Dépose le jeu dans `jeux/<identifiant>/index.html` (même règles que pour les autres jeux).
+2. Ajoute une fiche dans la liste `jeux` de `data/grammaire.json` :
+
+```json
+{
+  "id": "match-des-genres",
+  "titre": "Le Match des genres",
+  "description": "Phrase courte pour l'élève.",
+  "notion": "Le masculin et le féminin",
+  "themes": ["Professions", "Couleurs"],
+  "couleur": "violet",
+  "image": null,
+  "url": "jeux/match-des-genres/index.html",
+  "statut": "pret",
+  "nouveaute": true,
+  "dateAjout": "2026-12-14"
+}
+```
+
+- `statut` : `pret` (jouable), `en-developpement` (affiché « Bientôt »), `masque` (invisible).
+- `couleur` : `corail`, `violet`, `turquoise`, `ocre`, `vert` ou `marine`.
+- Le jeu s'ouvre avec `jouer.html?grammaire=<identifiant>` (le bouton « Jouer » de la rubrique le fait tout seul).
