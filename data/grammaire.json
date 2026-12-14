@@ -7,10 +7,33 @@
       "titre": "Le Match des genres",
       "description": "Glisse la carte : à gauche féminin, à droite masculin, en haut les deux. Enchaîne les séries pour gagner des bonus !",
       "notion": "Le masculin et le féminin",
-      "themes": ["Professions", "Nationalités", "Couleurs", "Adjectifs", "À l’école"],
+      "themes": [
+        "Professions",
+        "Nationalités",
+        "Couleurs",
+        "Adjectifs",
+        "À l’école"
+      ],
       "couleur": "violet",
       "image": null,
       "url": "jeux/match-des-genres/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "dateAjout": "2026-12-14"
+    },
+    {
+      "id": "mots-fleches-kika",
+      "titre": "Les mots fléchés de Kika",
+      "description": "Choisis tes séquences et ton niveau : Kika fabrique une nouvelle grille de mots fléchés à chaque partie.",
+      "notion": "Le vocabulaire du manuel (séquences 1 à 15)",
+      "themes": [
+        "Niveau 1 : avec aides",
+        "Niveau 2 : clavier",
+        "Niveau 3 : phrases à trous"
+      ],
+      "couleur": "turquoise",
+      "image": null,
+      "url": "jeux/mots-fleches-kika/index.html",
       "statut": "pret",
       "nouveaute": true,
       "dateAjout": "2026-12-14"
