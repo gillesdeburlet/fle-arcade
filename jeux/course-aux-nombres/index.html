@@ -685,6 +685,7 @@ var KN = (typeof globalThis !== 'undefined' ? globalThis : window).KN || {};
     speechEstimate: 1.5,            // durée prévue pour dire un nombre (sert à placer les portiques)
     readMinTime: 1.2,               // « Lire » : temps minimal avant que le portique puisse arriver
     replaySlow: 0.35,               // pendant une réécoute, la route roule à 35 %
+    speechRescue: { silent: 2, maxSpeech: 15 }, // route arrêtée et plus aucune voix depuis 2 s (ou voix « bloquée » 15 s) : on relit, puis on écrit le nombre
 
     /* ---------- Suites de nombres (Mémoriser) ---------- */
     memory: {
@@ -1383,8 +1384,12 @@ var KN = (typeof globalThis !== 'undefined' ? globalThis : window).KN || {};
       cur.replays++;
       if (cur.pres === 'audio' && !cur.voiceFail) {
         g.replaying = true;
-        const ok = say(cur.ch.say, { gap: C.memory.wordGap, slow: !!slow }, () => { g.replaying = false; if (cur.mustReplay) setReady(cur); });
-        if (!ok) { g.replaying = false; if (cur.mustReplay) setReady(cur); }
+        // Une nouvelle lecture remplace celle en cours : si la consigne n'avait pas fini d'être lue,
+        // c'est la fin de CETTE lecture qui libère la route (sinon la voiture restait bloquée).
+        cur.speaking = true;
+        const end = () => { g.replaying = false; cur.speaking = false; setReady(cur); };
+        const ok = say(cur.ch.say, { gap: C.memory.wordGap, slow: !!slow }, end);
+        if (!ok) end();
       } else if (cur.ch.type === 'memoire') {
         cur.showUntil = g.t + 1.2 + cur.ch.items.length * 0.8; g.replaying = true;
       }
@@ -1478,6 +1483,18 @@ var KN = (typeof globalThis !== 'undefined' ? globalThis : window).KN || {};
       if (g.over) soft = Math.min(soft, 0.25);
       if (g.tuto && g.tuto.hold) soft = Math.min(soft, g.tuto.hold);
       g.soft = U.approach(g.soft, soft, dt * 2.5);
+      /* sécurité : la route est arrêtée, la consigne n'est toujours pas « finie » et plus rien n'est lu
+         (lecture coupée par une autre, fin jamais signalée par la synthèse) → on relit une fois, puis
+         on affiche le nombre et on libère la route. Jamais pendant l'étape « réécoute » du tutoriel. */
+      if (cur && !cur.ready && !(cur.mustReplay && !cur.replays) && g.slow < 0.05) {
+        cur.waitT = (cur.waitT || 0) + dt;
+        const busy = hooks.isSpeaking ? hooks.isSpeaking() : (cur.speaking || g.replaying);
+        if (cur.waitT > (busy ? C.speechRescue.maxSpeech : C.speechRescue.silent)) {
+          cur.waitT = 0; cur.rescues = (cur.rescues || 0) + 1; g.replaying = false;
+          if (cur.pres === 'audio' && !cur.voiceFail && cur.rescues === 1) speakCur(cur);
+          else { cur.speaking = false; if (cur.pres === 'audio' && !cur.revealed) { cur.voiceFail = true; cur.revealed = true; cur.helped = true; emit('voicefail', cur); } setReady(cur); }
+        }
+      } else if (cur) cur.waitT = 0;
       let guard = 1;
       if (cur) {
         const next = g.objs.find(o => o.k === 'gate' && !o.done && o.ch === cur.ch);
@@ -2733,7 +2750,8 @@ function drawHead(hx,hy){ctx.strokeStyle=COL.out;ctx.lineWidth=7;ctx.beginPath()
       const next = () => {
         if (tok !== this.token) return;
         if (i >= list.length) { done(); return; }
-        const u = new SpeechSynthesisUtterance(list[i++]); u.lang = this.v.lang; u.voice = this.v; u.rate = rate; u.pitch = 1;
+        // référence gardée : sinon Chrome peut « oublier » de signaler la fin
+        const u = this.u = new SpeechSynthesisUtterance(list[i++]); u.lang = this.v.lang; u.voice = this.v; u.rate = rate; u.pitch = 1;
         u.volume = Math.max(0, Math.min(1, prefs().voice));
         u.onend = () => { if (tok !== this.token) return; this.tm = setTimeout(next, i < list.length ? (opt.gap || .4) * 1000 * (slow ? 1.4 : 1) : 0); };
         u.onerror = u.onend;
@@ -2920,6 +2938,7 @@ function drawHead(hx,hy){ctx.strokeStyle=COL.out;ctx.lineWidth=7;ctx.beginPath()
     let g = null;
     const hooks = {
       say(list, o, cb) { return Voice.say(list, o, () => { if (UI.g === g && cb) cb(); }); },
+      isSpeaking() { return Voice.speaking; },
       emit(e, d) { if (UI.g === g) onEvent(g, e, d); }
     };
     g = UI.g = KN.Game.create(cfg, hooks);
