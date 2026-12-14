@@ -679,7 +679,7 @@ body.en-jeu .contenu-jeu { max-width: none; padding: 0; }
 :root[data-theme="clair"] .carte-seq.est-fermee .noeud { background: #6b6496; box-shadow: 0 4px 0 #4a4470; }
 
 /* Écrans moyens et petits -------------------------------------------------------------- */
-@media (max-width: 1400px) {
+@media (max-width: 1600px) {
   .barre-haut-droite { display: none; }
 }
 @media (max-width: 1100px) {

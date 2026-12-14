@@ -15,7 +15,7 @@
         "À l’école"
       ],
       "couleur": "violet",
-      "image": null,
+      "image": "assets/images/match-des-genres.webp",
       "url": "jeux/match-des-genres/index.html",
       "statut": "pret",
       "nouveaute": true,
@@ -32,7 +32,7 @@
         "Niveau 3 : phrases à trous"
       ],
       "couleur": "turquoise",
-      "image": null,
+      "image": "assets/images/mots-fleches-kika.webp",
       "url": "jeux/mots-fleches-kika/index.html",
       "statut": "pret",
       "nouveaute": true,
