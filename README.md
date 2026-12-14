@@ -15,6 +15,7 @@ Les élèves l'ouvrent avec un simple lien (par exemple dans Google Classroom). 
 | **Mon parcours** | Suit les 15 séquences du manuel sur un seul chemin continu, comme une carte de niveaux. |
 | **Je m'entraîne** | Choisit ce qu'il veut travailler (une notion, « Écouter », « Lire »…), même d'une ancienne séquence. |
 | **Tous les jeux** | Parcourt la bibliothèque complète avec des filtres et des tris. |
+| **Grammaire en jeux** | Rubrique à part : des jeux de grammaire rapides, pensés aussi pour le téléphone. Ils ne sont pas dans les séquences ni dans « Tous les jeux ». |
 
 **Deux thèmes** : foncé (par défaut) et clair, avec la même palette. L'élève change avec le bouton « Clair / Foncé » en haut de l'écran ; son choix est retenu sur son appareil. Le thème par défaut se règle dans l'outil de gestion (onglet Réglages).
 
@@ -39,6 +40,7 @@ data/
   notions.json             Référentiels : catégories, notions, compétences, difficultés
   jeux.json                LE catalogue central des jeux (+ liste des types de jeux)
   configuration.json       Séquences ouvertes, verrouillages, réglages
+  grammaire.json           Rubrique « Grammaire en jeux » (à part du catalogue)
 css/style.css              Toute l'apparence (thème foncé + thème clair)
 js/
   utils.js                 Petites fonctions communes (recherche sans accents, chemins…)
@@ -50,6 +52,7 @@ js/
   composants.js            Cartes de jeux et de séquences
   vues.js                  Les écrans (Accueil, Mon parcours, Je m'entraîne, Tous les jeux)
   navigation.js            Navigation entre les écrans (adresses en #/…)
+  grammaire.js             Rubrique « Grammaire en jeux » (#/grammaire)
   app.js                   Démarrage de index.html
   jouer.js                 Démarrage de jouer.html
   game-bridge.js           Passerelle jeux ↔ plateforme : INACTIVE en 1.0 (convention pour plus tard)

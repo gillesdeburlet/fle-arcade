@@ -68,6 +68,7 @@
         carteEspace('#/parcours', 'carte', 'Mon parcours', 'Je joue en suivant mon manuel.', 'lime') +
         carteEspace('#/entrainement', 'cible', 'Je m’entraîne', 'Je choisis ce que je veux travailler.', 'cyan') +
         carteEspace('#/jeux', 'manette', 'Tous les jeux', 'Je retrouve tous les jeux de FLE ARCADE.', 'rose') +
+        carteEspace('#/grammaire', 'grammaire', 'Grammaire en jeux', 'Je joue avec la grammaire.', 'jaune') +
       '</nav>';
 
     if (enCours) {

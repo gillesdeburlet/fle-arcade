@@ -17,6 +17,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var params = new URLSearchParams(racine.location.search);
   var idJeu = params.get('id') || '';
+  var idGrammaire = params.get('grammaire') || ''; // jeu de la rubrique « Grammaire en jeux » (data/grammaire.json)
   var depuis = params.get('depuis') || '';
   var adresseRetour = 'index.html' + (/^#\/[a-z0-9\/-]*$/i.test(depuis) ? depuis : '#/');
 
@@ -160,6 +161,8 @@
       if (jeu && jeu.acces.jouable) racine.location.href = jeu.url;
     });
 
+    if (idGrammaire) { demarrerGrammaire(); return; }
+
     FLE.catalogue.charger('data/').then(function (modele) {
       if (FLE.theme) FLE.theme.definirDefaut(modele.configuration.theme);
       if (FLE.passerelle) FLE.passerelle.initialiser(modele.configuration); // inactif en 1.0
@@ -174,6 +177,47 @@
       var vue = FLE.vues && FLE.vues.erreurChargement ? FLE.vues.erreurChargement(err) : null;
       $('ecran-message').innerHTML = vue ? vue.html : '<p>Erreur de chargement.</p>';
       montrer('ecran-message');
+    });
+  }
+
+  /* --- Jeux de la rubrique « Grammaire en jeux » ------------------------- */
+  /* Hors catalogue : pas de séquence ni de verrouillage. Seul le statut « pret » rend le jeu jouable. */
+  function demarrerGrammaire() {
+    var themeDefaut = FLE.catalogue.charger('data/').then(function (modele) {
+      if (FLE.theme) FLE.theme.definirDefaut(modele.configuration.theme);
+    }, function () { /* le thème par défaut n'est pas indispensable */ });
+    Promise.all([FLE.grammaire.charger('data/'), themeDefaut]).then(function (r) {
+      var fiche = r[0].filter(function (j) { return j.id === idGrammaire; })[0];
+      if (!fiche) {
+        message('alerte', 'Ce jeu n’existe pas.', 'Retourne à FLE ARCADE pour choisir un autre jeu.',
+          'Identifiant demandé : <code>' + e(idGrammaire) + '</code> (absent de data/grammaire.json ou masqué).');
+        return;
+      }
+      var pret = fiche.statut === 'pret';
+      jeu = { titre: fiche.titre, url: fiche.url, lancement: 'iframe', acces: { jouable: pret, etat: pret ? 'disponible' : 'prochainement' } };
+      document.title = fiche.titre + ' · Grammaire en jeux · FLE ARCADE';
+      $('titre-barre').textContent = fiche.titre;
+      $('ecran-intro').innerHTML = '<article class="intro-jeu c-' + e(fiche.couleur) + '">' +
+        '<div class="intro-jeu-image">' + FLE.grammaire.vignette(fiche, true) + '</div>' +
+        '<div class="intro-jeu-texte">' +
+          '<h1 tabindex="-1">' + e(fiche.titre) + '</h1>' +
+          (fiche.description ? '<p class="intro-jeu-desc">' + e(fiche.description) + '</p>' : '') +
+          '<div class="intro-jeu-infos"><span class="puce-seq c-' + e(fiche.couleur) + '">' + I('grammaire') + ' Grammaire en jeux</span></div>' +
+          (fiche.notion ? '<h2 class="intro-sous-titre">' + I('livre') + 'J’apprends</h2><ul class="puces-notions"><li>' + e(fiche.notion) + '</li></ul>' : '') +
+          (fiche.themes.length ? '<h2 class="intro-sous-titre">' + I('eclair') + 'Thèmes</h2><ul class="puces-notions">' + fiche.themes.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '') +
+          '<div class="intro-jeu-action">' + (pret
+            ? '<button type="button" class="btn btn-3d btn-jouer btn-geant" id="bouton-commencer">' + I('jouer') + 'Commencer</button>'
+            : '<div class="bandeau-verrou petit bientot" role="status"><span class="bandeau-verrou-icone" aria-hidden="true">' + I('sablier') + '</span>' +
+              '<div><p class="bandeau-verrou-titre">Ce jeu arrive bientôt.</p><p>Il est encore en préparation.</p></div></div>') +
+          '</div>' +
+        '</div>' +
+      '</article>';
+      montrer('ecran-intro');
+      var bouton = $('bouton-commencer');
+      if (bouton) { bouton.addEventListener('click', lancer); bouton.focus(); }
+    }).catch(function (err) {
+      if (racine.console) console.error('[FLE ARCADE]', err);
+      message('alerte', 'Le jeu ne peut pas être chargé.', 'Réessaie dans un moment.', e(err && err.message ? err.message : String(err)));
     });
   }
 
