@@ -111,3 +111,8 @@ Pour un nouveau jeu : ouvre d'abord le dossier `jeux/`, envoie le dossier du jeu
 - **Limites d'usage.** GitHub Pages convient à un site léger (taille conseillée du site : moins de 1 Go ; usage raisonnable de la bande passante). Garde des images légères (moins de 300 Ko).
 - **Conditions d'utilisation.** GitHub Pages est un service gratuit de GitHub (Microsoft) soumis à ses conditions. Vérifie que ton établissement accepte son usage.
 - **Indexation.** Les pages demandent aux moteurs de recherche de ne pas les indexer (`noindex`), mais ce n'est pas une protection.
+
+## Mise à jour du code (js/ ou css/) : changer le numéro de version
+
+Les navigateurs gardent en mémoire les fichiers `js/` et `css/` pendant quelques minutes, et parfois plus longtemps. Après une modification de ces fichiers, un élève pourrait donc voir un mélange de l'ancienne et de la nouvelle version (par exemple « Cette page n'existe pas »).
+Pour l'éviter, `index.html` et `jouer.html` ajoutent un numéro de version à chaque fichier : `js/vues.js?v=20261214b`. **Quand tu modifies un fichier de `js/` ou de `css/`, change ce numéro partout dans ces deux pages** (rechercher-remplacer). Ce n'est pas nécessaire pour les fichiers `data/` (toujours relus) ni pour les jeux.
