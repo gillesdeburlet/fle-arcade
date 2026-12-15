@@ -988,6 +988,208 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-12-04"
+    },
+    {
+      "id": "album-kika",
+      "titre": "L’album de vacances de Kika",
+      "description": "Écoute Kika et colle ses photos dans l’album : d’abord, ensuite, enfin… j’ai mangé, j’ai pris le train !",
+      "notions": [
+        "passe-compose",
+        "connecteurs-chronologiques",
+        "recit-passe",
+        "donner-son-avis"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-et-colle",
+          "titre": "Écoute et colle",
+          "difficulte": "facile"
+        },
+        {
+          "id": "les-legendes",
+          "titre": "Les légendes",
+          "difficulte": "facile"
+        },
+        {
+          "id": "week-end-4-moments",
+          "titre": "Le week-end en 4 moments",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "reagis",
+          "titre": "Réagis !",
+          "difficulte": "facile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/album-kika.webp",
+      "url": "jeux/album-kika/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "kiko-menteur",
+      "titre": "Kiko le menteur",
+      "description": "Kiko raconte son week-end… mais une phrase est fausse ! Trouve le mensonge et montre la preuve.",
+      "notions": [
+        "passe-compose",
+        "recit-passe",
+        "jours"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "les-photos",
+          "titre": "Les photos",
+          "difficulte": "facile"
+        },
+        {
+          "id": "les-preuves",
+          "titre": "Les preuves",
+          "difficulte": "facile"
+        },
+        {
+          "id": "hier-avant-hier",
+          "titre": "Hier, avant-hier",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-de-mentir",
+          "titre": "À toi de mentir !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "enquete",
+      "image": "assets/images/kiko-menteur.webp",
+      "url": "jeux/kiko-menteur/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "carnet-voyage",
+      "titre": "Le carnet de voyage de Kiko et Kika",
+      "description": "Kiko et Kika voyagent en Belgique. Complète leur carnet : avoir ou être ? Et l’accord : parti, partie, partis, parties ?",
+      "notions": [
+        "passe-compose",
+        "masculin-feminin",
+        "connecteurs-chronologiques",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "avoir-ou-etre",
+          "titre": "Avoir ou être ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "l-accord",
+          "titre": "L’accord",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "le-verbe-complet",
+          "titre": "Le verbe complet",
+          "difficulte": "difficile"
+        },
+        {
+          "id": "journal-de-bord",
+          "titre": "Mon journal de bord",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "assets/images/carnet-voyage.webp",
+      "url": "jeux/carnet-voyage/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "radio-lundi",
+      "titre": "Radio Lundi",
+      "description": "Lundi matin, c’est la radio de l’école ! Écoute les invités, pose les bonnes questions et raconte ton week-end au micro.",
+      "notions": [
+        "passe-compose",
+        "questions",
+        "vous-politesse",
+        "recit-passe",
+        "donner-son-avis"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-et-note",
+          "titre": "Écoute et note",
+          "difficulte": "facile"
+        },
+        {
+          "id": "pose-les-questions",
+          "titre": "Pose les questions",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "le-resume",
+          "titre": "Le résumé",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-au-micro",
+          "titre": "À toi au micro !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "interview",
+      "image": "assets/images/radio-lundi.webp",
+      "url": "jeux/radio-lundi/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
     }
   ]
 }
