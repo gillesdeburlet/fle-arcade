@@ -37,6 +37,24 @@
       "statut": "pret",
       "nouveaute": true,
       "dateAjout": "2026-12-14"
+    },
+    {
+      "id": "memory-conjugaison",
+      "titre": "Le Memory de la conjugaison",
+      "description": "Retourne les cartes et trouve les paires : « nous · finir · futur » va avec « finirons ».",
+      "notion": "La conjugaison (7 temps)",
+      "themes": [
+        "Niveau 1 : verbes en -er",
+        "Niveau 2 : les 3 groupes",
+        "Niveau 3 : irréguliers",
+        "Boss : tout mélangé"
+      ],
+      "couleur": "vert",
+      "image": "assets/images/memory-conjugaison.webp",
+      "url": "jeux/memory-conjugaison/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
     }
   ]
 }
