@@ -55,6 +55,25 @@
       "statut": "pret",
       "nouveaute": true,
       "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "morpion-conjugaison",
+      "titre": "Le Morpion de la conjugaison",
+      "description": "Pour prendre une case, choisis la bonne forme du verbe. Aligne trois cases avant l’ordi… ou avant ton copain !",
+      "notion": "La conjugaison (7 temps)",
+      "themes": [
+        "Contre l’ordi ou à deux",
+        "Niveau 1 : verbes en -er",
+        "Niveau 2 : les 3 groupes",
+        "Niveau 3 : irréguliers",
+        "Boss : tout mélangé"
+      ],
+      "couleur": "corail",
+      "image": "assets/images/morpion-conjugaison.webp",
+      "url": "jeux/morpion-conjugaison/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
     }
   ]
 }
