@@ -33,6 +33,7 @@
       url: url,
       statut: STATUTS.indexOf(f.statut) >= 0 ? f.statut : 'en-developpement',
       nouveaute: !!f.nouveaute,
+      telephone: f.telephone === true, // proposé dans « Sur mon téléphone » (#/telephone)
       ordre: i
     };
   }
@@ -54,8 +55,8 @@
     return promesse;
   }
 
-  function lienJouer(jeu) {
-    return 'jouer.html?grammaire=' + encodeURIComponent(jeu.id) + '&depuis=' + encodeURIComponent('#/grammaire');
+  function lienJouer(jeu, depuis) {
+    return 'jouer.html?grammaire=' + encodeURIComponent(jeu.id) + '&depuis=' + encodeURIComponent(depuis || '#/grammaire');
   }
 
   function vignette(jeu, grande) {
@@ -66,7 +67,8 @@
     '</div>';
   }
 
-  function carte(jeu) {
+  /** Carte d'un jeu de grammaire. @param {string} [depuis] adresse de retour (par défaut #/grammaire) */
+  function carte(jeu, depuis) {
     var pret = jeu.statut === 'pret';
     return '<article class="carte-jeu c-' + e(jeu.couleur) + ' etat-' + (pret ? 'disponible' : 'prochainement') + '">' +
       '<div class="carte-jeu-image">' + vignette(jeu) +
@@ -81,7 +83,7 @@
         (jeu.notion ? '<span class="puce-seq c-' + e(jeu.couleur) + '">' + e(jeu.notion) + '</span>' : '') +
         (jeu.themes.length ? '<ul class="puces-notions" aria-label="Thèmes">' + jeu.themes.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="carte-jeu-action">' + (pret
-          ? '<a class="btn btn-3d btn-jouer" href="' + e(lienJouer(jeu)) + '">' + I('jouer') + '<span>Jouer<span class="sr-only"> à ' + e(jeu.titre) + '</span></span></a>'
+          ? '<a class="btn btn-3d btn-jouer" href="' + e(lienJouer(jeu, depuis)) + '">' + I('jouer') + '<span>Jouer<span class="sr-only"> à ' + e(jeu.titre) + '</span></span></a>'
           : '<span class="btn btn-inactif btn-bientot" aria-disabled="true">' + I('sablier') + '<span>Bientôt</span></span>') +
         '</div>' +
       '</div>' +
@@ -100,7 +102,7 @@
       var zone = racineVue.querySelector('#grammaire-liste');
       charger('data/').then(function (jeux) {
         zone.innerHTML = jeux.length
-          ? '<div class="grille-jeux">' + jeux.map(carte).join('') + '</div>'
+          ? '<div class="grille-jeux">' + jeux.map(function (j) { return carte(j); }).join('') + '</div>'
           : FLE.composants.etatVide('manette', 'Les jeux de grammaire arrivent bientôt.', 'Reviens dans quelques jours !');
       }).catch(function (err) {
         if (racine.console) console.error('[FLE ARCADE]', err);
@@ -110,5 +112,5 @@
     return { titre: 'Grammaire en jeux', html: html, apres: apres };
   }
 
-  FLE.grammaire = { charger: charger, vue: vue, vignette: vignette };
+  FLE.grammaire = { charger: charger, vue: vue, vignette: vignette, carte: carte };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

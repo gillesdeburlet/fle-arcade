@@ -19,6 +19,7 @@
       "url": "jeux/match-des-genres/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-14"
     },
     {
@@ -36,6 +37,7 @@
       "url": "jeux/mots-fleches-kika/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": false,
       "dateAjout": "2026-12-14"
     },
     {
@@ -54,6 +56,7 @@
       "url": "jeux/memory-conjugaison/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-15"
     },
     {
@@ -72,6 +75,7 @@
       "url": "jeux/superqualificatif/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-16"
     },
     {
@@ -90,6 +94,7 @@
       "url": "jeux/train-des-phrases/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-16"
     }
   ]

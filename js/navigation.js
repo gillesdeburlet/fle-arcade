@@ -8,6 +8,7 @@
  *   #/entrainement/heure   Je m'entraîne, notion « heure » déjà choisie
  *   #/jeux              Tous les jeux
  *   #/grammaire         Grammaire en jeux (rubrique à part, data/grammaire.json)
+ *   #/telephone         Sur mon téléphone (jeux marqués « telephone » dans les deux fichiers)
  * Les adresses en « # » fonctionnent sur GitHub Pages, même dans un sous-dossier.
  */
 (function (racine) {
@@ -22,7 +23,8 @@
     { motif: /^\/entrainement\/?$/, espace: 'entrainement', vue: function (m) { return FLE.vues.entrainement(m, null); } },
     { motif: /^\/entrainement\/([a-z0-9-]+)\/?$/, espace: 'entrainement', vue: function (m, p) { return FLE.vues.entrainement(m, p[1]); } },
     { motif: /^\/jeux\/?$/, espace: 'jeux', vue: function (m) { return FLE.vues.bibliotheque(m); } },
-    { motif: /^\/grammaire\/?$/, espace: 'grammaire', vue: function () { return FLE.grammaire.vue(); } }
+    { motif: /^\/grammaire\/?$/, espace: 'grammaire', vue: function () { return FLE.grammaire.vue(); } },
+    { motif: /^\/telephone\/?$/, espace: 'telephone', vue: function (m) { return FLE.telephone.vue(m); } }
   ];
 
   var etat = { modele: null, conteneur: null, premiereVue: true };
