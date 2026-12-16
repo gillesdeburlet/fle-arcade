@@ -55,6 +55,24 @@
       "statut": "pret",
       "nouveaute": true,
       "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "superqualificatif",
+      "titre": "Le Superqualificatif",
+      "description": "Pose des adjectifs bien accordés avec la carte-nom et vide ta main le premier. Bonus : trouve la place de l’adjectif !",
+      "notion": "L’accord et la place de l’adjectif",
+      "themes": [
+        "Seul, contre l’ordi ou à deux",
+        "Niveau 1",
+        "Niveau 2",
+        "Bonus : la place de l’adjectif"
+      ],
+      "couleur": "ocre",
+      "image": "assets/images/superqualificatif.webp",
+      "url": "jeux/superqualificatif/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "dateAjout": "2026-12-16"
     }
   ]
 }
