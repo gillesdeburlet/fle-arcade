@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16122e">
+<title>Le Superqualificatif</title>
+<!-- LE SUPERQUALIFICATIF · FLE ARCADE · La grammaire en jeux
+     Un jeu de défausse avec des cartes-adjectifs. Une carte-nom s'affiche au centre (« une voiture »).
+     Pose un adjectif qui s'accorde avec le nom (genre et nombre). Si tu ne peux pas, tu pioches.
+     Erreur : la carte revient dans ta main et tu pioches une carte. Le premier qui vide sa main gagne.
+     Bonus ⭐ : sur certaines cartes-noms, il faut aussi trouver la place de l'adjectif (une belle robe / une robe rouge).
+     Modes : seul contre la montre, contre l'ordi, à deux sur le même téléphone.
+     Inspiré de la fiche « Superqualificatif » (accord et place de l'adjectif qualificatif).
+     Les données (script « donnees ») sont testables seules : node outils/test-superqualificatif.js
+     Fichier autonome : fonctionne seul (double-clic) et dans FLE ARCADE. Aucune ressource externe. -->
+<style>
+:root{
+  --ink:#16122e; --ink2:#241d4a; --card:#1d1842; --line:rgba(255,255,255,.16);
+  --lime:#c6ff3d; --cyan:#35e0ff; --pink:#ff3d81; --yellow:#ffd23f; --red:#ff4d5e; --green:#2fd27a; --violet:#8b5cf6; --orange:#ff9f43;
+  --font:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#2b2357 0%,var(--ink) 65%);color:#fff;font-family:var(--font);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.hidden{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.wrap{width:100%;max-width:560px;display:flex;flex-direction:column;flex:1;min-height:0}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 26px;border-radius:18px;background:#fff;color:var(--ink);
+  font:900 19px/1 var(--display);letter-spacing:.02em;box-shadow:0 6px 0 #b6aedb;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b6aedb}
+.btn.primary{background:var(--lime);box-shadow:0 6px 0 #7db315}
+.btn.primary:active{box-shadow:0 2px 0 #7db315}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.35);border:1px solid var(--line)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.ibtn{width:44px;height:44px;border-radius:50%;background:rgba(16,12,38,.74);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;flex:none}
+.ibtn:active{transform:scale(.92)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* ---------- Menu ---------- */
+#menu{overflow:auto;padding-bottom:10px}
+.logo{text-align:center;margin:8px 0 4px}
+.logo .t1{font:900 15px/1 var(--display);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+.logo h1{margin:8px 0 0;font:900 clamp(30px,9.5vw,46px)/1.02 var(--display);letter-spacing:.01em}
+.logo h1 span{color:var(--pink)} .logo h1 em{font-style:normal;color:var(--lime)}
+.how{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;margin:16px 2px 4px;font-size:15px;line-height:1.3;color:#ddd8f7}
+.how .mini{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:900 20px/1 var(--display);background:rgba(255,255,255,.1);border:2px solid var(--line)}
+.how b{color:#fff}
+h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#c9c3ea;margin:18px 4px 10px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode{padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:900;font-size:16px;min-height:70px;line-height:1.15}
+.mode .e{display:block;font-size:26px;margin-bottom:4px}
+.mode small{display:block;font-weight:400;font-size:12.5px;color:#c9c3ea;margin-top:3px}
+.mode.on{background:rgba(255,210,63,.14);border-color:var(--yellow)}
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lvl{padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:900;font-size:16px;min-height:64px}
+.lvl small{display:block;font-weight:400;font-size:13px;color:#c9c3ea;margin-top:4px;line-height:1.25}
+.lvl.on{background:rgba(53,224,255,.14);border-color:var(--cyan)}
+.toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);
+  text-align:left;font-size:15px;line-height:1.25}
+.toggle b{display:block;font-size:16px}
+.toggle small{color:#c9c3ea}
+.toggle .sw{margin-left:auto;flex:none;width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;transition:background .15s}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle.on{border-color:var(--yellow);background:rgba(255,210,63,.1)}
+.toggle.on .sw{background:var(--yellow)} .toggle.on .sw::after{transform:translateX(22px)}
+.go{margin-top:20px;display:flex;justify-content:center}
+.go .btn{width:100%;height:70px;font-size:26px}
+.note{text-align:center;color:#c9c3ea;font-size:14px;margin-top:12px;min-height:18px}
+
+/* ---------- Jeu ---------- */
+.hud{display:flex;align-items:center;gap:8px;width:100%;flex:none}
+.score{flex:1;display:flex;justify-content:center;align-items:center;gap:12px;height:44px;border-radius:999px;background:rgba(16,12,38,.74);border:1px solid var(--line);
+  font:900 17px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 10px}
+.score .a{color:var(--pink)} .score .b{color:var(--cyan)} .score .n{color:#a59fd0;font:400 13px/1 var(--font)}
+.opp{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;min-height:44px}
+.opp .nm{font-weight:900;font-size:15px}
+.opp .backs{display:flex}
+.opp .bk{width:22px;height:32px;border-radius:5px;margin-left:-9px;background:repeating-linear-gradient(45deg,var(--oc) 0 4px,rgba(0,0,0,.25) 4px 8px);border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.opp .bk:first-child{margin-left:0}
+.opp .ct{font:900 16px/1 var(--display);font-variant-numeric:tabular-nums}
+.opp.think .nm::after{content:" réfléchit…";font-weight:400;color:#c9c3ea}
+.center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px 0}
+.noun{position:relative;width:min(78vw,300px);padding:18px 14px 16px;border-radius:22px;background:linear-gradient(160deg,#fff 0%,#efeaff 100%);color:var(--ink);
+  box-shadow:0 8px 0 rgba(0,0,0,.35);text-align:center}
+.noun.fresh{animation:flip .4s}
+.noun .art{font-weight:900;font-size:18px;color:#6a40d4}
+.noun .w{font:900 clamp(28px,9vw,40px)/1.05 var(--display);margin-top:2px;word-break:break-word}
+.noun .aid{display:flex;justify-content:center;gap:6px;margin-top:10px;min-height:24px}
+.tag{font-weight:900;font-size:13px;padding:4px 10px;border-radius:999px;background:#e6e0ff;color:#3b2a86}
+.tag.f{background:#ffd0e1;color:#a3124b} .tag.m{background:#cdf4ff;color:#075d73} .tag.x{background:#efe6c9;color:#6a5310}
+.noun .star{position:absolute;top:-14px;right:-10px;padding:6px 10px;border-radius:999px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:13px;
+  box-shadow:0 3px 0 #b38a10;transform:rotate(6deg)}
+.last{min-height:24px;font-size:16px;color:#ddd8f7;text-align:center}
+.last b{color:var(--lime)}
+.actions{flex:none;display:flex;gap:10px;justify-content:center;margin:4px 0 10px}
+.actions .btn{height:48px;font-size:16px;padding:0 18px}
+.pile{display:inline-flex;align-items:center;gap:8px}
+.pile .bk2{width:22px;height:30px;border-radius:5px;background:repeating-linear-gradient(45deg,var(--violet) 0 4px,#5b3cb0 4px 8px);border:2px solid #fff}
+.who{flex:none;text-align:center;font:900 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.hand{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:42vh;overflow:auto;padding:4px 2px 6px}
+.card{position:relative;height:56px;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #b6aedb;font-weight:900;line-height:1.05;padding:0 6px;
+  overflow:hidden;white-space:nowrap;transition:transform .08s,box-shadow .08s;animation:deal .25s}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--pink)}
+.card:active{transform:translateY(3px);box-shadow:0 2px 0 #b6aedb}
+.card.ko{background:var(--red);color:#fff;box-shadow:0 5px 0 #a3202d;animation:shake .3s}
+.card.new{outline:3px solid var(--yellow);outline-offset:1px}
+.hand.lock .card{pointer-events:none}
+.hand.lock{opacity:.85}
+
+/* ---------- Fenêtres ---------- */
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,6,22,.6);animation:fade .15s}
+.sheet .box{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;
+  padding:18px 16px max(16px,env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.3,.7,.3,1.1)}
+@media (min-width:620px) and (min-height:560px){ .sheet{align-items:center} .sheet .box{border-radius:26px;border-bottom:1px solid var(--line)} }
+.kicker{font:900 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#c9c3ea}
+.ttl{font:900 24px/1.15 var(--display);text-align:center;margin:10px 0 6px}
+.ttl.ok{color:var(--green)} .ttl.ko{color:#ff8a95} .ttl.st{color:var(--yellow)}
+.txt{text-align:center;color:#ddd8f7;font-size:16px;line-height:1.4}
+.txt b{color:#fff}
+.say{margin:12px auto 0;text-align:center;font-size:21px;font-weight:900;color:var(--lime)}
+.grid4{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin:14px auto 0;max-width:380px;font-size:16px}
+.grid4 div{padding:8px 6px;border-radius:10px;background:rgba(255,255,255,.06);text-align:center}
+.grid4 .h{background:none;font-weight:900;font-size:13px;color:#c9c3ea;padding:2px}
+.grid4 .h.f{color:#ff8fb6} .grid4 .h.m{color:#7fe9ff}
+.grid4 .rl{background:none;text-align:right;font-size:13px;color:#c9c3ea;display:flex;align-items:center;justify-content:flex-end}
+.grid4 .good{background:var(--green);color:#06301a;font-weight:900}
+.grid4 .bad{outline:2px solid #ff8a95;color:#ffb3ba;text-decoration:line-through}
+.places{display:grid;gap:10px;margin-top:16px}
+.place{min-height:60px;padding:8px;border-radius:16px;background:#fff;color:var(--ink);font-weight:900;font-size:21px;box-shadow:0 5px 0 #b6aedb}
+.place:active{transform:translateY(3px);box-shadow:0 2px 0 #b6aedb}
+.place.ok{background:var(--green);color:#06301a;box-shadow:0 5px 0 #168a4c}
+.place.ko{background:var(--red);color:#fff;box-shadow:0 5px 0 #a3202d;animation:shake .3s}
+.places.lock .place{pointer-events:none}
+.sheetbtns{display:flex;justify-content:center;margin-top:16px}
+.sheetbtns .btn{min-width:60%}
+.big{font:900 clamp(30px,9vw,44px)/1.05 var(--display);text-align:center;margin:6px 0}
+.review{margin:12px 0 0;padding:0;list-style:none;max-height:30vh;overflow:auto}
+.review li{padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06);margin-top:6px;font-size:15px;line-height:1.3}
+.review s{color:#ff8a95} .review b{color:var(--lime)}
+.endbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.endbtns .btn{width:100%;padding:0 10px;font-size:17px}
+#cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:var(--ink);text-align:center}
+#cover .big{color:var(--cc)}
+#cover p{color:#c9c3ea;font-size:16px;max-width:320px}
+.toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:999px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:17px;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);animation:toast 1.8s forwards;pointer-events:none;white-space:nowrap}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:none}}
+@keyframes deal{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media (max-height:640px){ .noun{padding:12px 12px 10px} .noun .w{font-size:28px} .card{height:48px} .actions .btn{height:44px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== MENU ===== -->
+  <div id="menu" class="wrap">
+    <div class="logo">
+      <div class="t1">La grammaire en jeux</div>
+      <h1>Le <span>Super</span><em>qualificatif</em></h1>
+    </div>
+    <div class="how">
+      <div class="mini" style="color:#6a40d4;background:#fff">nom</div>
+      <div>Au centre, une <b>carte-nom</b> : <i>une voiture</i>. Dans ta main, des <b>cartes-adjectifs</b>.</div>
+      <div class="mini" style="color:var(--lime)">✔</div>
+      <div>Pose un adjectif <b>bien accordé</b> : <i>une voiture <b>moderne</b></i> ✔ <i>une voiture <s>petit</s></i> ✘. Aucun adjectif possible ? <b>Pioche.</b></div>
+      <div class="mini">🏆</div>
+      <div>Erreur : la carte revient et tu pioches une carte en plus. <b>Vide ta main le premier !</b></div>
+    </div>
+    <h2>Mode</h2>
+    <div class="modes" id="modes">
+      <button class="mode" data-m="solo"><span class="e">⏱️</span>Seul<small>Contre la montre</small></button>
+      <button class="mode" data-m="ordi"><span class="e">🤖</span>Contre l’ordi<small>Toi contre l’ordi</small></button>
+      <button class="mode" data-m="duo"><span class="e">👥</span>À deux<small>Même téléphone</small></button>
+    </div>
+    <div id="diffBox">
+      <h2>L’ordi</h2>
+      <div class="levels" id="diffs">
+        <button class="lvl" data-d="facile">🙂 Facile<small>Il se trompe souvent</small></button>
+        <button class="lvl" data-d="fort">😎 Fort<small>Il se trompe rarement</small></button>
+      </div>
+    </div>
+    <h2>Niveau</h2>
+    <div class="levels" id="levels">
+      <button class="lvl" data-l="n1">Niveau 1<small>Mots simples, avec l’aide « féminin · pluriel »</small></button>
+      <button class="lvl" data-l="n2">Niveau 2<small>Plus de mots, adjectifs irréguliers, sans aide</small></button>
+    </div>
+    <h2>Bonus</h2>
+    <button class="toggle" id="bonusT" aria-pressed="true"><span>⭐</span><span><b>La place de l’adjectif</b><small>une <u>belle</u> robe ou une robe <u>belle</u> ?</small></span><span class="sw"></span></button>
+    <div class="go"><button class="btn primary" id="play">JOUER ▶</button></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <!-- ===== JEU ===== -->
+  <div id="game" class="wrap hidden">
+    <div class="hud">
+      <button class="ibtn" id="quit" aria-label="Retour au menu">✕</button>
+      <div class="score" id="score" aria-live="off"></div>
+      <button class="ibtn" id="sound" aria-label="Son">🔊</button>
+    </div>
+    <div class="opp" id="opp"></div>
+    <div class="center">
+      <div class="noun" id="noun" aria-live="polite"></div>
+      <div class="last" id="last"></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="draw"><span class="pile"><span class="bk2"></span>Je ne peux pas : je pioche</span></button>
+    </div>
+    <div class="who" id="who"></div>
+    <div class="hand" id="hand" aria-label="Ta main"></div>
+  </div>
+</div>
+
+<!-- ===== FENÊTRE (correction, bonus, infos) ===== -->
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
+
+<!-- ===== CACHE (à deux : on se passe le téléphone) ===== -->
+<div id="cover" class="hidden" role="dialog" aria-modal="true">
+  <div class="kicker">Passe le téléphone</div>
+  <div class="big" id="coverName"></div>
+  <p>Ton adversaire ne doit pas voir tes cartes.</p>
+  <button class="btn primary" id="coverGo">C’est parti ▶</button>
+</div>
+
+<script id="donnees">
+'use strict';
+/* =====================================================================
+   DONNÉES (sans interface : testable seul)
+   Adjectifs : « masc. sing. | fém. sing. | masc. plur. | fém. plur. | place »
+   place : a = avant le nom (une belle robe), p = après (une robe rouge), d = les deux se disent.
+   Noms : « mot genre nombre » ; genre m, f ou x (les deux : des touristes) ; nombre s ou p.
+   ===================================================================== */
+const SQ = (function(){
+  const ADJ = {};
+  `petit|petite|petits|petites|a  grand|grande|grands|grandes|a  gros|grosse|gros|grosses|a  beau|belle|beaux|belles|a
+   joli|jolie|jolis|jolies|a  jeune|jeune|jeunes|jeunes|a  vieux|vieille|vieux|vieilles|a  bon|bonne|bons|bonnes|a
+   mauvais|mauvaise|mauvais|mauvaises|a  nouveau|nouvelle|nouveaux|nouvelles|a
+   long|longue|longs|longues|d  cher|chère|chers|chères|p  ancien|ancienne|anciens|anciennes|d  gentil|gentille|gentils|gentilles|d
+   célèbre|célèbre|célèbres|célèbres|d  magnifique|magnifique|magnifiques|magnifiques|d
+   intéressant|intéressante|intéressants|intéressantes|p  heureux|heureuse|heureux|heureuses|p  lent|lente|lents|lentes|p
+   gris|grise|gris|grises|p  calme|calme|calmes|calmes|p  laid|laide|laids|laides|p  sportif|sportive|sportifs|sportives|p
+   neuf|neuve|neufs|neuves|p  court|courte|courts|courtes|p  joyeux|joyeuse|joyeux|joyeuses|p
+   touristique|touristique|touristiques|touristiques|p  rouge|rouge|rouges|rouges|p  vert|verte|verts|vertes|p
+   blanc|blanche|blancs|blanches|p  brun|brune|bruns|brunes|p  confortable|confortable|confortables|confortables|p
+   bête|bête|bêtes|bêtes|p  moderne|moderne|modernes|modernes|p  riche|riche|riches|riches|p  bleu|bleue|bleus|bleues|p
+   mignon|mignonne|mignons|mignonnes|p  triste|triste|tristes|tristes|p  célibataire|célibataire|célibataires|célibataires|p
+   rond|ronde|ronds|rondes|p  préféré|préférée|préférés|préférées|p  méchant|méchante|méchants|méchantes|p
+   stupide|stupide|stupides|stupides|p  rapide|rapide|rapides|rapides|p  clair|claire|clairs|claires|p
+   doux|douce|doux|douces|p  sympathique|sympathique|sympathiques|sympathiques|p  délicieux|délicieuse|délicieux|délicieuses|p
+   chaud|chaude|chauds|chaudes|p  frais|fraîche|frais|fraîches|p  favori|favorite|favoris|favorites|p
+   sérieux|sérieuse|sérieux|sérieuses|p  ennuyeux|ennuyeuse|ennuyeux|ennuyeuses|p  précieux|précieuse|précieux|précieuses|p
+   étranger|étrangère|étrangers|étrangères|p  discret|discrète|discrets|discrètes|p  actif|active|actifs|actives|p
+   original|originale|originaux|originales|p  culturel|culturelle|culturels|culturelles|p  passionnant|passionnante|passionnants|passionnantes|p`
+    .trim().split(/\s+/).forEach(s => { const a = s.split('|'); ADJ[a[0]] = { lemme:a[0], formes:a.slice(0,4), place:a[4] }; });
+
+  /* Une carte = une forme écrite. Elle peut convenir à plusieurs cases (heureux = masc. sing. ET masc. plur.). */
+  const CASES = [['m','s'],['f','s'],['m','p'],['f','p']];
+  function carte(forme){
+    for (const l in ADJ) {
+      const ok = ADJ[l].formes.map(f => f === forme);
+      if (ok.some(Boolean)) return { forme, lemme:l, cases:ok };
+    }
+    throw new Error('Forme inconnue : ' + forme);
+  }
+
+  /* Niveau 1 : exactement les 60 cartes-adjectifs de la fiche. */
+  const CARTES_N1 = `intéressant heureux lent gris calme laid sportive neuve courte ancienne grands gros longs joyeux calmes touristiques rouges vertes mauvaises blanches
+    petit cher brun vieux confortable bête moderne longue gentille riche bleus beaux mignons bons tristes célibataires confortables rondes jolies nouvelles
+    préféré sportif méchant grand stupide rapide vieille belle préférée bonne clairs doux intéressants mauvais jeunes sympathiques belles délicieuses petites chaudes`
+    .trim().split(/\s+/);
+  /* Niveau 2 : toutes les formes de ces adjectifs (beaucoup d'irréguliers). */
+  const LEMMES_N2 = `beau vieux nouveau blanc doux gros long gentil ancien cher neuf sportif heureux bon mignon frais favori sérieux ennuyeux
+    précieux étranger discret actif original culturel passionnant célèbre magnifique grand petit joli jeune mauvais délicieux`.trim().split(/\s+/);
+  const CARTES_N2 = [];
+  LEMMES_N2.forEach(l => ADJ[l].formes.forEach(f => { if (!CARTES_N2.includes(f)) CARTES_N2.push(f); }));
+
+  const NOMS_N1 = `train:m:s homme:m:s professeur:m:s policier:m:s chien:m:s lit:m:s stylo:m:s sport:m:s pull:m:s
+    voiture:f:s robe:f:s mère:f:s chanson:f:s actrice:f:s jeune_fille:f:s chemise:f:s boutique:f:s musique:f:s
+    yeux:m:p garçons:m:p enfants:m:p chats:m:p gâteaux:m:p monuments:m:p films:m:p villages:m:p vêtements:m:p
+    montagnes:f:p filles:f:p plantes:f:p pâtes:f:p maisons:f:p chaussures:f:p villes:f:p rues:f:p femmes:f:p`;
+  const NOMS_N2_PLUS = `tableau:m:s spectacle:m:s musée:m:s match:m:s cadeau:m:s médecin:m:s pantalon:m:s salon:m:s
+    émission:f:s valise:f:s peinture:f:s écharpe:f:s chaise:f:s soirée:f:s
+    arbres:m:p bijoux:m:p personnages:m:p livres:m:p étudiants:m:p touristes:x:p artistes:x:p
+    boissons:f:p chaussettes:f:p pièces:f:p œuvres:f:p bagues:f:p vacances:f:p publicités:f:p`;
+  const lireNoms = s => s.trim().split(/\s+/).map(x => { const [m,g,n] = x.split(':'); return { mot:m.replace('_',' '), g, n }; });
+  const NIVEAUX = {
+    n1: { cartes: CARTES_N1.map(carte), noms: lireNoms(NOMS_N1), aide:true },
+    n2: { cartes: CARTES_N2.map(carte), noms: lireNoms(NOMS_N1).concat(lireNoms(NOMS_N2_PLUS)), aide:false }
+  };
+
+  const idx = (g, n) => (g === 'f' ? 1 : 0) + (n === 'p' ? 2 : 0);
+  /* La carte s'accorde-t-elle avec le nom ? (genre x = masculin ou féminin) */
+  function accorde(c, nom){
+    const gs = nom.g === 'x' ? ['m','f'] : [nom.g];
+    return gs.some(g => c.cases[idx(g, nom.n)]);
+  }
+  /* La bonne forme de l'adjectif pour ce nom */
+  function bonneForme(c, nom){
+    let g = nom.g;
+    if (g === 'x') g = (c.cases[idx('f','p')] || c.cases[idx('f','s')]) ? 'f' : 'm';
+    return ADJ[c.lemme].formes[idx(g, nom.n)];
+  }
+  const VOY = /^[aeiouyàâéèêëîïôœûh]/i;
+  /* Groupe nominal complet. avant = adjectif placé avant le nom. */
+  function groupe(nom, forme, avant){
+    const fem = nom.g === 'f';
+    if (!forme) return (nom.n === 'p' ? 'des ' : fem ? 'une ' : 'un ') + nom.mot;
+    if (!avant) return (nom.n === 'p' ? 'des ' : fem ? 'une ' : 'un ') + nom.mot + ' ' + forme;
+    let f = forme;
+    if (nom.n === 's' && !fem && VOY.test(nom.mot)) f = ({ beau:'bel', vieux:'vieil', nouveau:'nouvel' })[forme] || forme;
+    /* devant un adjectif au pluriel, « des » devient « de » : de belles robes */
+    return (nom.n === 'p' ? 'de ' : fem ? 'une ' : 'un ') + f + ' ' + nom.mot;
+  }
+  /* Description du genre et du nombre */
+  const nomGN = nom => (nom.g === 'x' ? 'masculin ou féminin' : nom.g === 'f' ? 'féminin' : 'masculin') + ' ' + (nom.n === 'p' ? 'pluriel' : 'singulier');
+  function carteGN(c){
+    const t = [];
+    const gs = n => (c.cases[idx('m',n)] && c.cases[idx('f',n)]) ? 'masculin ou féminin' : c.cases[idx('f',n)] ? 'féminin' : 'masculin';
+    const s = c.cases[0] || c.cases[1], p = c.cases[2] || c.cases[3];
+    if (s && p) {
+      if (gs('s') === gs('p')) return gs('s') + ', singulier ou pluriel';
+      return gs('s') + ' singulier ou ' + gs('p') + ' pluriel';
+    }
+    if (s) t.push(gs('s') + ' singulier'); if (p) t.push(gs('p') + ' pluriel');
+    return t.join(' ou ');
+  }
+  return { ADJ, NIVEAUX, accorde, bonneForme, groupe, nomGN, carteGN, idx };
+})();
+if (typeof module !== 'undefined') module.exports = SQ;
+</script>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- préférences et records (sur l'appareil uniquement) ---------- */
+const STORE = 'fle-superqualificatif';
+let prefs = { mode:'ordi', level:'n1', diff:'facile', bonus:true, sound:true, records:{} };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+if (!['solo','ordi','duo'].includes(prefs.mode)) prefs.mode = 'ordi';
+if (!SQ.NIVEAUX[prefs.level]) prefs.level = 'n1';
+if (!['facile','fort'].includes(prefs.diff)) prefs.diff = 'facile';
+if (!prefs.records || typeof prefs.records !== 'object') prefs.records = {};
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch(e){} };
+
+/* ---------- son (Web Audio, aucun fichier) ---------- */
+const Sfx = {
+  ctx:null,
+  tone(freq, dur, type, vol, when){
+    if (!prefs.sound) return;
+    try {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); }
+      const t = this.ctx.currentTime + (when||0), o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type||'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol||.15, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+dur);
+    } catch(e){}
+  },
+  card(){ this.tone(520,.06,'triangle',.1); },
+  ok(){ this.tone(620,.12,'triangle',.18); this.tone(930,.16,'triangle',.14,.08); },
+  ko(){ this.tone(200,.2,'sawtooth',.08); },
+  star(){ [880,1175,1568].forEach((f,i)=>this.tone(f,.12,'sine',.12,i*.07)); },
+  win(){ [660,830,990,1320].forEach((f,i)=>this.tone(f,.16,'square',.08,i*.08)); },
+  lose(){ [440,370,311].forEach((f,i)=>this.tone(f,.2,'triangle',.1,i*.14)); }
+};
+/* ---------- voix (synthèse vocale de l'appareil) ---------- */
+const Voice = {
+  v:null,
+  init(){
+    if (!('speechSynthesis' in window)) return;
+    const pk = () => {
+      const fr = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
+      const score = x => (/^fr[-_]BE/i.test(x.lang)?4:0) + (/^fr[-_]FR/i.test(x.lang)?2:0) + (x.localService?1:0);
+      this.v = fr.sort((a,b)=>score(b)-score(a))[0] || null;
+    };
+    pk(); try { speechSynthesis.addEventListener('voiceschanged', pk); } catch(e){}
+  },
+  say(text){
+    if (!prefs.sound || !this.v) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = this.v; u.lang = this.v.lang; u.rate = .9; speechSynthesis.speak(u); } catch(e){}
+  }
+};
+Voice.init();
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+function refreshMenu(){
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.m === prefs.mode));
+  document.querySelectorAll('#levels .lvl').forEach(b => b.classList.toggle('on', b.dataset.l === prefs.level));
+  document.querySelectorAll('#diffs .lvl').forEach(b => b.classList.toggle('on', b.dataset.d === prefs.diff));
+  $('#diffBox').classList.toggle('hidden', prefs.mode !== 'ordi');
+  $('#bonusT').classList.toggle('on', prefs.bonus); $('#bonusT').setAttribute('aria-pressed', prefs.bonus);
+  const rec = prefs.records[prefs.level];
+  $('#note').textContent = prefs.mode === 'solo' ? (rec ? '🏆 Ton record au ' + (prefs.level === 'n1' ? 'niveau 1' : 'niveau 2') + ' : ' + fmt(rec) : 'Vide ta main le plus vite possible : 8 cartes.') : '';
+}
+$('#modes').onclick = e => { const b = e.target.closest('.mode'); if (!b) return; prefs.mode = b.dataset.m; save(); refreshMenu(); };
+$('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return; prefs.level = b.dataset.l; save(); refreshMenu(); };
+$('#diffs').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return; prefs.diff = b.dataset.d; save(); refreshMenu(); };
+$('#bonusT').onclick = () => { prefs.bonus = !prefs.bonus; save(); refreshMenu(); };
+$('#play').onclick = () => start();
+$('#quit').onclick = () => { stopGame(); show('menu'); };
+$('#sound').onclick = () => { prefs.sound = !prefs.sound; save(); $('#sound').textContent = prefs.sound ? '🔊' : '🔇'; };
+function show(id){ $('#menu').classList.toggle('hidden', id !== 'menu'); $('#game').classList.toggle('hidden', id !== 'game'); if (id === 'menu') refreshMenu(); }
+const fmt = ms => { const s = Math.round(ms / 100) / 10; const m = Math.floor(s / 60); return m ? m + ' min ' + String(Math.floor(s % 60)).padStart(2,'0') + ' s' : s.toFixed(1).replace('.', ',') + ' s'; };
+
+/* =====================================================================
+   PARTIE
+   ===================================================================== */
+const COUL = ['var(--pink)', 'var(--cyan)'];
+let G = null, tick = null;
+
+function stopGame(){ if (G) G.over = true; clearInterval(tick); closeSheet(); $('#cover').classList.add('hidden'); }
+
+function start(){
+  stopGame();
+  const lv = SQ.NIVEAUX[prefs.level];
+  let id = 0;
+  const deck = shuffle(lv.cartes.map(c => Object.assign({ id:id++ }, c)));
+  const players = prefs.mode === 'solo' ? [{ nom:'Toi', human:true }]
+    : prefs.mode === 'ordi' ? [{ nom:'Toi', human:true }, { nom:'L’ordi', human:false }]
+    : [{ nom:'Joueur 1', human:true }, { nom:'Joueur 2', human:true }];
+  G = { lv, deck, discard:[], players, cur:0, noun:null, star:false, passes:0, over:false, busy:false,
+        mode:prefs.mode, t0:0, bonusMs:0, errors:[], plays:0, lastNoun:null };
+  const n = prefs.mode === 'solo' ? 8 : 5;
+  players.forEach(p => { p.hand = []; for (let i = 0; i < n; i++) p.hand.push(G.deck.pop()); });
+  show('game');
+  $('#sound').textContent = prefs.sound ? '🔊' : '🔇';
+  $('#last').innerHTML = '';
+  newNoun();
+  if (G.mode === 'solo') { G.t0 = Date.now(); tick = setInterval(renderScore, 100); }
+  beginTurn();
+}
+
+/* Pioche : si elle est vide, on remélange la défausse. */
+function drawCard(p){
+  if (!G.deck.length) { G.deck = shuffle(G.discard); G.discard = []; }
+  if (!G.deck.length) return null;
+  const c = G.deck.pop(); c.fresh = true; p.hand.push(c); return c;
+}
+
+/* Nouvelle carte-nom. Le plus souvent, le joueur suivant a au moins un adjectif possible. */
+function newNoun(){
+  const nouns = G.lv.noms.filter(x => x !== G.lastNoun);
+  const nxt = G.players[G.cur];
+  const jouables = nouns.filter(x => nxt.hand.some(c => SQ.accorde(c, x)));
+  G.noun = (jouables.length && Math.random() < .8) ? pick(jouables) : pick(nouns);
+  G.lastNoun = G.noun;
+  G.star = prefs.bonus && Math.random() < .35;
+  G.passes = 0;
+  renderNoun(true);
+}
+
+function renderNoun(fresh){
+  const x = G.noun, el = $('#noun');
+  const art = x.n === 'p' ? 'des' : x.g === 'f' ? 'une' : 'un';
+  let aid = '';
+  if (G.lv.aide) {
+    const g = x.g === 'x' ? '<span class="tag x">masc. ou fém.</span>' : x.g === 'f' ? '<span class="tag f">féminin</span>' : '<span class="tag m">masculin</span>';
+    aid = g + '<span class="tag">' + (x.n === 'p' ? 'pluriel' : 'singulier') + '</span>';
+  }
+  el.innerHTML = `<div class="art">${art}</div><div class="w">${esc(x.mot)}</div><div class="aid">${aid}</div>` + (G.star ? '<div class="star">⭐ Bonus place</div>' : '');
+  if (fresh) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); }
+}
+
+function renderScore(){
+  if (!G) return;
+  const s = $('#score');
+  if (G.mode === 'solo') {
+    const ms = Math.max(0, Date.now() - G.t0 - G.bonusMs);
+    s.innerHTML = `<span>⏱️ ${fmt(ms)}</span><span class="n">·</span><span>🃏 ${G.players[0].hand.length}</span>`;
+  } else {
+    s.innerHTML = G.players.map((p, i) => `<span class="${i ? 'b' : 'a'}">${esc(p.nom)} ${p.hand.length}</span>`).join('<span class="n">·</span>');
+  }
+}
+
+/* Le joueur qui regarde l'écran (celui dont on montre la main) */
+const viewer = () => G.mode === 'duo' ? G.cur : 0;
+
+function renderOpp(){
+  const o = $('#opp');
+  if (G.mode === 'solo') { o.innerHTML = ''; o.style.display = 'none'; return; }
+  o.style.display = '';
+  const i = 1 - viewer(), p = G.players[i], n = p.hand.length;
+  const backs = Array.from({ length:Math.min(n, 12) }, () => '<span class="bk"></span>').join('');
+  o.style.setProperty('--oc', COUL[i]);
+  o.innerHTML = `<span class="nm" style="color:${COUL[i]}">${esc(p.nom)}</span><span class="backs">${backs}</span><span class="ct">${n}</span>`;
+  o.classList.toggle('think', !p.human && G.cur === i && !G.over);
+}
+
+function renderHand(){
+  const v = viewer(), p = G.players[v];
+  const myTurn = G.cur === v && p.human && !G.busy && !G.over;
+  $('#who').style.color = COUL[v];
+  $('#who').textContent = G.mode === 'solo' ? 'Tes cartes' : G.mode === 'ordi' ? (myTurn ? 'À toi de jouer !' : 'Tes cartes') : 'Les cartes de ' + p.nom;
+  const h = $('#hand');
+  const w = (h.clientWidth || 330) / 3 - 22;
+  h.innerHTML = p.hand.map((c, k) => {
+    const fs = Math.min(19, Math.max(12, w * 1.75 / Math.max(6, c.forme.length)));
+    return `<button class="card${c.fresh ? ' new' : ''}" data-k="${k}" style="font-size:${fs.toFixed(1)}px">${esc(c.forme)}</button>`;
+  }).join('');
+  p.hand.forEach(c => c.fresh = false);
+  h.classList.toggle('lock', !myTurn);
+  $('#draw').disabled = !myTurn;
+  renderScore(); renderOpp();
+}
+
+$('#hand').onclick = e => {
+  const b = e.target.closest('.card'); if (!b || !G || G.busy || G.over) return;
+  const p = G.players[G.cur]; if (!p.human || viewer() !== G.cur) return;
+  play(+b.dataset.k, b);
+};
+$('#draw').onclick = () => { if (!G || G.busy || G.over || !G.players[G.cur].human) return; pass(); };
+
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1900); }
+
+/* ---------- début d'un tour ---------- */
+async function beginTurn(){
+  if (G.over) return;
+  const p = G.players[G.cur];
+  G.busy = false;
+  renderHand();
+  if (G.mode === 'duo') await cover(p, G.cur);
+  if (G.over) return;
+  if (!p.human) { G.busy = true; renderHand(); await ordiTurn(); }
+}
+
+function cover(p, i){
+  return new Promise(res => {
+    $('#coverName').textContent = 'Au tour de ' + p.nom;
+    $('#cover').style.setProperty('--cc', COUL[i]);
+    $('#cover').classList.remove('hidden');
+    $('#coverGo').onclick = () => { $('#cover').classList.add('hidden'); res(); };
+  });
+}
+
+function nextPlayer(){
+  if (G.players.length > 1) G.cur = 1 - G.cur;
+}
+
+/* ---------- jouer une carte ---------- */
+async function play(k, btn){
+  const p = G.players[G.cur], c = p.hand[k], who = G.cur;
+  G.busy = true;
+  if (SQ.accorde(c, G.noun)) {
+    Sfx.ok();
+    p.hand.splice(k, 1); G.discard.push(c); G.plays++;
+    let avant = SQ.ADJ[c.lemme].place === 'a';
+    if (G.star) avant = await bonus(c, p, who);
+    else Voice.say(SQ.groupe(G.noun, c.forme, avant));
+    if (G.over) return;
+    $('#last').innerHTML = (G.mode === 'solo' ? '' : `<span style="color:${COUL[who]}">${esc(p.nom)}</span> : `) + '<b>' + esc(SQ.groupe(G.noun, c.forme, avant)) + '</b> ✔';
+    if (!p.human) { toast('L’ordi joue « ' + c.forme + ' »'); await wait(900); }
+    if (!p.hand.length) return finish(who);
+    nextPlayer(); newNoun(); beginTurn();
+  } else {
+    Sfx.ko();
+    if (btn) { btn.classList.add('ko'); await wait(350); }
+    const pen = drawCard(p);
+    G.errors.push({ who, nom:G.noun, c });
+    await correction(c, p, who, pen);
+    if (G.over) return;
+    $('#last').innerHTML = (G.mode === 'solo' ? '' : `<span style="color:${COUL[who]}">${esc(p.nom)}</span> : `) + `<s style="color:#ff8a95">${esc(c.forme)}</s> ✘ +1 carte`;
+    if (G.mode === 'solo') { beginTurn(); }
+    else { G.passes = 0; nextPlayer(); beginTurn(); }
+  }
+}
+
+/* ---------- piocher (aucun adjectif possible) ---------- */
+async function pass(){
+  const p = G.players[G.cur], who = G.cur;
+  G.busy = true;
+  const possible = p.hand.find(c => SQ.accorde(c, G.noun));
+  const nc = drawCard(p);
+  Sfx.card();
+  if (possible && p.human) {
+    await info('Tu pouvais jouer !', `<div class="txt">Avec <b>${esc(SQ.groupe(G.noun))}</b>, ta carte <b>« ${esc(possible.forme)} »</b> marchait :</div><div class="say">${esc(SQ.groupe(G.noun, possible.forme, SQ.ADJ[possible.lemme].place === 'a'))}</div><div class="txt" style="margin-top:10px">Tu as pioché une carte.</div>`, 'ko');
+  } else toast(p.human && G.mode !== 'duo' ? 'Tu pioches une carte' : p.nom + ' pioche une carte');
+  if (G.over) return;
+  $('#last').innerHTML = (G.mode === 'solo' ? 'Tu as pioché.' : `<span style="color:${COUL[who]}">${esc(p.nom)}</span> pioche une carte.`);
+  G.passes++;
+  if (G.mode === 'solo') { newNoun(); beginTurn(); return; }
+  nextPlayer();
+  if (G.passes >= G.players.length) newNoun();
+  beginTurn();
+}
+
+/* ---------- bonus : la place de l'adjectif ---------- */
+function bonus(c, p, who){
+  return new Promise(async res => {
+    const place = SQ.ADJ[c.lemme].place;
+    const ga = SQ.groupe(G.noun, c.forme, true), gp = SQ.groupe(G.noun, c.forme, false);
+    const gain = () => {
+      Sfx.star();
+      if (G.mode === 'solo') { G.bonusMs += 3000; return '−3 secondes au chrono !'; }
+      const adv = G.players[1 - who]; drawCard(adv);
+      return adv.nom === 'Toi' ? 'Tu pioches une carte.' : esc(adv.nom) + ' pioche une carte.';
+    };
+    const qui = G.mode === 'solo' ? '' : `<span style="color:${COUL[who]}">${esc(p.nom)}</span> · `;
+    if (!p.human) {
+      /* L'ordi répond : il a raison presque toujours en « fort », souvent en « facile ». */
+      const juste = Math.random() < (prefs.diff === 'fort' ? .95 : .65);
+      const choix = place === 'd' ? true : juste ? place === 'a' : place !== 'a';
+      const ok = place === 'd' || juste;
+      const g = choix ? ga : gp;
+      Voice.say(g);
+      await info(ok ? '⭐ Bonus pour l’ordi' : 'L’ordi rate le bonus',
+        `<div class="kicker">${qui}La place de l’adjectif</div><div class="say">${esc(g)}</div>` +
+        (ok ? `<div class="txt" style="margin-top:10px">${place === 'd' ? 'Les deux places se disent. ' : ''}${gain()}</div>`
+            : `<div class="txt" style="margin-top:10px">On dit : <b>${esc(place === 'a' ? ga : gp)}</b></div>`), ok ? 'st' : 'ko');
+      return res(place === 'd' ? true : place === 'a');
+    }
+    const opts = shuffle([{ t:ga, av:true }, { t:gp, av:false }]);
+    openSheet(`<div class="kicker">${qui}⭐ Bonus : la place de l’adjectif</div>
+      <div class="ttl ok">Bien accordé !</div><div class="txt">Où va <b>« ${esc(c.forme)} »</b> ?</div>
+      <div class="places" id="places">${opts.map((o, i) => `<button class="place" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>
+      <div id="bres" class="txt" style="min-height:48px;margin-top:12px"></div><div class="sheetbtns hidden" id="bnext"><button class="btn primary">Continuer ▶</button></div>`);
+    $('#places').onclick = e => {
+      const b = e.target.closest('.place'); if (!b) return;
+      const o = opts[+b.dataset.i];
+      const ok = place === 'd' || (o.av === (place === 'a'));
+      $('#places').classList.add('lock');
+      b.classList.add(ok ? 'ok' : 'ko');
+      Voice.say(ok ? o.t : (place === 'a' ? ga : gp));
+      if (ok) $('#bres').innerHTML = '<b style="color:var(--yellow)">⭐ ' + (place === 'd' ? 'Les deux places se disent ! ' : 'Bravo ! ') + '</b>' + gain();
+      else { Sfx.ko(); $('#bres').innerHTML = 'Pas de bonus. On dit : <b>' + esc(place === 'a' ? ga : gp) + '</b>'; }
+      renderScore(); renderOpp();
+      $('#bnext').classList.remove('hidden');
+      $('#bnext').onclick = () => { closeSheet(); res(place === 'd' ? o.av : place === 'a'); };
+    };
+  });
+}
+
+/* ---------- correction après une erreur ---------- */
+function correction(c, p, who, pen){
+  const x = G.noun, fs = SQ.ADJ[c.lemme].formes, good = SQ.idx(x.g === 'x' ? 'f' : x.g, x.n);
+  const goods = x.g === 'x' ? [SQ.idx('m', x.n), SQ.idx('f', x.n)] : [good];
+  const cell = i => {
+    const cls = goods.includes(i) ? 'good' : (fs[i] === c.forme ? 'bad' : '');
+    return `<div class="${cls}">${esc(fs[i])}</div>`;
+  };
+  /* féminin à gauche, masculin à droite */
+  const table = `<div class="grid4"><div class="h"></div><div class="h f">féminin</div><div class="h m">masculin</div>
+    <div class="rl">singulier</div>${cell(1)}${cell(0)}<div class="rl">pluriel</div>${cell(3)}${cell(2)}</div>`;
+  const bf = SQ.bonneForme(c, x), av = SQ.ADJ[c.lemme].place === 'a';
+  const qui = G.mode === 'solo' ? '' : `<span style="color:${COUL[who]}">${esc(p.nom)}</span> · `;
+  Voice.say(SQ.groupe(x, bf, av));
+  return info(p.human ? 'Pas d’accord !' : 'L’ordi se trompe !',
+    `<div class="kicker" style="margin-bottom:8px">${qui}+1 carte</div>
+     <div class="txt"><b>${esc(SQ.groupe(x))}</b> : ${esc(SQ.nomGN(x))}.<br><b>« ${esc(c.forme)} »</b> : ${esc(SQ.carteGN(c))}.</div>
+     ${table}<div class="say">${esc(SQ.groupe(x, bf, av))}</div>`, 'ko');
+}
+
+/* ---------- l'ordi joue ---------- */
+async function ordiTurn(){
+  const p = G.players[G.cur];
+  await wait(900 + rnd(700));
+  if (G.over) return;
+  const ok = p.hand.map((c, k) => k).filter(k => SQ.accorde(p.hand[k], G.noun));
+  const ko = p.hand.map((c, k) => k).filter(k => !SQ.accorde(p.hand[k], G.noun));
+  const err = prefs.diff === 'fort' ? .05 : .3;
+  if (ko.length && (Math.random() < err || (!ok.length && Math.random() < err))) return play(pick(ko));
+  if (ok.length) return play(pick(ok));
+  return pass();
+}
+
+/* ---------- fenêtres ---------- */
+function openSheet(html){ $('#sheetBox').innerHTML = html; $('#sheet').classList.remove('hidden'); }
+function closeSheet(){ $('#sheet').classList.add('hidden'); }
+function info(title, html, kind){
+  return new Promise(res => {
+    openSheet(`<div class="ttl ${kind||''}">${title}</div>${html}<div class="sheetbtns"><button class="btn primary" id="okBtn">Compris ▶</button></div>`);
+    $('#okBtn').onclick = () => { closeSheet(); res(); };
+    $('#okBtn').focus();
+  });
+}
+
+/* ---------- fin ---------- */
+function finish(who){
+  G.over = true; clearInterval(tick);
+  renderHand();
+  const p = G.players[who];
+  let big, sub;
+  if (G.mode === 'solo') {
+    const ms = Math.max(0, Date.now() - G.t0 - G.bonusMs);
+    const rec = prefs.records[prefs.level];
+    const nouveau = !rec || ms < rec;
+    if (nouveau) { prefs.records[prefs.level] = ms; save(); }
+    big = `<div class="big" style="color:var(--lime)">${fmt(ms)}</div>`;
+    sub = (nouveau ? '🏆 Nouveau record !' : 'Record : ' + fmt(rec)) + ' · ' + G.errors.length + ' erreur' + (G.errors.length > 1 ? 's' : '');
+    Sfx.win();
+  } else {
+    const humainGagne = p.human;
+    big = `<div class="big" style="color:${COUL[who]}">${G.mode === 'ordi' ? (humainGagne ? 'Tu as gagné !' : 'L’ordi gagne !') : esc(p.nom) + ' gagne !'}</div>`;
+    sub = G.mode === 'ordi' ? (humainGagne ? 'Bravo, ta main est vide !' : 'Revanche ?') : 'Sa main est vide !';
+    (G.mode === 'ordi' && !humainGagne) ? Sfx.lose() : Sfx.win();
+  }
+  const errs = G.errors.filter(e => G.players[e.who].human);
+  const rev = errs.length ? `<div class="kicker" style="margin-top:16px">À retenir</div><ul class="review">` + errs.slice(-8).map(e =>
+      `<li>${G.mode === 'duo' ? `<span style="color:${COUL[e.who]}">${esc(G.players[e.who].nom)}</span> · ` : ''}<s>${esc(e.c.forme)}</s> → <b>${esc(SQ.groupe(e.nom, SQ.bonneForme(e.c, e.nom), SQ.ADJ[e.c.lemme].place === 'a'))}</b></li>`).join('') + '</ul>'
+    : `<div class="txt" style="margin-top:14px">Aucune erreur. Superqualifié ! ⭐</div>`;
+  setTimeout(() => {
+    openSheet(`<div class="kicker">Fin de la partie</div>${big}<div class="txt">${sub}</div>${rev}
+      <div class="endbtns"><button class="btn ghost" id="toMenu">Menu</button><button class="btn primary" id="again">${G.mode === 'solo' ? 'Rejouer' : 'Revanche'} ▶</button></div>`);
+    $('#toMenu').onclick = () => { closeSheet(); show('menu'); };
+    $('#again').onclick = () => { closeSheet(); start(); };
+  }, 500);
+}
+
+refreshMenu();
+</script>
+</body>
+</html>
