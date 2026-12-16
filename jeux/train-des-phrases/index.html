@@ -8,7 +8,7 @@
 <!-- LE TRAIN DES PHRASES · FLE ARCADE · La grammaire en jeux
      Construire une phrase = accrocher des wagons-mots dans le bon ordre derrière la locomotive.
      Une couleur par fonction (sujet bleu, verbe rouge, complément vert…).
-     Bords pleins = wagon indispensable ; pointillés ⭐ = wagon optionnel qui rapporte des points en plus.
+     Wagon en couleur = indispensable ; wagon transparent en pointillés ⭐ = optionnel, qui rapporte des points en plus.
      La locomotive porte la ponctuation (point ou point d'interrogation) : le train ne part que si la phrase est correcte.
      Modes : défi calme (10 trains, sans chrono, avec aide) et arcade (le train part à l'heure, 3 vies).
      Types de phrases au choix dans le menu : phrase simple, négation, question, pronoms avant le verbe.
@@ -70,8 +70,8 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none
 .legend small{color:#a59fd0}
 .legend2{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:14px;color:#ddd8f7;flex-wrap:wrap}
 .legend2 span{display:inline-flex;align-items:center;gap:6px}
-.legend2 i{width:30px;height:20px;border-radius:5px;background:#5b5291;border:3px solid #fff}
-.legend2 i.o{border-style:dashed}
+.legend2 i{width:30px;height:20px;border-radius:5px;background:#3d7bff;border:3px solid #2350b8}
+.legend2 i.o{background:transparent;border:3px dashed rgba(255,255,255,.75)}
 h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#c9c3ea;margin:18px 4px 10px}
 .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .mode{padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:900;font-size:16px;min-height:70px;line-height:1.15}
@@ -100,7 +100,9 @@ h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
 .wag .lb{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.78;margin-top:5px;white-space:nowrap}
 .wag::before,.wag::after{content:"";position:absolute;bottom:-11px;width:15px;height:15px;border-radius:50%;background:#2a2450;border:3px solid #9a92c9}
 .wag::before{left:8px} .wag::after{right:8px}
-.wag.opt{border-style:dashed;border-color:#fff}
+.wag.opt{background:rgba(255,255,255,.04);color:#fff;border:3px dashed rgba(255,255,255,.75);box-shadow:none}
+.wag.opt .lb{color:var(--c);opacity:1}
+.wag.opt::before,.wag.opt::after{background:var(--ink);border-color:rgba(255,255,255,.6);border-style:dashed}
 .wag .st{position:absolute;top:-10px;right:-8px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .wag:active{transform:translateY(2px)}
 .wag.pop{animation:pop .22s}
@@ -206,7 +208,7 @@ h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
     <div class="how">
       <div class="demo" id="demo"></div>
       <p>Touche les wagons sur le quai pour les <b>accrocher dans le bon ordre</b>. Une erreur ? Touche le wagon pour le renvoyer sur le quai. Puis appuie sur <b>Départ</b> : le train ne part que si la phrase est correcte.</p>
-      <div class="legend2"><span><i></i>indispensable</span><span><i class="o"></i>⭐ optionnel : des points en plus</span></div>
+      <div class="legend2"><span><i></i><b>indispensable</b> : en couleur</span><span><i class="o"></i>⭐ <b>optionnel</b> : transparent, des points en plus</span></div>
       <div class="legend" id="legend"></div>
     </div>
     <h2>Mode</h2>
