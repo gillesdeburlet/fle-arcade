@@ -632,7 +632,7 @@ const LEVELS=[
      hints:['Ouvre ton agenda (onglet « Moi »).','Mercredi après-midi, tu vas chez le dentiste.','Tu es occupé de 15 h 30 à 17 h.']},
    after:[['kiko','Mercredi, je suis occupé de 15 h 30 à 17 h. Après, je suis libre !']]},
   {task:{type:'build',skill:'proposer',ask:'Demande à Sarah quand elle est libre.',chips:['quand','es-tu','libre','où','à quelle heure','vas-tu'],
-     ans:[{seq:['quand','es-tu','libre'],text:'Quand es-tu libre ?'}],q:1,fb:'Pour demander un moment : « Quand es-tu libre ? »',
+     ans:[{seq:['quand','es-tu','libre'],text:'Quand es-tu libre ?'},{seq:['à quelle heure','es-tu','libre'],text:'À quelle heure es-tu libre ?'}],q:1,fb:'Pour demander un moment : « Quand es-tu libre ? »',
      hints:['Tu demandes un moment : quel mot interrogatif ?','« Quand » sert à demander un moment.','Quand + es-tu + libre ?']},
    after:[['sarah','Je suis libre mercredi après-midi ! 😀']]},
   {talk:[['kiko','Je vais comparer nos trois agendas.']],
