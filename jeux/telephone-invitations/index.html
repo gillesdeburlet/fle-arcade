@@ -549,7 +549,7 @@ const LEVELS={
     {t:'🕥 À 10 h 30',ok:1,set:{t3:'10 h 30'}},{t:'🕚 À 11 h',ok:1,set:{t3:'11 h'}},{t:'🕒 À 15 h',why:'Dimanche, Léa est libre seulement de 10 h à 12 h.'},{t:'🕘 À 9 h',why:'Léa est libre à partir de 10 h.'}],
     fb:'Dimanche, Léa est libre de 10 h à 12 h. Omar est libre toute la journée.'}),
   Q({id:'l3-05',skill:'suggest_alternative',type:'build',ask:'Propose ce moment à tes amis.',chips:['et','dimanche','matin','vous','êtes','libres','libre','samedi'],
-    ans:[{seq:['et','dimanche','matin','vous','êtes','libres'],text:'Et dimanche matin, vous êtes libres ?'},{seq:['vous','êtes','libres','dimanche','matin'],text:'Vous êtes libres dimanche matin ?'},{seq:['dimanche','matin','vous','êtes','libres'],text:'Dimanche matin, vous êtes libres ?'}],
+    ans:[{seq:['et','dimanche','matin','vous','êtes','libres'],text:'Et dimanche matin, vous êtes libres ?'},{seq:['vous','êtes','libres','dimanche','matin'],text:'Vous êtes libres dimanche matin ?'},{seq:['dimanche','matin','vous','êtes','libres'],text:'Dimanche matin, vous êtes libres ?'},{seq:['et','vous','êtes','libres','dimanche','matin'],text:'Et vous êtes libres dimanche matin ?'}],
     fb:'On dit : « Et dimanche matin, vous êtes libres ? » (vous → libres avec un s)'}),
   F('lea','Dimanche à {t3} ? C’est parfait !','accept'),F('omar','Oui, d’accord !','accept'),F('omar','On se retrouve où ?','think'),
   Q({id:'l3-06',skill:'set_meeting_place',type:'choice',ask:'Choisis un lieu de rendez-vous.',opts:[
