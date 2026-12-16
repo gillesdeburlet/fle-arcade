@@ -192,7 +192,7 @@
       var a = r.etatJeu(j);
       var non = a.raison === 'non-integre' && !config().afficherJeuxEnDeveloppement;
       return '<tr>' +
-        '<td><b>' + e(j.titre || '(sans titre)') + '</b>' + (j.bossFinal ? ' 👑' : '') + (DIFF_ETOILES[j.difficulte] ? ' <span title="Difficulté">' + DIFF_ETOILES[j.difficulte] + '</span>' : '') + '<span class="id">' + e(j.id) + '</span></td>' +
+        '<td><b>' + e(j.titre || '(sans titre)') + '</b>' + (j.bossFinal ? ' 👑' : '') + (j.telephone ? ' <span title="Proposé sur téléphone">📱</span>' : '') + (DIFF_ETOILES[j.difficulte] ? ' <span title="Difficulté">' + DIFF_ETOILES[j.difficulte] + '</span>' : '') + '<span class="id">' + e(j.id) + '</span></td>' +
         '<td>' + e(j.sequencePrincipale) + '</td>' +
         '<td>' + e(LIBELLES_STATUT[j.statut] || j.statut || '—') + '</td>' +
         '<td><span class="pastille p-' + a.etat + '">' + LIBELLES_ETAT[a.etat] + '</span><span class="raison">' + e(non ? 'en préparation (non affiché)' : RAISONS[a.raison] || '') + '</span></td>' +
@@ -337,7 +337,7 @@
     var j = index >= 0 ? listeJeux()[index] : {
       id: '', titre: '', description: '', sequencePrincipale: (config().sequenceEnCours || 1), sequencesAssociees: [],
       notions: [], competences: [], niveaux: [], difficulte: null, type: null, image: null, url: '', lancement: 'iframe',
-      statut: 'en-developpement', bossFinal: false, nouveaute: true, dateAjout: new Date().toISOString().slice(0, 10)
+      statut: 'en-developpement', bossFinal: false, nouveaute: true, telephone: false, dateAjout: new Date().toISOString().slice(0, 10)
     };
     $('titre-dialogue').textContent = index >= 0 ? 'Modifier : ' + (j.titre || j.id) : 'Nouveau jeu';
     $('erreurs-form').hidden = true;
@@ -370,6 +370,7 @@
     apercuImage();
     $('j-boss').checked = j.bossFinal === true;
     $('j-nouveau').checked = j.nouveaute === true;
+    $('j-telephone').checked = j.telephone === true;
     $('j-date').value = j.dateAjout || '';
     dialogue.showModal();
     $('j-titre').focus();
@@ -407,6 +408,7 @@
       statut: statut,
       bossFinal: $('j-boss').checked,
       nouveaute: $('j-nouveau').checked,
+      telephone: $('j-telephone').checked,
       dateAjout: $('j-date').value || null
     };
   }

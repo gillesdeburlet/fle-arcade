@@ -69,6 +69,8 @@
         carteEspace('#/entrainement', 'cible', 'Je m’entraîne', 'Je choisis ce que je veux travailler.', 'cyan') +
         carteEspace('#/jeux', 'manette', 'Tous les jeux', 'Je retrouve tous les jeux de FLE ARCADE.', 'rose') +
         carteEspace('#/grammaire', 'grammaire', 'Grammaire en jeux', 'Je joue avec la grammaire.', 'jaune') +
+        // Visible seulement sur un petit écran (téléphone), en premier : voir css/style.css.
+        carteEspace('#/telephone', 'smartphone', 'Sur mon téléphone', 'Les jeux qui marchent bien sur mon téléphone.', 'cyan', 'seulement-telephone') +
       '</nav>';
 
     if (enCours) {
@@ -113,8 +115,8 @@
     return { titre: 'Accueil', html: html };
   }
 
-  function carteEspace(lien, icone, titre, phrase, accent) {
-    return '<a class="carte-espace accent-' + accent + '" href="' + lien + '">' +
+  function carteEspace(lien, icone, titre, phrase, accent, classe) {
+    return '<a class="carte-espace accent-' + accent + (classe ? ' ' + classe : '') + '" href="' + lien + '">' +
       '<span class="carte-espace-icone" aria-hidden="true">' + I(icone) + '</span>' +
       '<span class="carte-espace-titre">' + titre + '</span>' +
       '<span class="carte-espace-phrase">' + phrase + '</span>' +
