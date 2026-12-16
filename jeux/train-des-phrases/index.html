@@ -9,7 +9,8 @@
      Construire une phrase = accrocher des wagons-mots dans le bon ordre derrière la locomotive.
      Une couleur par fonction (sujet bleu, verbe rouge, complément vert…).
      Wagon en couleur = indispensable ; wagon transparent en pointillés ⭐ = optionnel, qui rapporte des points en plus.
-     La locomotive porte la ponctuation (point ou point d'interrogation) : le train ne part que si la phrase est correcte.
+     La locomotive est à gauche : le premier mot (souvent le sujet) s'accroche juste derrière elle, et le train part vers la gauche.
+     Le fourgon de queue porte la ponctuation (point ou point d'interrogation). Le train ne part que si la phrase est correcte.
      Modes : défi calme (10 trains, sans chrono, avec aide) et arcade (le train part à l'heure, 3 vies).
      Types de phrases au choix dans le menu : phrase simple, négation, question, pronoms avant le verbe.
      Les données (script « donnees ») sont testables seules : node outils/test-train-des-phrases.js
@@ -113,15 +114,20 @@ h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
 .wag.mini .w{font-size:15px;margin:0}
 .wag.mini .lb{font-size:9px;margin-top:3px}
 .wag.mini::before,.wag.mini::after{width:11px;height:11px;bottom:-8px;border-width:2px}
-.train .wag + .wag, .train .wag + .loco{margin-left:0}
+.demo .loco{width:66px;height:50px;margin-bottom:10px} .demo .loco .win{width:22px;height:17px;right:6px;top:6px} .demo .fin{width:38px;height:36px;margin-bottom:18px} .demo .fin b{width:22px;height:22px;margin-left:-11px;font-size:19px;line-height:21px;top:3px}
 .train .wag{margin-right:9px;margin-bottom:24px}
-.train .wag .cpl{position:absolute;right:-12px;bottom:12px;width:12px;height:5px;background:#9a92c9;border-radius:2px}
+.train .wag .cpl{position:absolute;left:-12px;bottom:12px;width:12px;height:5px;background:#9a92c9;border-radius:2px}
 
 /* Locomotive */
-.loco{position:relative;flex:none;width:92px;height:70px;margin:0 0 12px -2px;align-self:flex-end}
-.loco svg{display:block;width:100%;height:100%;overflow:visible}
-.loco .mark{position:absolute;left:4px;top:6px;width:42px;height:34px;border-radius:8px;background:#fff;color:var(--ink);display:grid;place-items:center;font:900 28px/1 var(--display)}
-.loco .smoke{position:absolute;right:16px;top:-6px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0}
+.loco{position:relative;flex:none;width:92px;height:70px;margin:0 9px 12px 0;align-self:flex-end}
+.loco svg{display:block;width:100%;height:100%;overflow:visible;transform:scaleX(-1)}
+.loco .win{position:absolute;right:8px;top:8px;width:30px;height:24px;border-radius:6px;background:#bff3ff;border:3px solid #b3135a}
+.fin{position:relative;flex:none;width:50px;height:46px;margin:0 0 24px 0;align-self:flex-end;border-radius:8px 8px 6px 6px;background:#4a4280;border:3px solid #9a92c9}
+.fin b{position:absolute;left:50%;top:4px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#fff;color:var(--ink);text-align:center;font:900 26px/28px var(--display)}
+.fin i{position:absolute;bottom:-11px;width:13px;height:13px;border-radius:50%;background:#2a2450;border:3px solid #9a92c9}
+.fin i:first-of-type{left:3px} .fin i:last-of-type{right:3px}
+.fin .cpl{position:absolute;left:-12px;bottom:10px;width:12px;height:5px;background:#9a92c9;border-radius:2px}
+.loco .smoke{position:absolute;left:16px;top:-6px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0}
 .moving .loco .smoke{animation:smoke .6s infinite}
 .moving .loco .smoke:nth-child(3){animation-delay:.3s}
 
@@ -140,7 +146,7 @@ h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
 .yard{flex:1;min-height:0;overflow:auto;margin-top:8px;padding:10px 6px 0;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
 .train{display:flex;flex-wrap:wrap;align-items:flex-end;min-height:82px;
   background:repeating-linear-gradient(to bottom,transparent 0 72px,#8f86c4 72px 75px,transparent 75px 82px);transition:transform 1.3s cubic-bezier(.5,0,.9,.6)}
-.train.moving{transform:translateX(130vw)}
+.train.moving{transform:translateX(-130vw)}
 .empty{flex:1;align-self:center;min-width:140px;color:#a59fd0;font-size:15px;text-align:center;padding:0 8px 14px}
 .msg{flex:none;min-height:46px;margin:8px 0 2px;padding:12px 12px;border-radius:14px;font-size:15.5px;line-height:1.3;text-align:center}
 .msg.info{background:rgba(255,255,255,.06);color:#ddd8f7}
@@ -189,10 +195,10 @@ h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:none;opacity:1}}
 @keyframes pulse{0%,100%{transform:none}50%{transform:translateY(-8px)}}
-@keyframes smoke{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-26px,-26px) scale(1.8)}}
+@keyframes smoke{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(26px,-26px) scale(1.8)}}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 @media (max-height:680px){ .wag{height:52px;padding-top:4px} .wag .w{font-size:17px} .wag .lb{margin-top:3px} .actions .btn{height:48px}
-  .train .wag{margin-bottom:24px} .train{min-height:76px;background:repeating-linear-gradient(to bottom,transparent 0 66px,#8f86c4 66px 69px,transparent 69px 76px)} .loco{height:64px;width:84px} }
+  .train .wag{margin-bottom:24px} .train{min-height:76px;background:repeating-linear-gradient(to bottom,transparent 0 66px,#8f86c4 66px 69px,transparent 69px 76px)} .loco{height:64px;width:84px} .fin{height:42px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -207,7 +213,7 @@ h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;
     </div>
     <div class="how">
       <div class="demo" id="demo"></div>
-      <p>Touche les wagons sur le quai pour les <b>accrocher dans le bon ordre</b>. Une erreur ? Touche le wagon pour le renvoyer sur le quai. Puis appuie sur <b>Départ</b> : le train ne part que si la phrase est correcte.</p>
+      <p>Touche les wagons sur le quai pour les <b>accrocher dans le bon ordre</b> derrière la locomotive. Une erreur ? Touche le wagon pour le renvoyer sur le quai. Puis appuie sur <b>Départ</b> : le train ne part que si la phrase est correcte.</p>
       <div class="legend2"><span><i></i><b>indispensable</b> : en couleur</span><span><i class="o"></i>⭐ <b>optionnel</b> : transparent, des points en plus</span></div>
       <div class="legend" id="legend"></div>
     </div>
@@ -518,8 +524,8 @@ function wagonHTML(w, cls){
   return '<button class="wag f-' + w.f + (w.opt ? ' opt' : '') + (cls ? ' ' + cls : '') + '" data-i="' + w.i + '">' +
     '<span class="w">' + esc(w.txt) + '</span><span class="lb">' + F[w.f].nom + '</span>' + (w.opt ? '<span class="st">⭐</span>' : '') + '<span class="cpl"></span></button>';
 }
-function locoHTML(fin){
-  return '<div class="loco" aria-label="Locomotive : ' + (fin === '?' ? 'point d’interrogation' : 'point') + '">' +
+function locoHTML(){
+  return '<div class="loco" aria-label="Locomotive">' +
     '<svg viewBox="0 0 92 70" aria-hidden="true">' +
       '<rect x="0" y="0" width="50" height="46" rx="8" fill="#ff3d81" stroke="#b3135a" stroke-width="3"/>' +
       '<path d="M48 18 H80 Q90 18 90 30 V46 H48 Z" fill="#8b5cf6" stroke="#5b34b5" stroke-width="3"/>' +
@@ -529,7 +535,11 @@ function locoHTML(fin){
       '<circle cx="16" cy="58" r="10" fill="#2a2450" stroke="#9a92c9" stroke-width="3"/>' +
       '<circle cx="44" cy="58" r="8" fill="#2a2450" stroke="#9a92c9" stroke-width="3"/>' +
       '<circle cx="72" cy="58" r="8" fill="#2a2450" stroke="#9a92c9" stroke-width="3"/>' +
-    '</svg><div class="mark">' + (fin === '?' ? '?' : '.') + '</div><span class="smoke"></span><span class="smoke"></span></div>';
+    '</svg><span class="win"></span><span class="smoke"></span><span class="smoke"></span></div>';
+}
+/* Fourgon de queue : il porte la ponctuation de la phrase. */
+function finHTML(fin){
+  return '<div class="fin" aria-label="' + (fin === '?' ? 'Point d’interrogation' : 'Point') + '"><span class="cpl"></span><b>' + (fin === '?' ? '?' : '.') + '</b><i></i><i></i></div>';
 }
 
 /* =====================================================================
@@ -537,7 +547,7 @@ function locoHTML(fin){
    ===================================================================== */
 (function menuStatique(){
   const demo = TRAIN.PHRASES[0].wagons; // je mange une pomme rouge à la cantine (exemple du menu)
-  $('#demo').innerHTML = '<div class="train" style="background:none;min-height:0;justify-content:center">' + demo.map(w => wagonHTML(w, 'mini')).join('') + '</div>';
+  $('#demo').innerHTML = '<div class="train" style="background:none;min-height:0;justify-content:center">' + locoHTML() + demo.map(w => wagonHTML(w, 'mini')).join('') + finHTML('.') + '</div>';
   $('#legend').innerHTML = Object.keys(F).map(k => '<div class="f-' + k + '"><i></i><span><b>' + F[k].nom + '</b> <small>' + F[k].aide + '</small></span></div>').join('');
 })();
 function refreshMenu(){
@@ -624,7 +634,7 @@ function hud(){
 function renderAll(){
   const c = G.cur;
   hud();
-  $('#train').innerHTML = (c.poses.length ? c.poses.map(w => wagonHTML(w)).join('') : '<div class="empty">Touche un wagon sur le quai pour l’accrocher ici.</div>') + locoHTML(c.ph.fin);
+  $('#train').innerHTML = locoHTML() + (c.poses.length ? c.poses.map(w => wagonHTML(w)).join('') + finHTML(c.ph.fin) : '<div class="empty">Touche un wagon sur le quai pour l’accrocher derrière la locomotive.</div>');
   $('#quay').innerHTML = c.quai.length ? c.quai.map(w => wagonHTML(w)).join('') : '<div class="empty" style="padding:6px 0 18px">Le quai est vide.</div>';
   $('#go').disabled = !c.poses.length;
 }
@@ -737,10 +747,10 @@ $('#help').onclick = () => {
   setMsg('info', '💡 Le wagon <b>' + esc(suivant.txt) + '</b> (' + F[suivant.f].nom + ') vient ici.' + (rendus.length ? ' Les wagons mal placés sont retournés sur le quai.' : ''));
 };
 
-/* Le nouveau train (la locomotive seule) arrive par la gauche. */
+/* Le nouveau train (la locomotive seule) arrive par la droite. */
 function arrive(){
   const t = $('#train');
-  t.style.transition = 'none'; t.classList.remove('moving'); t.style.transform = 'translateX(-110vw)';
+  t.style.transition = 'none'; t.classList.remove('moving'); t.style.transform = 'translateX(110vw)';
   void t.offsetWidth;
   t.style.transition = 'transform .55s cubic-bezier(.2,.7,.3,1)'; t.style.transform = '';
   setTimeout(() => { t.style.transition = ''; }, 600);
