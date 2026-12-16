@@ -73,6 +73,24 @@
       "statut": "pret",
       "nouveaute": true,
       "dateAjout": "2026-12-16"
+    },
+    {
+      "id": "train-des-phrases",
+      "titre": "Le Train des phrases",
+      "description": "Accroche les wagons-mots dans le bon ordre : le train ne part que si la phrase est correcte. Ajoute les wagons ⭐ pour gagner plus de points !",
+      "notion": "La construction de la phrase",
+      "themes": [
+        "Phrase simple",
+        "La négation",
+        "La question",
+        "Les pronoms"
+      ],
+      "couleur": "marine",
+      "image": "assets/images/train-des-phrases.webp",
+      "url": "jeux/train-des-phrases/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "dateAjout": "2026-12-16"
     }
   ]
 }
