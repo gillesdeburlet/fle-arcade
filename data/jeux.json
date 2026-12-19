@@ -95,7 +95,7 @@
       "statut": "pret",
       "bossFinal": false,
       "nouveaute": true,
-      "telephone": true,
+      "telephone": false,
       "dateAjout": "2026-11-29"
     },
     {
@@ -761,7 +761,7 @@
       "statut": "pret",
       "bossFinal": false,
       "nouveaute": true,
-      "telephone": true,
+      "telephone": false,
       "dateAjout": "2026-11-29"
     },
     {
