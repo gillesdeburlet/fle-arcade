@@ -1194,6 +1194,230 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "kiko-mal-partout",
+      "titre": "Kiko a mal partout !",
+      "description": "Kiko est tombé au skatepark : il a mal partout ! Écoute, clique sur son corps et soigne-le : j’ai mal au genou, à la tête, aux dents…",
+      "notions": [
+        "avoir-mal",
+        "imperatif",
+        "possessifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-et-soigne",
+          "titre": "Écoute et soigne",
+          "difficulte": "facile"
+        },
+        {
+          "id": "kika-a-dit",
+          "titre": "Kika a dit",
+          "difficulte": "facile"
+        },
+        {
+          "id": "j-ai-mal",
+          "titre": "J’ai mal…",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "mal-partout",
+          "titre": "Mal partout !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/kiko-mal-partout.webp",
+      "url": "jeux/kiko-mal-partout/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-16"
+    },
+    {
+      "id": "infirmerie-kika",
+      "titre": "L’infirmerie de Kika",
+      "description": "Aide Kika à l’infirmerie de l’école : écoute les patients, remplis la fiche de passage, choisis le bon soin et prends la bonne décision.",
+      "notions": [
+        "avoir-mal"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ou-depuis-quand",
+          "titre": "Où ? Depuis quand ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "trousse-kika",
+          "titre": "La trousse de Kika",
+          "difficulte": "facile"
+        },
+        {
+          "id": "fievre-ou-pas",
+          "titre": "Fièvre ou pas ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "journee-complete",
+          "titre": "La journée complète",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/infirmerie-kika.webp",
+      "url": "jeux/infirmerie-kika/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-16"
+    },
+    {
+      "id": "cabinet-kika",
+      "titre": "Le cabinet du docteur Kika",
+      "description": "Prends rendez-vous au téléphone, explique ton problème à la doctoresse Kika, remplis l’ordonnance… puis deviens le docteur ! Avec « vous ».",
+      "notions": [
+        "avoir-mal",
+        "imperatif"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "allo-le-cabinet",
+          "titre": "Allô, le cabinet ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "qu-est-ce-qui-vous-arrive",
+          "titre": "Qu’est-ce qui vous arrive ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "ordonnance",
+          "titre": "L’ordonnance",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "vous-le-docteur",
+          "titre": "C’est vous le docteur !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "interview",
+      "image": "assets/images/cabinet-kika.webp",
+      "url": "jeux/cabinet-kika/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-17"
+    },
+    {
+      "id": "kiko-malade",
+      "titre": "Kiko est malade !",
+      "description": "Lis l’ordonnance de Kiko, remplis les fiches d’absence au secrétariat, écris son message d’absence… et corrige ses fautes !",
+      "notions": [
+        "avoir-mal",
+        "depuis",
+        "vous-politesse",
+        "jours"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ordonnance-kiko",
+          "titre": "L’ordonnance de Kiko",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "secretariat",
+          "titre": "Le secrétariat",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "message-kiko",
+          "titre": "Le message de Kiko",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "detecteur-kika",
+          "titre": "Le détecteur de Kika",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/kiko-malade.webp",
+      "url": "jeux/kiko-malade/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-17"
+    },
+    {
+      "id": "samedi-soir",
+      "titre": "Samedi soir, tout est fermé !",
+      "description": "Samedi soir, Kiko a mal aux dents et tout est fermé ! Trouve le bon numéro (1733, 112, pharmacie et dentiste de garde…), téléphone, explique et aide tes amis.",
+      "notions": [
+        "avoir-mal",
+        "depuis",
+        "vous-politesse",
+        "imperatif"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/samedi-soir.webp",
+      "url": "jeux/samedi-soir/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-19"
     }
   ]
 }
