@@ -1661,6 +1661,183 @@
       "bossFinal": true,
       "nouveaute": true,
       "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "etoiles-kika",
+      "titre": "Les étoiles de Kika",
+      "description": "Kika lit les critiques de ses amis : film, jeu, restaurant… Combien d’étoiles ? Qui a aimé ? Lis, comprends les avis, puis écris ta propre critique.",
+      "notions": [
+        "donner-son-avis"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "les-etoiles",
+          "titre": "Les étoiles",
+          "difficulte": "facile"
+        },
+        {
+          "id": "qui-a-donne",
+          "titre": "Qui a donné combien ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "fiche-critique",
+          "titre": "La fiche critique",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-d-ecrire",
+          "titre": "À toi d’écrire !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "reflexion",
+      "image": "assets/images/etoiles-kika.webp",
+      "url": "jeux/etoiles-kika/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "sos-kika",
+      "titre": "SOS Kika",
+      "description": "Les élèves écrivent à Kika pour demander de l’aide. Choisis le bon conseil, construis tes phrases (tu devrais, il faut, l’impératif) et réponds au courrier des lecteurs… sans les catastrophes de Kiko !",
+      "notions": [
+        "conseiller",
+        "imperatif",
+        "il-faut",
+        "devoir"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "bon-conseil",
+          "titre": "Le bon conseil",
+          "difficulte": "facile"
+        },
+        {
+          "id": "machine-conseils",
+          "titre": "La machine à conseils",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "courrier-lecteurs",
+          "titre": "Le courrier des lecteurs",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "kiko-assistant",
+          "titre": "Kiko assistant catastrophe",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/sos-kika.webp",
+      "url": "jeux/sos-kika/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "barometre-kiko",
+      "titre": "Le baromètre de Kiko",
+      "description": "D’accord, pas d’accord ou ça dépend ? Place les élèves sur le baromètre, range les arguments pour ou contre, puis débats poliment avec Kiko.",
+      "notions": [
+        "donner-son-avis",
+        "accord-desaccord"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "d-accord-ou-pas",
+          "titre": "D’accord ou pas ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "le-barometre",
+          "titre": "Le baromètre",
+          "difficulte": "facile"
+        },
+        {
+          "id": "pour-ou-contre",
+          "titre": "Pour ou contre ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-de-debattre",
+          "titre": "À toi de débattre !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "assets/images/barometre-kiko.webp",
+      "url": "jeux/barometre-kiko/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "recre-en-danger",
+      "titre": "La récré en danger !",
+      "description": "La directrice interdit le foot à la récré ! Kika, déléguée de classe, interroge les élèves, prépare les arguments, mène le grand débat poliment et écrit l’article pour le journal de l’école.",
+      "notions": [
+        "donner-son-avis",
+        "accord-desaccord",
+        "conseiller",
+        "vous-politesse"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/recre-en-danger.webp",
+      "url": "jeux/recre-en-danger/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
     }
   ]
 }
