@@ -35,13 +35,14 @@ La page du professeur est publique, mais les **règles de Firebase** (`jouons-en
   "questions": [
     { "type": "choix", "consigne": "…", "scene": { "fond": "ville", "objets": [["arbre", 240, 250, 1]] }, "choix": ["…", "…"], "bonne": 0, "explication": "facultatif" },
     { "type": "vraifaux", "consigne": "Vrai ou faux ?", "phrase": "…", "bonne": 1 },
-    { "type": "ecoute", "consigne": "Écoute…", "phrase": "phrase lue par le tableau", "scenes": [{ "fond": "maison", "objets": [] }, { "fond": "ville", "objets": [] }], "bonne": 0 },
+    { "type": "images", "consigne": "Lis la phrase et choisis la bonne image.", "phrase": "…", "scenes": [{ "fond": "maison", "objets": [] }, { "fond": "ville", "objets": [] }], "bonne": 0 },
     { "type": "ordre", "consigne": "Remets en ordre.", "mots": ["Le bus", "est", "là."], "melange": [2, 0, 1] }
   ]
 }
 ```
 
 - `bonne` commence à 0. Pour `vraifaux` : 0 = vrai, 1 = faux.
+- Tout est à l'écrit : pas de question orale (choix du professeur). Une ancienne question « ecoute » est affichée à l'écrit.
 - `melange` : l'ordre d'affichage des mots.
 - `scene` : objets `[nom, x, y du sol, taille]` sur une image de 480 × 300 ; le dernier est devant. Noms et fonds : voir `js/scenes.js`.
 

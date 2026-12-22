@@ -64,7 +64,6 @@ button.je-reponse:active { transform: translateY(2px); }
 .je-solution { color: var(--accent-texte); margin-top: .5em; }
 .je-duo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.2em; align-items: center; }
 .je-prof .je-seul .je-choix-images { max-width: 29em; margin: 0 auto; }
-.je-ecoute { text-align: center; }
 .je-boutons { display: flex; justify-content: flex-end; align-items: center; gap: .8em; flex-wrap: wrap; }
 .je-salle { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1em; }
 .je-qr { background: #fff; padding: .5em; border-radius: 14px; width: 13em; } .je-qr svg { display: block; width: 100%; height: auto; }

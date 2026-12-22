@@ -130,7 +130,7 @@
         corps = '<div class="je-ligne" aria-label="Ta phrase" aria-live="polite"></div><div class="je-mots">' + q.mots.map(function (m, i) {
           return '<button type="button" class="je-mot" data-mot="' + i + '">' + e(m) + '</button>';
         }).join('') + '</div><button type="button" class="btn btn-3d btn-jouer btn-geant" data-valider disabled>Valider</button>';
-      } else if (q.type === 'ecoute') {
+      } else if (q.type === 'images') {
         corps = '<div class="je-choix je-choix-images">' + q.scenes.map(function (s, i) {
           return '<button type="button" class="je-reponse r' + i + '" data-v="' + i + '" aria-label="Image ' + (i + 1) + '"><i>' + JE.FORMES[i] + '</i>' + JE.dessiner(s, 'Image ' + (i + 1)) + '</button>';
         }).join('') + '</div>';

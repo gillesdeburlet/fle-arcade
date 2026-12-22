@@ -11,31 +11,16 @@
   var DUREES = [[0, 'Sans chrono'], [20, '20 secondes'], [30, '30 secondes'], [45, '45 secondes'], [60, '1 minute']];
   var UN_JOUR = 24 * 3600 * 1000;
 
-  /* La voix ---------------------------------------------------------------- */
-  function voixFrancaise() {
-    var v = racine.speechSynthesis ? racine.speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }) : [];
-    return v.filter(function (x) { return /BE/i.test(x.lang); })[0] || v.filter(function (x) { return /FR/i.test(x.lang.slice(3)); })[0] || v[0] || null;
-  }
-  function dire(phrase) {
-    if (!racine.speechSynthesis) return;
-    racine.speechSynthesis.cancel();
-    var u = new racine.SpeechSynthesisUtterance(phrase), v = voixFrancaise();
-    u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = 0.85;
-    racine.speechSynthesis.speak(u);
-  }
-  function taire() { if (racine.speechSynthesis) racine.speechSynthesis.cancel(); }
-
   /** @param {Element} zone  @param {object} T transport  @param {{urlEleve:string, qr?:Function, demo?:boolean}} options */
   JE.monterProf = function (zone, T, options) {
     var S = { code: null, partie: null, vue: '', arrets: [], horloge: null, occupe: false, banques: {} };
     zone.classList.add('je-prof');
-    if (racine.speechSynthesis) racine.speechSynthesis.getVoices(); // la liste des voix se charge en avance
 
     function dessiner(cle, html) { if (S.vue === cle) return false; S.vue = cle; JE.afficher(zone, '<div class="je-page">' + html + '</div>'); return true; }
     function clic(sel, f) { zone.querySelectorAll(sel).forEach(function (b) { b.addEventListener('click', function () { f(b); }); }); }
     function alerte(texte) { var a = zone.querySelector('.je-alerte'); if (a) a.textContent = texte; }
     function rate(err) { if (racine.console) console.error('[Jouons ensemble]', err); alerte('Ça n’a pas marché. Vérifie la connexion Internet et réessaie.'); }
-    function quitter() { S.arrets.forEach(function (f) { f(); }); S.arrets = []; clearInterval(S.horloge); taire(); S.code = null; S.partie = null; }
+    function quitter() { S.arrets.forEach(function (f) { f(); }); S.arrets = []; clearInterval(S.horloge); S.code = null; S.partie = null; }
 
     /* 1. Connexion ---------------------------------------------------------- */
     function ecranConnexion(message) {
@@ -105,6 +90,7 @@
       var info = zone.querySelector('#je-import');
       fichier.text().then(function (t) {
         var b; try { b = JSON.parse(t); } catch (err) { b = null; }
+        if (b && Array.isArray(b.questions)) b.questions = JE.mettreAEcrit(b.questions);
         var erreurs = JE.verifierBanque(b);
         if (erreurs.length) { info.textContent = erreurs.slice(0, 4).join(' '); return; }
         return T.ecrire('banques/' + b.id, b).then(ecranAccueil);
@@ -124,7 +110,7 @@
           if (pris) throw new Error('Aucun code libre');
           return T.ecrire('parties/' + code, {
             etat: { phase: 'attente', titre: b.titre, total: b.questions.length },
-            prive: { cree: T.HEURE, titre: b.titre, questions: b.questions, duree: duree, bonus: bonus }
+            prive: { cree: T.HEURE, titre: b.titre, questions: JE.mettreAEcrit(b.questions), duree: duree, bonus: bonus }
           }).then(function () { ouvrir(code); });
         });
       })(0).catch(rate).then(function () { S.occupe = false; });
@@ -134,6 +120,7 @@
       quitter(); S.code = code; S.vue = '';
       S.arrets.push(T.suivre('parties/' + code, function (p) {
         if (!p || !p.etat || !p.prive) { if (S.code) ecranAccueil(); return; }
+        p.prive.questions = JE.mettreAEcrit(p.prive.questions); // partie ouverte avant le passage à l'écrit
         S.partie = p; montrer();
       }, rate));
       S.arrets.push(T.suivreReseau(function (ok) { zone.classList.toggle('je-hors-ligne', !ok); }));
@@ -217,7 +204,7 @@
       if (q.type === 'ordre') {
         droite = corrige ? '<p class="je-phrase je-solution">' + e(E.solution) + '</p><p class="je-grand je-centre">' + nb(attendue) + ' sur ' + Object.keys(J).length + ' ont trouvé</p>'
           : '<div class="je-mots">' + q.mots.map(function (m) { return '<span class="je-mot">' + e(m) + '</span>'; }).join('') + '</div>';
-      } else if (q.type === 'ecoute') {
+      } else if (q.type === 'images') {
         droite = '<div class="je-choix je-choix-images">' + q.scenes.map(function (s, i) { return '<div class="je-reponse r' + i + classe(i) + '"><i>' + JE.FORMES[i] + '</i>' + JE.dessiner(s, 'Image ' + (i + 1)) + compte(i) + '</div>'; }).join('') + '</div>';
       } else {
         droite = '<div class="je-choix">' + q.choix.map(function (c, i) { return '<div class="je-reponse r' + i + classe(i) + '"><i>' + JE.FORMES[i] + '</i><span>' + e(c) + '</span>' + compte(i) + '</div>'; }).join('') + '</div>';
@@ -225,18 +212,13 @@
       return '<header class="je-haut"><span class="je-pastille">Question ' + (E.index + 1) + ' / ' + E.total + '</span>' +
         '<span class="je-pastille">Code ' + e(S.code) + '</span>' + (corrige ? '' : (E.duree ? '<span class="je-chrono" role="timer">' + E.duree + '</span>' : '') + '<span class="je-pastille" id="je-recues"></span>') + '</header>' +
         '<h1 class="je-consigne">' + e(q.consigne) + '</h1>' + (q.phrase ? '<p class="je-phrase">' + e(q.phrase) + '</p>' : '') +
-        (q.type === 'ecoute' ? '<div class="je-ecoute">' + (corrige ? '' : '<button type="button" class="btn btn-3d btn-jouer" data-dire>🔊 Réécouter</button> <button type="button" class="btn btn-sombre" data-lire>Afficher la phrase</button>') + '<p class="je-phrase" id="je-lue">' + (corrige ? e(vraie.phrase) : '') + '</p></div>' : '') +
         '<div class="' + (q.scene ? 'je-duo' : 'je-seul') + '">' + (q.scene ? JE.dessiner(q.scene) : '') + '<div>' + droite +
-        (corrige && q.type !== 'ordre' && q.type !== 'ecoute' && E.solution !== (q.choix || [])[vraie.bonne] ? '<p class="je-phrase je-solution">' + e(E.solution) + '</p>' : '') + '</div></div><p class="je-alerte" role="alert"></p>';
+        (corrige && q.type !== 'ordre' && q.type !== 'images' && E.solution !== (q.choix || [])[vraie.bonne] ? '<p class="je-phrase je-solution">' + e(E.solution) + '</p>' : '') + '</div></div><p class="je-alerte" role="alert"></p>';
     }
 
     function montrerQuestion() {
       var E = S.partie.etat;
       if (dessiner('question-' + E.cle + '-' + E.debut, plateau(false) + '<div class="je-boutons"><button type="button" class="btn btn-sombre" data-corriger>Voir la réponse</button></div>')) {
-        var phrase = S.partie.prive.questions[E.index].phrase;
-        if (E.question.type === 'ecoute') dire(phrase);
-        clic('[data-dire]', function () { dire(phrase); });
-        clic('[data-lire]', function (b) { zone.querySelector('#je-lue').textContent = phrase; b.remove(); });
         clic('[data-corriger]', corriger);
       }
       var rep = (S.partie.reponses || {})[E.cle] || {}, J = joueurs();
@@ -246,7 +228,6 @@
     function montrerResultat() {
       var E = S.partie.etat;
       if (dessiner('resultat-' + E.cle, plateau(true) + '<div class="je-boutons"><button type="button" class="btn btn-sombre" data-classement>Classement</button><button type="button" class="btn btn-3d btn-jouer btn-geant" data-suite>' + (E.index + 1 < E.total ? 'Question suivante' : 'Voir le podium') + '</button></div>')) {
-        taire();
         clic('[data-suite]', suite);
         clic('[data-classement]', function () { changer({ 'etat/phase': 'classement' }); });
       }

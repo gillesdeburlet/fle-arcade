@@ -25,6 +25,16 @@
     }
   };
 
+  /**
+   * Tout est à l'écrit : une ancienne question « ecoute » devient « lis la phrase et choisis l'image ».
+   * Les séries déjà gardées dans Firebase n'ont donc pas besoin d'être ajoutées de nouveau.
+   */
+  JE.mettreAEcrit = function (questions) {
+    return questions.map(function (q) {
+      return q.type === 'ecoute' ? Object.assign({}, q, { type: 'images', consigne: 'Lis la phrase et choisis la bonne image.' }) : q;
+    });
+  };
+
   /** Vérifie une série de questions importée. @returns {string[]} les erreurs trouvées */
   JE.verifierBanque = function (b) {
     var err = [];
@@ -37,8 +47,8 @@
       if (!q.consigne) err.push(n + 'la consigne est absente.');
       if (q.type === 'choix') {
         if (!Array.isArray(q.choix) || q.choix.length < 2 || q.choix.length > 4) err.push(n + 'il faut 2 à 4 réponses.'); else bonne(q.choix.length);
-      } else if (q.type === 'ecoute') {
-        if (!q.phrase) err.push(n + 'la phrase à écouter est absente.');
+      } else if (q.type === 'images') {
+        if (!q.phrase) err.push(n + 'la phrase est absente.');
         if (!Array.isArray(q.scenes) || q.scenes.length < 2 || q.scenes.length > 4) err.push(n + 'il faut 2 à 4 images.'); else bonne(q.scenes.length);
       } else if (q.type === 'vraifaux') {
         if (!q.phrase) err.push(n + 'la phrase est absente.');
@@ -51,12 +61,12 @@
     return err;
   };
 
-  /** Ce que les téléphones reçoivent : la question SANS la réponse, ni la phrase à écouter. */
+  /** Ce que les téléphones reçoivent : la question SANS la réponse. */
   JE.questionPublique = function (q) {
     var pub = { type: q.type, consigne: q.consigne };
     if (q.scene) pub.scene = q.scene;
     if (q.type === 'choix') pub.choix = q.choix;
-    if (q.type === 'ecoute') pub.scenes = q.scenes;
+    if (q.type === 'images') { pub.phrase = q.phrase; pub.scenes = q.scenes; }
     if (q.type === 'vraifaux') { pub.phrase = q.phrase; pub.choix = ['Vrai', 'Faux']; }
     if (q.type === 'ordre') pub.mots = q.melange.map(function (k) { return q.mots[k]; });
     return pub;
