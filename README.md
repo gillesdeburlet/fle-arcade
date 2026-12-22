@@ -16,6 +16,7 @@ Les élèves l'ouvrent avec un simple lien (par exemple dans Google Classroom). 
 | **Je m'entraîne** | Choisit ce qu'il veut travailler (une notion, « Écouter », « Lire »…), même d'une ancienne séquence. |
 | **Tous les jeux** | Parcourt la bibliothèque complète avec des filtres et des tris. |
 | **Grammaire en jeux** | Rubrique à part : des jeux de grammaire rapides, pensés aussi pour le téléphone. Ils ne sont pas dans les séquences ni dans « Tous les jeux ». |
+| **Jouons ensemble** | Quiz en direct : le professeur lance la partie au tableau, les élèves répondent sur leur téléphone avec un code. Voir [docs/JOUONS-ENSEMBLE.md](docs/JOUONS-ENSEMBLE.md). |
 | **Sur mon téléphone** | Petite sélection de jeux qui marchent bien sur téléphone (fiches marquées `telephone`). Visible dans la barre du bas sur un téléphone ; lien direct : `index.html#/telephone`. Le site peut être installé sur l'écran d'accueil. |
 
 **Deux thèmes** : foncé (par défaut) et clair, avec la même palette. L'élève change avec le bouton « Clair / Foncé » en haut de l'écran ; son choix est retenu sur son appareil. Le thème par défaut se règle dans l'outil de gestion (onglet Réglages).
@@ -92,6 +93,8 @@ Séparation claire : **données** (`data/`), **interface** (`index.html`, `css/`
 Pas d'identification Google, pas de comptes ni de profils, pas de base de données, pas de statistiques, pas d'historique, pas de classement, pas de gestion de plusieurs classes, pas d'interface administrateur sur le serveur, aucun outil de mesure d'audience.
 La plateforme n'utilise aucun cookie et ne contacte aucun service externe (pas de police web, pas de bibliothèque en ligne).
 La seule information mémorisée est le choix du thème (« clair » ou « foncé ») sur l'appareil de l'élève : ce n'est pas une donnée personnelle et elle n'est envoyée nulle part.
+
+**Exception : « Jouons ensemble »** (dossier `jouons-ensemble/`) a besoin d'Internet et de Firebase (Google). Les élèves n'ont pas de compte : ils donnent un pseudo, effacé avec la partie. Le reste du site ne change pas.
 
 ## ⚠ Le verrouillage est pédagogique, pas sécurisé
 

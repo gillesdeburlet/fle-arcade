@@ -1,0 +1,94 @@
+/* Jouons ensemble — style.css. Les couleurs viennent de ../css/style.css (thèmes foncé et clair). */
+.je-prof { container-type: inline-size; }
+.je-prof > .je-page { font-size: clamp(11px, 1.62cqw, 30px); max-width: 78em; }
+.je-page { box-sizing: border-box; margin: 0 auto; padding: .8em 1em; display: flex; flex-direction: column; gap: .7em; }
+.je-eleve > .je-page { max-width: 480px; font-size: 17px; }
+.je-page h1, .je-page h2 { margin: 0; font-family: var(--police-titre); font-weight: 900; line-height: 1.15; outline: none; }
+.je-page h1 { font-size: 1.7em; } .je-page h2 { font-size: 1.25em; }
+.je-page .btn { font-size: 1em; } .je-page .btn-geant { font-size: 1.2em; }
+.je-page .btn:disabled { opacity: .45; cursor: default; }
+.je-carte { background: var(--surface); border: 2px solid var(--bord); border-radius: 20px; padding: 1.1em; display: grid; gap: .7em; align-content: start; }
+.je-centre { text-align: center; justify-items: center; }
+.je-alerte { color: var(--rose-texte); font-weight: 700; min-height: 1.4em; }
+.je-alerte:empty { min-height: 0; }
+.je-grand { font-size: 1.3em; font-weight: 800; }
+.je-gros-avatar { font-size: 4em; line-height: 1.1; }
+.je-champ { font-size: 1.1em; padding: .5em .7em; border-radius: 12px; border: 2px solid var(--bord-fort); background: var(--surface-2); color: var(--texte); max-width: 100%; }
+.je-etiquette { display: grid; gap: .5em; justify-items: center; }
+.je-champ-code { font: 900 2.4em var(--police-titre); letter-spacing: .25em; width: 6em; text-align: center; padding-right: .3em; }
+.je-hors-ligne::before { content: "Connexion perdue. On réessaie…"; position: sticky; top: 0; z-index: 5; display: block; text-align: center; background: #ffd23f; color: #16122e; font-weight: 800; padding: .4em; }
+.je-scene { display: block; width: 100%; height: auto; border-radius: 14px; }
+
+/* Téléphone */
+.je-moi { display: flex; justify-content: space-between; gap: 1em; background: var(--surface); border-radius: 14px; padding: .5em .9em; }
+.je-avatars { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3em; }
+.je-avatars legend { margin: 0 auto .4em; }
+.je-avatars input { position: absolute; opacity: 0; }
+.je-avatars span { display: grid; place-items: center; width: 52px; height: 52px; font-size: 30px; border-radius: 14px; background: var(--surface-2); border: 3px solid transparent; cursor: pointer; }
+.je-avatars input:checked + span { border-color: var(--anneau); }
+.je-avatars input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.je-temps { height: 10px; border-radius: 9px; background: var(--voile-fort); overflow: hidden; }
+.je-temps span { display: block; height: 100%; background: var(--lien); }
+.je-eleve .je-consigne { font-size: 1.3em; }
+.je-juste { border-color: #43c46f; } .je-faux { border-color: var(--bord-fort); }
+.je-juste .je-gros-avatar { color: #43c46f; }
+
+/* Les réponses : quatre couleurs et quatre formes */
+.r0 { --c: #c22f63; } .r1 { --c: #2f55cf; } .r2 { --c: #96620a; } .r3 { --c: #1d7a43; }
+.je-choix { display: grid; gap: .6em; }
+.je-reponse { position: relative; display: flex; align-items: center; gap: .6em; width: 100%; min-height: 3.2em; padding: .5em .8em; border: 0; border-radius: 14px; background: var(--c); color: #fff; font: 800 1.1em/1.25 var(--police); text-align: left; }
+.je-reponse > i { font-style: normal; font-size: 1.2em; }
+.je-reponse > em { margin-left: auto; font-style: normal; font-size: 1.3em; background: rgba(0,0,0,.3); border-radius: 10px; padding: 0 .5em; }
+button.je-reponse:active { transform: translateY(2px); }
+.je-choix-images { grid-template-columns: 1fr 1fr; }
+.je-choix-images .je-reponse { display: block; padding: .35em; }
+.je-choix-images .je-reponse > i { position: absolute; left: .5em; top: .5em; background: var(--c); border-radius: 8px; padding: 0 .3em; }
+.je-choix-images .je-reponse > em { position: absolute; right: .4em; bottom: .4em; background: #16122e; }
+.je-mauvaise { opacity: .38; }
+.je-bonne { outline: .3em solid var(--anneau); outline-offset: .12em; }
+.je-bonne > i::after { content: " ✔"; }
+.je-mots, .je-ligne { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
+.je-ligne { min-height: 3.6em; align-items: center; border: 2px dashed var(--bord-fort); border-radius: 14px; padding: .4em; color: var(--texte-doux); }
+.je-mot { font: 800 1.15em var(--police); padding: .5em .8em; min-height: 44px; border-radius: 12px; border: 2px solid var(--bord-fort); background: var(--surface-2); color: var(--texte); }
+.je-pris { opacity: .25; }
+
+/* Tableau */
+.je-haut { display: flex; align-items: center; gap: .8em; flex-wrap: wrap; }
+.je-haut h1 { flex: 1; }
+.je-pastille { background: var(--surface); border: 2px solid var(--bord); border-radius: 99px; padding: .25em .9em; font-weight: 800; }
+.je-chrono { margin-left: auto; font: 900 1.6em/1.9 var(--police-titre); width: 1.9em; text-align: center; border-radius: 50%; background: #ffd23f; color: #16122e; }
+.je-chrono.je-vite { background: #ff3d81; }
+.je-prof #je-recues:last-child { margin-left: 0; } .je-prof .je-pastille + #je-recues { margin-left: auto; }
+.je-prof .je-consigne { text-align: center; }
+.je-phrase { font-size: 1.35em; font-weight: 800; text-align: center; }
+.je-solution { color: var(--accent-texte); margin-top: .5em; }
+.je-duo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.2em; align-items: center; }
+.je-prof .je-seul .je-choix-images { max-width: 29em; margin: 0 auto; }
+.je-ecoute { text-align: center; }
+.je-boutons { display: flex; justify-content: flex-end; align-items: center; gap: .8em; flex-wrap: wrap; }
+.je-salle { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1em; }
+.je-qr { background: #fff; padding: .5em; border-radius: 14px; width: 13em; } .je-qr svg { display: block; width: 100%; height: auto; }
+.je-adresse { font-weight: 700; overflow-wrap: anywhere; }
+.je-code { font: 900 4em/1 var(--police-titre); letter-spacing: .12em; color: var(--accent-texte); }
+.je-joueurs { grid-template-rows: auto 1fr auto auto; }
+.je-joueurs ul { display: flex; flex-wrap: wrap; gap: .5em; align-content: flex-start; min-height: 9em; }
+.je-joueurs li button { font: 800 1.1em var(--police); background: var(--surface-2); color: var(--texte); border: 2px solid var(--bord); border-radius: 12px; padding: .4em .7em; min-height: 44px; }
+.je-joueurs li button:hover { text-decoration: line-through; }
+.je-note { color: var(--texte-doux); font-size: .85em; }
+.je-series, .je-reglages { display: grid; gap: .6em; }
+.je-serie { display: flex; gap: .7em; align-items: center; background: var(--surface-2); border-radius: 14px; padding: .7em 1em; }
+.je-page input[type=radio], .je-page input[type=checkbox] { width: 1.3em; height: 1.3em; accent-color: #7ba812; }
+.je-rang { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
+.je-classement { display: grid; gap: .5em; width: 100%; max-width: 34em; margin: 0 auto; padding: 0; }
+.je-classement li { display: flex; align-items: center; gap: 1em; background: var(--surface); border-radius: 14px; padding: .5em 1em; font-size: 1.35em; }
+.je-classement span { flex: 1; } .je-classement strong, .je-classement b { font-family: var(--police-titre); }
+.je-podium { display: flex; justify-content: center; align-items: flex-end; gap: .8em; }
+.je-podium img { height: 13em; } .je-podium img:last-child { transform: scaleX(-1); }
+.je-marche { display: grid; justify-items: center; width: 9em; } .je-marche > span { font-size: 3em; line-height: 1.2; }
+.je-marche > div { width: 100%; text-align: center; font: 900 1.3em/1.4 var(--police-titre); color: #16122e; border-radius: 14px 14px 0 0; padding-top: .4em; }
+.m1 > div { height: 8em; background: #ffd23f; } .m2 > div { height: 6em; background: #c9d2f5; } .m3 > div { height: 4.4em; background: #ffab6b; }
+.je-bilan { display: grid; gap: 1em; } .je-bilan[hidden] { display: none; }
+.je-bilan table { border-collapse: collapse; width: 100%; font-size: .9em; }
+.je-bilan th, .je-bilan td { text-align: left; padding: .4em .5em; border-bottom: 1px solid var(--bord); }
+.je-bilan td:last-child, .je-bilan th:last-child { text-align: right; white-space: nowrap; }
+@container (max-width: 620px) { .je-prof .je-duo, .je-prof .je-salle { grid-template-columns: 1fr; } .je-podium img { display: none; } }

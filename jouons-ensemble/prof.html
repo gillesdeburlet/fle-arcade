@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jouons ensemble (professeur) · FLE ARCADE</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16122e">
+  <link rel="icon" href="../assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css?v=20261222a">
+  <link rel="stylesheet" href="style.css?v=20261222a">
+  <script src="../js/theme.js?v=20261222a"></script>
+</head>
+<body>
+  <main id="jeu"><noscript>Jouons ensemble a besoin de JavaScript.</noscript></main>
+  <script src="config.js?v=20261222a"></script>
+  <script src="vendor/firebase.js?v=20261222a"></script>
+  <script src="vendor/qrcode.js?v=20261222a"></script>
+  <script src="js/commun.js?v=20261222a"></script>
+  <script src="js/scenes.js?v=20261222a"></script>
+  <script src="js/transport.js?v=20261222a"></script>
+  <script src="js/prof.js?v=20261222a"></script>
+  <script>
+    if (!JE_CONFIG.firebase) document.getElementById('jeu').innerHTML = '<div class="je-page"><div class="je-carte je-centre"><h1>Jouons ensemble</h1><p>Bientôt ! Ce jeu n’est pas encore ouvert.</p><p><a href="../index.html">Retour à FLE ARCADE</a></p></div></div>';
+    else JE.monterProf(document.getElementById('jeu'), JE.transportFirebase(JE_CONFIG.firebase, 'prof'), {
+      urlEleve: new URL('index.html', location.href.split(/[?#]/)[0]).href.replace(/index\.html$/, ''),
+      qr: function (adresse) { var q = qrcode(0, 'M'); q.addData(adresse); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+    });
+  </script>
+</body>
+</html>

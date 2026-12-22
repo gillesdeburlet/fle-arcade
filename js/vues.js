@@ -69,6 +69,8 @@
         carteEspace('#/entrainement', 'cible', 'Je m’entraîne', 'Je choisis ce que je veux travailler.', 'cyan') +
         carteEspace('#/jeux', 'manette', 'Tous les jeux', 'Je retrouve tous les jeux de FLE ARCADE.', 'rose') +
         carteEspace('#/grammaire', 'grammaire', 'Grammaire en jeux', 'Je joue avec la grammaire.', 'jaune') +
+        // Quiz en direct : l'élève entre un code ; seul le professeur peut lancer une partie (docs/JOUONS-ENSEMBLE.md).
+        carteEspace('jouons-ensemble/', 'couronne', 'Jouons ensemble', 'J’ai un code : je joue avec ma classe.', 'lime', 'carte-espace-large') +
         // Visible seulement sur un petit écran (téléphone), en premier : voir css/style.css.
         carteEspace('#/telephone', 'smartphone', 'Sur mon téléphone', 'Les jeux qui marchent bien sur mon téléphone.', 'cyan', 'seulement-telephone') +
       '</nav>';
