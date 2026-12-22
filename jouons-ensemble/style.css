@@ -75,7 +75,17 @@ button.je-reponse:active { transform: translateY(2px); }
 .je-joueurs li button:hover { text-decoration: line-through; }
 .je-note { color: var(--texte-doux); font-size: .85em; }
 .je-series, .je-reglages { display: grid; gap: .6em; }
-.je-series { max-height: 60vh; overflow-y: auto; }
+.je-series { max-height: 60vh; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22em), 1fr)); }
+.je-series h3 { grid-column: 1 / -1; margin: .5em 0 0; font-size: 1em; font-weight: 800; color: var(--texte-doux); }
+.je-dossiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr)); gap: 1.1em .8em; margin: 0; padding: .5em 0 0; list-style: none; }
+.je-dossiers li { display: grid; }
+.je-dossier { position: relative; display: grid; gap: .15em; align-content: start; min-height: 5.6em; padding: .8em 1em; text-align: left; font: 1em/1.3 var(--police); color: var(--texte); background: var(--surface-2); border: 2px solid var(--seq, var(--bord-fort)); border-radius: 0 14px 14px 14px; cursor: pointer; }
+.je-dossier::before { content: ""; position: absolute; left: -2px; bottom: 100%; width: 5em; height: .55em; border-radius: 8px 8px 0 0; background: var(--seq, var(--bord-fort)); }
+.je-dossier.je-perso { --seq: var(--jaune); }
+.je-dossier b { font: 900 1.1em/1.2 var(--police-titre); } .je-dossier small { font-size: .9em; color: var(--texte-doux); align-self: end; }
+.je-dossier b, .je-dossier span { overflow-wrap: anywhere; }
+.je-dossier:hover { background: var(--voile-fort); } .je-dossier:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.je-nom { display: grid; gap: .3em; }
 .je-serie { display: flex; gap: .7em; align-items: center; background: var(--surface-2); border-radius: 14px; padding: .7em 1em; }
 .je-page input[type=radio], .je-page input[type=checkbox] { width: 1.3em; height: 1.3em; accent-color: #7ba812; }
 .je-rang { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }

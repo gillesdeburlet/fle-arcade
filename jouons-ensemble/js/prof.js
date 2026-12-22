@@ -11,9 +11,9 @@
   var DUREES = [[0, 'Sans chrono'], [20, '20 secondes'], [30, '30 secondes'], [45, '45 secondes'], [60, '1 minute']];
   var UN_JOUR = 24 * 3600 * 1000;
 
-  /** @param {Element} zone  @param {object} T transport  @param {{urlEleve:string, qr?:Function, demo?:boolean}} options */
+  /** @param {Element} zone  @param {object} T transport  @param {{urlEleve:string, qr?:Function, sequences?:Promise<object[]>, demo?:boolean}} options */
   JE.monterProf = function (zone, T, options) {
-    var S = { code: null, partie: null, vue: '', arrets: [], horloge: null, occupe: false, banques: {} };
+    var S = { code: null, partie: null, vue: '', arrets: [], horloge: null, occupe: false, banques: {}, sequences: [], reprises: [], dossier: null };
     zone.classList.add('je-prof');
 
     function dessiner(cle, html) { if (S.vue === cle) return false; S.vue = cle; JE.afficher(zone, '<div class="je-page">' + html + '</div>'); return true; }
@@ -41,40 +41,18 @@
     function ecranAccueil() {
       quitter(); S.vue = '';
       dessiner('chargement', '<p class="je-carte je-centre">Chargement…</p>');
-      Promise.all([T.lire('banques'), T.lire('parties')]).then(function (r) {
-        S.banques = r[0] || {};
-        var parties = r[1] || {}, reprises = [];
+      var sequences = Promise.resolve(options.sequences).catch(function () { return []; }); // sans les titres, les dossiers marchent quand même
+      Promise.all([T.lire('banques'), T.lire('parties'), sequences]).then(function (r) {
+        S.banques = r[0] || {}; S.sequences = r[2] || []; S.reprises = [];
+        var parties = r[1] || {};
         Object.keys(parties).forEach(function (c) {
           var p = parties[c];
           // Une partie oubliée est effacée après un jour : aucune donnée d'élève ne reste.
           if (!p.prive || !p.prive.cree || T.maintenant() - p.prive.cree > UN_JOUR) T.ecrire('parties/' + c, null).catch(rate);
-          else reprises.push([c, p]);
+          else S.reprises.push([c, p]);
         });
-        var ids = Object.keys(S.banques).sort(function (a, b) { return String(S.banques[a].titre).localeCompare(String(S.banques[b].titre), 'fr', { numeric: true }); });
-        S.vue = '';
-        dessiner('accueil', '<header class="je-haut"><h1>Jouons ensemble</h1><button type="button" class="btn btn-sombre" data-deconnexion>Se déconnecter</button></header>' +
-          (reprises.length ? '<section class="je-carte"><h2>Partie en cours</h2>' + reprises.map(function (x) {
-            return '<p class="je-rang"><span>Code <b>' + e(x[0]) + '</b> · ' + e(x[1].prive.titre) + ' · ' + 'joueurs : ' + Object.keys(x[1].joueurs || {}).length + '</span>' +
-              '<span><button type="button" class="btn btn-jouer" data-reprendre="' + e(x[0]) + '">Reprendre</button> <button type="button" class="btn btn-sombre" data-effacer="' + e(x[0]) + '">Effacer</button></span></p>';
-          }).join('') + '</section>' : '') +
-          '<form class="je-carte" id="je-lancer"><h2>Nouvelle partie</h2>' + (ids.length ? '<div class="je-series">' + ids.map(function (id, i) {
-            var b = S.banques[id];
-            return '<label class="je-serie"><input type="radio" name="banque" value="' + e(id) + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + e(b.titre) + '</b><br>' + b.questions.length + ' questions' + (b.niveau ? ' · ' + e(b.niveau) : '') + '</span></label>';
-          }).join('') + '</div>' +
-          '<div class="je-reglages"><label>Temps par question <select name="duree" class="je-champ">' + DUREES.map(function (d) { return '<option value="' + d[0] + '"' + (d[0] === 45 ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select></label>' +
-          '<label class="je-case"><input type="checkbox" name="bonus"> Bonus pour les réponses rapides</label></div>' +
-          '<button class="btn btn-3d btn-jouer btn-geant">Ouvrir la partie</button>' : '<p>Aucune série de questions pour le moment. Ajoute un fichier de questions pour commencer.</p>') + '<p class="je-alerte" role="alert"></p></form>' +
-          (options.demo ? '' : '<section class="je-carte"><h2>Mes questions</h2><p>Les questions et les réponses sont gardées dans Firebase. Toi seul peux les lire.</p>' +
-            '<label class="btn btn-sombre">Ajouter des fichiers de questions<input type="file" multiple accept=".json,application/json" class="sr-only" data-fichier></label><p id="je-import" role="status"></p></section>'));
-
-        var message = zone.querySelector('#je-import');
-        if (message && S.message) { message.textContent = S.message; S.message = null; }
-        clic('[data-deconnexion]', function () { T.deconnecter(); });
-        clic('[data-reprendre]', function (b) { ouvrir(b.dataset.reprendre); });
-        clic('[data-effacer]', function (b) { T.ecrire('parties/' + b.dataset.effacer, null).then(ecranAccueil, rate); });
-        zone.querySelector('#je-lancer').addEventListener('submit', function (ev) { ev.preventDefault(); creer(ev.target); });
-        var fichier = zone.querySelector('[data-fichier]');
-        if (fichier) fichier.addEventListener('change', function () { if (fichier.files.length) importer(Array.from(fichier.files)); });
+        // Après une partie, on retrouve le dossier d'où elle a été lancée.
+        if (S.dossier && !S.reprises.length) ecranDossier(S.dossier); else ecranDossiers();
       }).catch(function (err) {
         if (racine.console) console.error('[Jouons ensemble]', err);
         if (/permission/i.test(String(err && (err.code || err.message)))) {
@@ -85,6 +63,109 @@
           dessiner('panne', '<div class="je-carte je-centre"><h1>Pas de connexion</h1><p>Firebase ne répond pas. Vérifie Internet ou le wifi de l’école.</p><button type="button" class="btn btn-3d btn-jouer" data-encore>Réessayer</button></div>');
           clic('[data-encore]', ecranAccueil);
         }
+      });
+    }
+
+    function dossiers() { return JE.rangerEnDossiers(S.banques, S.sequences); }
+    function combien(n) { return n + ' quiz'; }
+    function page(cle, html) { S.vue = ''; dessiner(cle, html); racine.scrollTo(0, 0); }
+
+    /** Tous les dossiers. */
+    function ecranDossiers() {
+      S.dossier = null;
+      var liste = dossiers();
+      function grille(ds) {
+        return '<ul class="je-dossiers">' + ds.map(function (d) {
+          return '<li><button type="button" class="je-dossier' + (d.couleur ? ' c-' + e(d.couleur) : d.perso ? ' je-perso' : '') + '" data-dossier="' + e(d.cle) + '"><b>' + e(d.nom) + '</b>' +
+            (d.titre ? '<span>' + e(d.titre) + '</span>' : '') + '<small>' + combien(d.ids.length) + '</small></button></li>';
+        }).join('') + '</ul>';
+      }
+      var miens = liste.filter(function (d) { return d.perso; }), autres = liste.filter(function (d) { return !d.perso; });
+      page('accueil', '<header class="je-haut"><h1>Jouons ensemble</h1><button type="button" class="btn btn-sombre" data-deconnexion>Se déconnecter</button></header>' +
+        (S.reprises.length ? '<section class="je-carte"><h2>Partie en cours</h2>' + S.reprises.map(function (x) {
+          return '<p class="je-rang"><span>Code <b>' + e(x[0]) + '</b> · ' + e(x[1].prive.titre) + ' · ' + 'joueurs : ' + Object.keys(x[1].joueurs || {}).length + '</span>' +
+            '<span><button type="button" class="btn btn-jouer" data-reprendre="' + e(x[0]) + '">Reprendre</button> <button type="button" class="btn btn-sombre" data-effacer="' + e(x[0]) + '">Effacer</button></span></p>';
+        }).join('') + '</section>' : '') +
+        (liste.length ? '<section class="je-carte"><div class="je-rang"><h2>Mes dossiers</h2><button type="button" class="btn btn-sombre" data-nouveau>Nouveau dossier</button></div>' +
+          (miens.length ? grille(miens) : '<p class="je-note">Crée un dossier pour réunir les quiz de ton choix, par exemple pour une classe ou une révision.</p>') + '</section>' +
+          '<section class="je-carte"><h2>Tous les quiz</h2>' + grille(autres) + '</section>'
+          : '<section class="je-carte"><h2>Nouvelle partie</h2><p>Aucune série de questions pour le moment. Ajoute un fichier de questions pour commencer.</p></section>') +
+        '<p class="je-alerte" role="alert"></p>' +
+        (options.demo ? '' : '<section class="je-carte"><h2>Mes questions</h2><p>Les questions et les réponses sont gardées dans Firebase. Toi seul peux les lire.</p>' +
+          '<label class="btn btn-sombre">Ajouter des fichiers de questions<input type="file" multiple accept=".json,application/json" class="sr-only" data-fichier></label><p id="je-import" role="status"></p></section>'));
+
+      var message = zone.querySelector('#je-import');
+      if (message && S.message) { message.textContent = S.message; S.message = null; message.scrollIntoView({ block: 'nearest' }); }
+      clic('[data-deconnexion]', function () { T.deconnecter(); });
+      clic('[data-reprendre]', function (b) { ouvrir(b.dataset.reprendre); });
+      clic('[data-effacer]', function (b) { T.ecrire('parties/' + b.dataset.effacer, null).then(ecranAccueil, rate); });
+      clic('[data-dossier]', function (b) { ecranDossier(b.dataset.dossier); });
+      clic('[data-nouveau]', function () { ecranModifier(null); });
+      var fichier = zone.querySelector('[data-fichier]');
+      if (fichier) fichier.addEventListener('change', function () { if (fichier.files.length) importer(Array.from(fichier.files)); });
+    }
+
+    /** Un dossier ouvert : on choisit un quiz et on lance la partie. */
+    function ecranDossier(cle) {
+      var d = dossiers().filter(function (x) { return x.cle === cle; })[0];
+      if (!d) return ecranDossiers();
+      S.dossier = cle;
+      var choisi = d.ids.indexOf(S.quiz) >= 0 ? S.quiz : null;
+      function lignes(ids) {
+        return ids.map(function (id) {
+          var b = S.banques[id];
+          if (!choisi) choisi = id;
+          return '<label class="je-serie"><input type="radio" name="banque" value="' + e(id) + '"' + (id === choisi ? ' checked' : '') + '><span><b>' + e(d.perso ? b.titre : JE.titreCourt(b)) + '</b><br>' + b.questions.length + ' questions' + (b.niveau ? ' · ' + e(b.niveau) : '') + '</span></label>';
+        }).join('');
+      }
+      var voc = d.ids.filter(JE.estVocabulaire), gram = d.ids.filter(function (id) { return !JE.estVocabulaire(id); });
+      var parTheme = /^seq:/.test(cle) && voc.length && gram.length;
+      page('dossier', '<header class="je-haut"><button type="button" class="btn btn-sombre" data-retour>← Tous les dossiers</button><h1>' + e(d.nom) + (d.titre ? ' · ' + e(d.titre) : '') + '</h1>' +
+        (d.perso ? '<button type="button" class="btn btn-sombre" data-modifier>Modifier le dossier</button>' : '') + '</header>' +
+        '<form class="je-carte" id="je-lancer"><h2>Choisis un quiz</h2><div class="je-series">' +
+        (parTheme ? '<h3>Vocabulaire</h3>' + lignes(voc) + '<h3>Grammaire</h3>' + lignes(gram) : lignes(d.ids)) + '</div>' +
+        '<div class="je-reglages"><label>Temps par question <select name="duree" class="je-champ">' + DUREES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === 45 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+        '<label class="je-case"><input type="checkbox" name="bonus"> Bonus pour les réponses rapides</label></div>' +
+        '<button class="btn btn-3d btn-jouer btn-geant">Ouvrir la partie</button><p class="je-alerte" role="alert"></p></form>');
+      clic('[data-retour]', ecranDossiers);
+      clic('[data-modifier]', function () { ecranModifier(d); });
+      zone.querySelector('#je-lancer').addEventListener('submit', function (ev) { ev.preventDefault(); creer(ev.target); });
+    }
+
+    /** Créer un dossier (d = null), ou changer son nom et ses quiz. */
+    function ecranModifier(d) {
+      var liste = dossiers();
+      page('modifier', '<header class="je-haut"><button type="button" class="btn btn-sombre" data-retour>← Retour</button><h1>' + (d ? 'Modifier le dossier' : 'Nouveau dossier') + '</h1></header>' +
+        '<form class="je-carte" id="je-ranger"><label class="je-nom">Nom du dossier <input name="nom" class="je-champ" maxlength="40" autocomplete="off" value="' + e(d ? d.nom : '') + '"></label>' +
+        '<h2>Coche les quiz à mettre dedans</h2><p class="je-note">Un quiz coché reste aussi dans sa séquence.</p><div class="je-series">' +
+        liste.filter(function (x) { return !x.perso; }).map(function (x) {
+          return '<h3>' + e(x.nom) + (x.titre ? ' · ' + e(x.titre) : '') + '</h3>' + x.ids.map(function (id) {
+            return '<label class="je-serie"><input type="checkbox" name="quiz" value="' + e(id) + '"' + (d && d.ids.indexOf(id) >= 0 ? ' checked' : '') + '><span>' + e(JE.titreCourt(S.banques[id])) + '</span></label>';
+          }).join('');
+        }).join('') + '</div><p class="je-alerte" role="alert"></p><div class="je-boutons">' +
+        (d ? '<button type="button" class="btn btn-sombre" data-supprimer>Supprimer le dossier</button>' : '') +
+        '<button class="btn btn-3d btn-jouer">' + (d ? 'Enregistrer' : 'Créer le dossier') + '</button></div></form>');
+      function enregistrer(nom, ids) {
+        if (S.occupe) return;
+        S.occupe = true;
+        T.modifier('banques', JE.changementsDossier(S.banques, d && d.nom, nom, ids)).then(function () {
+          S.dossier = nom === null ? null : 'perso:' + nom; ecranAccueil();
+        }).catch(rate).then(function () { S.occupe = false; });
+      }
+      clic('[data-retour]', function () { if (d) ecranDossier(d.cle); else ecranDossiers(); });
+      clic('[data-supprimer]', function (b) {
+        if (b.dataset.sur) return enregistrer(null, []);
+        b.dataset.sur = '1'; b.textContent = 'Oui, supprimer'; alerte('Supprimer ce dossier ? Les quiz ne sont pas effacés.');
+      });
+      zone.querySelector('#je-ranger').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var nom = ev.target.nom.value.trim().replace(/\s+/g, ' ');
+        var ids = Array.from(ev.target.querySelectorAll('[name=quiz]:checked')).map(function (c) { return c.value; });
+        var pris = liste.some(function (x) { return x.nom.toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr') && !(d && x.cle === d.cle); });
+        if (!nom) return alerte('Donne un nom au dossier.');
+        if (pris) return alerte('Un dossier porte déjà ce nom.');
+        if (!ids.length) return alerte('Coche au moins un quiz.');
+        enregistrer(nom, ids);
       });
     }
 
@@ -99,7 +180,12 @@
             if (b && Array.isArray(b.questions)) b.questions = JE.mettreAEcrit(b.questions);
             var trouvees = JE.verifierBanque(b);
             if (trouvees.length) erreurs.push(((b && b.titre) || fichiers[i].name) + ' : ' + trouvees[0]);
-            else ajouts[b.id] = b;
+            else {
+              // Un quiz ajouté de nouveau reste dans les dossiers du professeur.
+              var rangs = S.banques[b.id] ? JE.dossiersDuQuiz(S.banques[b.id]) : [];
+              if (rangs.length) b.dossiers = rangs; else delete b.dossiers;
+              ajouts[b.id] = b;
+            }
           });
         });
         if (erreurs.length) { info.textContent = 'Rien n’a été ajouté. ' + erreurs.slice(0, 3).join(' '); return; }
@@ -113,6 +199,7 @@
       var choix = f.querySelector('[name=banque]:checked');
       if (!choix || S.occupe) return;
       S.occupe = true;
+      S.quiz = choix.value;
       var b = S.banques[choix.value], duree = Number(f.duree.value), bonus = f.bonus.checked;
       (function essayer(n) {
         var code = String(1000 + Math.floor(Math.random() * 9000));
@@ -284,7 +371,7 @@
 
     T.suivreConnexion(function (u) {
       if (u && !u.isAnonymous) return ecranAccueil();
-      var m = S.refus; S.refus = null; ecranConnexion(m);
+      var m = S.refus; S.refus = null; S.dossier = null; ecranConnexion(m);
     });
   };
 })(window);

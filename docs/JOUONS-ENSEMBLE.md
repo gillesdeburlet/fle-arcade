@@ -47,6 +47,12 @@ La page du professeur est publique, mais les **règles de Firebase** (`jouons-en
 - `melange` : l'ordre d'affichage des mots.
 - `scene` : objets `[nom, x, y du sol, taille]` sur une image de 480 × 300 ; le dernier est devant. Noms et fonds : voir `js/scenes.js`.
 
+## Dossiers de la page du professeur
+
+- Rangement automatique (`js/dossiers.js`) : un titre qui commence par « Séquence N · » va dans le dossier de cette séquence. Les quiz sans numéro sont placés par leur `id` (table `PLACES`) ; un `id` inconnu va dans « Autres quiz ».
+- « Nouveau dossier » : le professeur réunit les quiz de son choix. Le quiz reste aussi dans sa séquence, et supprimer un dossier n'efface aucun quiz.
+- Les noms de ces dossiers sont gardés dans Firebase, dans `banques/<id>/dossiers`. Les règles Firebase ne changent pas.
+
 ## Points et données
 
 - Bonne réponse : 100 points ; avec le bonus de vitesse, jusqu'à 50 de plus.
