@@ -15,7 +15,7 @@ La page du professeur est publique, mais les **règles de Firebase** (`jouons-en
 - **Élève** : lire la question en cours (sans la réponse), créer son pseudo, répondre une seule fois par question pendant qu'elle est ouverte, lire son propre score.
 
 ⚠ Dans ce dépôt public, les règles contiennent `ADRESSE-GOOGLE-DU-PROFESSEUR`. La vraie adresse se met seulement dans la console Firebase.
-⚠ Le dépôt est public : **ne jamais y déposer un fichier de questions**, il contient les réponses. Il s'ajoute depuis la page du professeur (« Ajouter un fichier de questions »).
+⚠ Le dépôt est public : **ne jamais y déposer un fichier de questions**, il contient les réponses. Il s'ajoute depuis la page du professeur (« Ajouter des fichiers de questions », plusieurs à la fois si besoin).
 
 ## Installation
 
@@ -41,6 +41,7 @@ La page du professeur est publique, mais les **règles de Firebase** (`jouons-en
 }
 ```
 
+- Plusieurs séries dans un seul fichier : `{ "format": "jouons-ensemble-lot", "series": [ … ] }`.
 - `bonne` commence à 0. Pour `vraifaux` : 0 = vrai, 1 = faux.
 - Tout est à l'écrit : pas de question orale (choix du professeur). Une ancienne question « ecoute » est affichée à l'écrit.
 - `melange` : l'ordre d'affichage des mots.

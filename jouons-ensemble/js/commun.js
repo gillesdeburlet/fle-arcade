@@ -35,6 +35,11 @@
     });
   };
 
+  /** Les séries d'un fichier : un lot « jouons-ensemble-lot » en contient plusieurs. */
+  JE.seriesDuFichier = function (contenu) {
+    return contenu && contenu.format === 'jouons-ensemble-lot' && Array.isArray(contenu.series) && contenu.series.length ? contenu.series : [contenu];
+  };
+
   /** Vérifie une série de questions importée. @returns {string[]} les erreurs trouvées */
   JE.verifierBanque = function (b) {
     var err = [];
