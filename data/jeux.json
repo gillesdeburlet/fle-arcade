@@ -834,8 +834,7 @@
       "url": "jeux/demenagement-kika/index.html",
       "sequencePrincipale": 10,
       "sequencesAssociees": [
-        10,
-        6
+        10
       ],
       "lancement": "iframe",
       "statut": "pret",
@@ -932,8 +931,7 @@
       "url": "jeux/agence-kika/index.html",
       "sequencePrincipale": 10,
       "sequencesAssociees": [
-        10,
-        9
+        10
       ],
       "lancement": "iframe",
       "statut": "pret",
@@ -982,8 +980,7 @@
       "url": "jeux/valise-kiko/index.html",
       "sequencePrincipale": 10,
       "sequencesAssociees": [
-        10,
-        9
+        10
       ],
       "lancement": "iframe",
       "statut": "pret",
@@ -2591,8 +2588,7 @@
       "url": "jeux/silence-on-tourne/index.html",
       "sequencePrincipale": 11,
       "sequencesAssociees": [
-        11,
-        7
+        11
       ],
       "lancement": "iframe",
       "statut": "pret",
