@@ -115,6 +115,7 @@ Cette rubrique est **à part** : ses jeux ne sont pas dans `data/jeux.json`, don
   "url": "jeux/match-des-genres/index.html",
   "statut": "pret",
   "nouveaute": true,
+  "telephone": true,
   "dateAjout": "2026-12-14"
 }
 ```
@@ -122,3 +123,16 @@ Cette rubrique est **à part** : ses jeux ne sont pas dans `data/jeux.json`, don
 - `statut` : `pret` (jouable), `en-developpement` (affiché « Bientôt »), `masque` (invisible).
 - `couleur` : `corail`, `violet`, `turquoise`, `ocre`, `vert` ou `marine`.
 - Le jeu s'ouvre avec `jouer.html?grammaire=<identifiant>` (le bouton « Jouer » de la rubrique le fait tout seul).
+- `telephone` : `true` pour proposer aussi le jeu dans « Sur mon téléphone », `false` sinon.
+
+## Proposer un jeu sur téléphone (« Sur mon téléphone »)
+
+La rubrique « Sur mon téléphone » (`index.html#/telephone`) montre une petite sélection de jeux qui marchent bien sur un téléphone tenu droit, au doigt. Elle n'a pas de jeux à elle : elle reprend les fiches marquées `"telephone": true`.
+
+- **Jeu du catalogue** : dans l'outil de gestion, ouvre la fiche et coche « Proposer sur téléphone ». Le jeu garde ses règles d'accès : s'il est verrouillé, il reste verrouillé sur téléphone aussi. Dans la liste de l'outil, ces jeux ont un 📱.
+- **Jeu de « Grammaire en jeux »** : dans `data/grammaire.json`, mets `"telephone": true` (ou `false` pour le retirer).
+- Avant de cocher un jeu, essaie-le sur un vrai téléphone, en portrait : il ne doit pas demander de clavier physique ni déborder de l'écran.
+
+Sur un téléphone, le lien « Mon téléphone » apparaît dans la barre du bas et une carte « Sur mon téléphone » en haut de l'accueil. Sur ordinateur, rien ne change.
+
+L'élève peut aussi **installer** FLE ARCADE sur son téléphone (menu du navigateur → « Ajouter à l'écran d'accueil » / « Installer l'application »). L'icône ouvre directement « Sur mon téléphone ». Les jeux déjà ouverts une fois peuvent alors se rouvrir sans Internet. Avec Internet, l'élève voit toujours la dernière version publiée.

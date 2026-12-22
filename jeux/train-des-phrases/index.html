@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16122e">
+<title>Le Train des phrases</title>
+<!-- LE TRAIN DES PHRASES · FLE ARCADE · La grammaire en jeux
+     Construire une phrase = accrocher des wagons-mots dans le bon ordre derrière la locomotive.
+     Une couleur par fonction (sujet bleu, verbe rouge, complément vert…).
+     Wagon en couleur = indispensable ; wagon transparent en pointillés ⭐ = optionnel, qui rapporte des points en plus.
+     La locomotive est à gauche : le premier mot (souvent le sujet) s'accroche juste derrière elle, et le train part vers la gauche.
+     Le fourgon de queue porte la ponctuation (point ou point d'interrogation). Le train ne part que si la phrase est correcte.
+     Modes : défi calme (10 trains, sans chrono, avec aide) et arcade (le train part à l'heure, 3 vies).
+     Types de phrases au choix dans le menu : phrase simple, négation, question, pronoms avant le verbe.
+     Les données (script « donnees ») sont testables seules : node outils/test-train-des-phrases.js
+     Fichier autonome : fonctionne seul (double-clic) et dans FLE ARCADE. Aucune ressource externe. -->
+<style>
+:root{
+  --ink:#16122e; --ink2:#241d4a; --card:#1d1842; --line:rgba(255,255,255,.16);
+  --lime:#c6ff3d; --cyan:#35e0ff; --pink:#ff3d81; --yellow:#ffd23f; --red:#ff4d5e; --green:#2fd27a; --violet:#8b5cf6; --orange:#ff9f43;
+  --font:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#2b2357 0%,var(--ink) 65%);color:#fff;font-family:var(--font);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.hidden{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.wrap{width:100%;max-width:620px;display:flex;flex-direction:column;flex:1;min-height:0}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 26px;border-radius:18px;background:#fff;color:var(--ink);
+  font:900 19px/1 var(--display);letter-spacing:.02em;box-shadow:0 6px 0 #b6aedb;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b6aedb}
+.btn.primary{background:var(--lime);box-shadow:0 6px 0 #7db315}
+.btn.primary:active{box-shadow:0 2px 0 #7db315}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.35);border:1px solid var(--line)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.ibtn{width:44px;height:44px;border-radius:50%;background:rgba(16,12,38,.74);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;flex:none}
+.ibtn:active{transform:scale(.92)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* ---------- Couleurs des fonctions ---------- */
+.f-S{--c:#3d7bff;--t:#fff;--d:#2350b8}
+.f-V{--c:#ff4d5e;--t:#fff;--d:#b3202f}
+.f-C{--c:#2fd27a;--t:#06301a;--d:#168a4c}
+.f-P{--c:#a66bff;--t:#fff;--d:#6c3bc4}
+.f-N{--c:#ff6fb1;--t:#3a0620;--d:#c22e74}
+.f-Q{--c:#f2efff;--t:#16122e;--d:#9f97cf}
+.f-L{--c:#ffd23f;--t:#3b2c00;--d:#b38a10}
+.f-T{--c:#35e0ff;--t:#03323d;--d:#1592ad}
+.f-A{--c:#ff9f43;--t:#3a1a00;--d:#b8661a}
+.f-M{--c:#d7b98a;--t:#3a2a10;--d:#8f7148}
+
+/* ---------- Menu ---------- */
+#menu{overflow:auto;padding-bottom:10px}
+.logo{text-align:center;margin:8px 0 4px}
+.logo .t1{font:900 15px/1 var(--display);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+.logo h1{margin:8px 0 0;font:900 clamp(30px,9.5vw,46px)/1.02 var(--display);letter-spacing:.01em}
+.logo h1 span{color:var(--pink)} .logo h1 em{font-style:normal;color:var(--lime)}
+.how{margin:14px 2px 4px;font-size:15px;line-height:1.35;color:#ddd8f7}
+.how p{margin:8px 0}
+.how b{color:#fff}
+.demo{display:flex;flex-wrap:wrap;gap:6px 0;align-items:flex-end;justify-content:center;margin:12px 0 4px;transform-origin:center}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;margin:10px 0 0;font-size:14px;color:#ddd8f7}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{flex:none;width:26px;height:18px;border-radius:5px;background:var(--c);border:2px solid var(--d)}
+.legend small{color:#a59fd0}
+.legend2{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:14px;color:#ddd8f7;flex-wrap:wrap}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.legend2 i{width:30px;height:20px;border-radius:5px;background:#3d7bff;border:3px solid #2350b8}
+.legend2 i.o{background:transparent;border:3px dashed rgba(255,255,255,.75)}
+h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#c9c3ea;margin:18px 4px 10px}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mode{padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:900;font-size:16px;min-height:70px;line-height:1.15}
+.mode .e{display:block;font-size:26px;margin-bottom:4px}
+.mode small{display:block;font-weight:400;font-size:12.5px;color:#c9c3ea;margin-top:3px}
+.mode.on{background:rgba(255,210,63,.14);border-color:var(--yellow)}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.typ{position:relative;padding:10px 8px 10px 38px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:900;font-size:16px;min-height:64px;text-align:left}
+.typ small{display:block;font-weight:400;font-size:13px;color:#c9c3ea;margin-top:4px;line-height:1.25}
+.typ::before{content:"";position:absolute;left:10px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.4)}
+.typ.on{background:rgba(198,255,61,.12);border-color:var(--lime)}
+.typ.on::before{content:"✓";background:var(--lime);border-color:var(--lime);color:var(--ink);font:900 15px/18px var(--font);text-align:center}
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lvl{padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:900;font-size:16px;min-height:64px}
+.lvl small{display:block;font-weight:400;font-size:13px;color:#c9c3ea;margin-top:4px;line-height:1.25}
+.lvl.on{background:rgba(53,224,255,.14);border-color:var(--cyan)}
+.go{margin-top:20px;display:flex;justify-content:center}
+.go .btn{width:100%;height:70px;font-size:26px}
+.note{text-align:center;color:#c9c3ea;font-size:14px;margin-top:12px;min-height:18px}
+
+/* ---------- Wagons ---------- */
+.wag{position:relative;flex:none;height:58px;min-width:58px;margin:0 7px 12px 0;padding:6px 12px 0;border-radius:10px 10px 6px 6px;
+  background:var(--c);color:var(--t);border:3px solid var(--d);box-shadow:inset 0 -6px 0 rgba(0,0,0,.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1;transition:transform .1s}
+.wag .w{font-weight:900;font-size:19px;white-space:nowrap;margin-top:3px}
+.wag .lb{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.78;margin-top:5px;white-space:nowrap}
+.wag::before,.wag::after{content:"";position:absolute;bottom:-11px;width:15px;height:15px;border-radius:50%;background:#2a2450;border:3px solid #9a92c9}
+.wag::before{left:8px} .wag::after{right:8px}
+.wag.opt{background:rgba(255,255,255,.04);color:#fff;border:3px dashed rgba(255,255,255,.75);box-shadow:none}
+.wag.opt .lb{color:var(--c);opacity:1}
+.wag.opt::before,.wag.opt::after{background:var(--ink);border-color:rgba(255,255,255,.6);border-style:dashed}
+.wag .st{position:absolute;top:-10px;right:-8px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.wag:active{transform:translateY(2px)}
+.wag.pop{animation:pop .22s}
+.wag.ko{animation:shake .35s;outline:4px solid var(--red);outline-offset:2px}
+.wag.ok{outline:3px solid #fff;outline-offset:2px}
+.wag.pulse{animation:pulse .7s 3}
+.wag.mini{height:auto;min-width:0;padding:5px 9px 6px;margin:0 5px 10px 0}
+.wag.mini .w{font-size:15px;margin:0}
+.wag.mini .lb{font-size:9px;margin-top:3px}
+.wag.mini::before,.wag.mini::after{width:11px;height:11px;bottom:-8px;border-width:2px}
+.demo .loco{width:66px;height:50px;margin-bottom:10px} .demo .loco .win{width:22px;height:17px;right:6px;top:6px} .demo .fin{width:38px;height:36px;margin-bottom:18px} .demo .fin b{width:22px;height:22px;margin-left:-11px;font-size:19px;line-height:21px;top:3px}
+.train .wag{margin-right:9px;margin-bottom:24px}
+.train .wag .cpl{position:absolute;left:-12px;bottom:12px;width:12px;height:5px;background:#9a92c9;border-radius:2px}
+
+/* Locomotive */
+.loco{position:relative;flex:none;width:92px;height:70px;margin:0 9px 12px 0;align-self:flex-end}
+.loco svg{display:block;width:100%;height:100%;overflow:visible;transform:scaleX(-1)}
+.loco .win{position:absolute;right:8px;top:8px;width:30px;height:24px;border-radius:6px;background:#bff3ff;border:3px solid #b3135a}
+.fin{position:relative;flex:none;width:50px;height:46px;margin:0 0 24px 0;align-self:flex-end;border-radius:8px 8px 6px 6px;background:#4a4280;border:3px solid #9a92c9}
+.fin b{position:absolute;left:50%;top:4px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#fff;color:var(--ink);text-align:center;font:900 26px/28px var(--display)}
+.fin i{position:absolute;bottom:-11px;width:13px;height:13px;border-radius:50%;background:#2a2450;border:3px solid #9a92c9}
+.fin i:first-of-type{left:3px} .fin i:last-of-type{right:3px}
+.fin .cpl{position:absolute;left:-12px;bottom:10px;width:12px;height:5px;background:#9a92c9;border-radius:2px}
+.loco .smoke{position:absolute;left:16px;top:-6px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0}
+.moving .loco .smoke{animation:smoke .6s infinite}
+.moving .loco .smoke:nth-child(3){animation-delay:.3s}
+
+/* ---------- Jeu ---------- */
+.hud{display:flex;align-items:center;gap:8px;width:100%;flex:none}
+.score{flex:1;display:flex;justify-content:center;align-items:center;gap:12px;height:44px;border-radius:999px;background:rgba(16,12,38,.74);border:1px solid var(--line);
+  font:900 17px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 10px}
+.score .p{color:var(--lime)} .score .n{color:#a59fd0;font:400 13px/1 var(--font)} .score .h{letter-spacing:2px}
+.prompt{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:32px;text-align:center}
+.kind{font:900 12px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#ddd8f7}
+.ctx{font-weight:900;font-size:19px;color:var(--yellow)}
+.timer{flex:none;height:30px;margin-top:8px;border-radius:999px;background:rgba(16,12,38,.74);border:1px solid var(--line);position:relative;overflow:hidden}
+.timer .bar{position:absolute;inset:0;right:auto;width:100%;background:linear-gradient(90deg,var(--green),var(--lime));transition:width .25s linear}
+.timer.low .bar{background:linear-gradient(90deg,var(--red),var(--orange))}
+.timer .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 14px/1 var(--display);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.yard{flex:1;min-height:0;overflow:auto;margin-top:8px;padding:10px 6px 0;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.train{display:flex;flex-wrap:wrap;align-items:flex-end;min-height:82px;
+  background:repeating-linear-gradient(to bottom,transparent 0 72px,#8f86c4 72px 75px,transparent 75px 82px);transition:transform 1.3s cubic-bezier(.5,0,.9,.6)}
+.train.moving{transform:translateX(-130vw)}
+.empty{flex:1;align-self:center;min-width:140px;color:#a59fd0;font-size:15px;text-align:center;padding:0 8px 14px}
+.msg{flex:none;min-height:46px;margin:8px 0 2px;padding:12px 12px;border-radius:14px;font-size:15.5px;line-height:1.3;text-align:center}
+.msg.info{background:rgba(255,255,255,.06);color:#ddd8f7}
+.msg.ko{background:rgba(255,77,94,.16);color:#ffd0d5;border:1px solid rgba(255,77,94,.5)}
+.msg.ok{background:rgba(47,210,122,.16);color:#c9ffe0;border:1px solid rgba(47,210,122,.5)}
+.msg b{color:#fff}
+.quayh{flex:none;font:900 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#a59fd0;margin:8px 4px 8px}
+.quay{flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;min-height:72px;max-height:34vh;overflow:auto;padding:12px 4px 2px;
+  border-radius:18px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 14px,rgba(255,255,255,.07) 14px 28px);border:1px dashed var(--line)}
+.actions{flex:none;display:grid;grid-template-columns:auto auto 1fr;gap:8px;margin-top:10px}
+.actions .btn{height:54px;font-size:16px;padding:0 14px}
+.actions .btn.primary{font-size:20px}
+.lock .wag{pointer-events:none}
+
+/* ---------- Fenêtres ---------- */
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,6,22,.6);animation:fade .15s}
+.sheet .box{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;
+  padding:18px 16px max(16px,env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.3,.7,.3,1.1)}
+@media (min-width:620px) and (min-height:560px){ .sheet{align-items:center} .sheet .box{border-radius:26px;border-bottom:1px solid var(--line)} }
+.kicker{font:900 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#c9c3ea}
+.ttl{font:900 24px/1.15 var(--display);text-align:center;margin:10px 0 6px}
+.ttl.ok{color:var(--green)} .ttl.ko{color:#ff8a95} .ttl.st{color:var(--yellow)}
+.txt{text-align:center;color:#ddd8f7;font-size:16px;line-height:1.4}
+.txt b{color:#fff}
+.say{margin:12px auto 0;text-align:center;font-size:22px;font-weight:900;color:#fff;line-height:1.3}
+.say .s-S{color:#8fb3ff} .say .s-V{color:#ff8a95} .say .s-C{color:#6ff0a8} .say .s-P{color:#c9a6ff} .say .s-N{color:#ff9fcb}
+.say .s-L{color:var(--yellow)} .say .s-T{color:var(--cyan)} .say .s-A{color:var(--orange)} .say .s-M{color:#e6cfa8} .say .s-Q{color:#fff;text-decoration:underline}
+.pts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.pts span{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:14px}
+.pts span b{color:var(--lime)}
+.stars{text-align:center;font-size:34px;letter-spacing:4px;margin-top:8px}
+.stars .off{opacity:.22;filter:grayscale(1)}
+.sheetbtns{display:flex;justify-content:center;margin-top:16px}
+.sheetbtns .btn{min-width:60%}
+.big{font:900 clamp(30px,9vw,44px)/1.05 var(--display);text-align:center;margin:6px 0}
+.review{margin:12px 0 0;padding:0;list-style:none;max-height:34vh;overflow:auto}
+.review li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06);margin-top:6px;font-size:15px;line-height:1.3}
+.review li .sr{flex:none;font-size:13px;letter-spacing:1px}
+.endbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.endbtns .btn{width:100%;padding:0 10px;font-size:17px}
+.toast{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:999px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:17px;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);animation:toast 1.8s forwards;pointer-events:none;white-space:nowrap}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:none;opacity:1}}
+@keyframes pulse{0%,100%{transform:none}50%{transform:translateY(-8px)}}
+@keyframes smoke{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(26px,-26px) scale(1.8)}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media (max-height:680px){ .wag{height:52px;padding-top:4px} .wag .w{font-size:17px} .wag .lb{margin-top:3px} .actions .btn{height:48px}
+  .train .wag{margin-bottom:24px} .train{min-height:76px;background:repeating-linear-gradient(to bottom,transparent 0 66px,#8f86c4 66px 69px,transparent 69px 76px)} .loco{height:64px;width:84px} .fin{height:42px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== MENU ===== -->
+  <div id="menu" class="wrap">
+    <div class="logo">
+      <div class="t1">La grammaire en jeux</div>
+      <h1>Le <span>Train</span> des <em>phrases</em></h1>
+    </div>
+    <div class="how">
+      <div class="demo" id="demo"></div>
+      <p>Touche les wagons sur le quai pour les <b>accrocher dans le bon ordre</b> derrière la locomotive. Une erreur ? Touche le wagon pour le renvoyer sur le quai. Puis appuie sur <b>Départ</b> : le train ne part que si la phrase est correcte.</p>
+      <div class="legend2"><span><i></i><b>indispensable</b> : en couleur</span><span><i class="o"></i>⭐ <b>optionnel</b> : transparent, des points en plus</span></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <h2>Mode</h2>
+    <div class="modes" id="modes">
+      <button class="mode" data-m="calme"><span class="e">🧘</span>Défi calme<small>10 trains, sans chrono, avec aide</small></button>
+      <button class="mode" data-m="arcade"><span class="e">⏱️</span>Arcade<small>Le train part à l’heure ! 3 vies</small></button>
+    </div>
+    <h2>Quelles phrases ?</h2>
+    <div class="types" id="types">
+      <button class="typ" data-t="simple">Phrase simple<small>je mange une pomme</small></button>
+      <button class="typ" data-t="negation">La négation<small>je <u>ne</u> mange <u>pas</u></small></button>
+      <button class="typ" data-t="question">La question<small><u>est-ce que</u> tu manges ?</small></button>
+      <button class="typ" data-t="pronoms">Les pronoms<small>je <u>la</u> mange</small></button>
+    </div>
+    <h2>Niveau</h2>
+    <div class="levels" id="levels">
+      <button class="lvl" data-l="n1">Niveau 1<small>Petits trains : 1 wagon ⭐ au plus</small></button>
+      <button class="lvl" data-l="n2">Niveau 2<small>Longs trains : jusqu’à 3 wagons ⭐</small></button>
+    </div>
+    <div class="go"><button class="btn primary" id="play">JOUER ▶</button></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <!-- ===== JEU ===== -->
+  <div id="game" class="wrap hidden">
+    <div class="hud">
+      <button class="ibtn" id="quit" aria-label="Retour au menu">✕</button>
+      <div class="score" id="score" aria-live="off"></div>
+      <button class="ibtn" id="sound" aria-label="Son">🔊</button>
+    </div>
+    <div class="prompt" id="prompt"></div>
+    <div class="timer hidden" id="timer"><div class="bar" id="tbar"></div><div class="lab" id="tlab"></div></div>
+    <div class="yard" id="yard"><div class="train" id="train" aria-label="Le train"></div></div>
+    <div class="msg info" id="msg" aria-live="polite"></div>
+    <div class="quayh">Sur le quai</div>
+    <div class="quay" id="quay" aria-label="Les wagons sur le quai"></div>
+    <div class="actions">
+      <button class="btn ghost" id="help" aria-label="Aide">💡</button>
+      <button class="btn ghost" id="clear" aria-label="Tout renvoyer sur le quai">↺</button>
+      <button class="btn primary" id="go">DÉPART 🚂</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FENÊTRE (réussite, fin de partie) ===== -->
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
+
+<script id="donnees">
+'use strict';
+/* =====================================================================
+   DONNÉES (sans interface : testable seul)
+   Une phrase = des wagons séparés par « | », dans l'ordre normal.
+   Chaque wagon : « FONCTION texte ». Fonctions :
+     S sujet · V verbe · C complément · P pronom (avant le verbe) · N négation (ne / pas)
+     Q question (est-ce que, où…) · L lieu · T temps · A adjectif · M manière (comment ? avec qui ?)
+   « + » après la fonction = wagon optionnel (on peut l'enlever, la phrase reste correcte).
+   « * » = wagon mobile : il peut aller au début OU à la fin de la phrase (Demain, je… / Je… demain).
+           Les wagons mobiles sont toujours écrits à la fin de la phrase.
+   « @… » en tête = petite question de contexte affichée au-dessus (pour les pronoms).
+   L'apostrophe colle les mots : « j' | aime » → « J'aime ».
+   ===================================================================== */
+const TRAIN = (function(){
+  const FONCTIONS = {
+    S:{ nom:'sujet', aide:'qui ?' },
+    V:{ nom:'verbe', aide:'l’action' },
+    C:{ nom:'complément', aide:'quoi ? qui ?' },
+    P:{ nom:'pronom', aide:'le, la, lui, y, en…' },
+    N:{ nom:'négation', aide:'ne… pas' },
+    Q:{ nom:'question', aide:'est-ce que, où…' },
+    L:{ nom:'lieu', aide:'où ?' },
+    T:{ nom:'temps', aide:'quand ?' },
+    A:{ nom:'adjectif', aide:'comment est le nom ?' },
+    M:{ nom:'manière', aide:'comment ? avec qui ?' }
+  };
+  const TYPES = {
+    simple:   { nom:'Phrase simple',  badge:'Phrase affirmative', fin:'.' },
+    negation: { nom:'La négation',    badge:'Phrase négative',    fin:'.' },
+    question: { nom:'La question',    badge:'Question',           fin:'?' },
+    pronoms:  { nom:'Les pronoms',    badge:'Avec un pronom',     fin:'.' }
+  };
+  const BRUT = {
+simple: `
+S je | V mange | C une pomme | A+ rouge | L+* à la cantine
+S ma sœur | V regarde | C un film | A+ drôle | T+* ce soir
+S nous | V jouons | C au football | L+* dans la cour | M+* avec nos amis
+S le professeur | V explique | C la leçon | T+* aujourd'hui
+S mon père | V prépare | C une soupe | A+ chaude | T+* le soir
+S tu | V portes | C un pull | A+ bleu | T+* aujourd'hui
+S les enfants | V lisent | C une histoire | A+ amusante | L+* à la bibliothèque
+S Ahmed | V achète | C du pain | L+* à la boulangerie | T+* le matin
+S ma mère | V travaille | L à l'hôpital | T+* la nuit
+S je | V vais | L à l'école | T+* le lundi | M+* à vélo
+S nous | V habitons | L dans un appartement | A+ moderne
+S les élèves | V prennent | C le bus | L+* devant l'école | T+* à huit heures
+S Sara | V écrit | C une lettre | C+ à sa grand-mère
+S mon frère | V court | M+ vite | L dans le parc
+S je | V parle | M+ un peu | C français
+S le chat | V mange | C la souris | L+* dans le jardin
+S les filles | V chantent | C une chanson | A+ française
+S tu | V fais | C tes devoirs | L+* dans ta chambre | T+* après l'école
+S nous | V visitons | C un musée | A+ célèbre | T+* samedi
+S Youssef | V aime | C la musique | A+ africaine
+S mes parents | V achètent | C une voiture | A+ blanche
+S je | V cherche | C mon cahier | A+ jaune | L+* dans mon sac
+S la directrice | V ouvre | C la porte | T+* à huit heures
+S mon ami | V invite | C ses copains | L+* à la maison | T+* dimanche
+`,
+negation: `
+S je | N ne | V mange | N pas | C de poisson | L+* à la cantine
+S mon frère | N ne | V regarde | N pas | C la télé | T+* le soir
+S nous | N n' | V avons | N pas | C de voiture
+S elle | N n' | V aime | N pas | C le sport
+S les élèves | N ne | V parlent | N pas | L+* dans le couloir
+S tu | N ne | V travailles | N pas | T+* le dimanche
+S je | N ne | V comprends | N pas | C la question
+S Amina | N ne | V boit | N pas | C de café | T+* le matin
+S il | N ne | V joue | N plus | C au tennis
+S nous | N ne | V sommes | N pas | C fatigués
+S je | N ne | V vais | N jamais | L à la piscine | T+* le lundi
+S mes amis | N ne | V prennent | N pas | C le bus | T+* le matin
+S le magasin | N n' | V ouvre | N pas | T+* le dimanche
+S vous | N n' | V écoutez | N pas | C la musique | A+ classique
+S ma sœur | N ne | V mange | N jamais | C de chocolat
+S je | N n' | V ai | N pas | C de stylo | A+ rouge
+S les enfants | N ne | V dorment | N pas | T+* l'après-midi
+S Karim | N ne | V porte | N pas | C de lunettes
+`,
+question: `
+Q est-ce que | S tu | V aimes | C le chocolat
+Q est-ce que | S vous | V parlez | C français
+Q est-ce qu' | S il | V habite | L à Bruxelles
+Q où | Q est-ce que | S tu | V habites
+Q quand | Q est-ce que | S nous | V partons | L+ en vacances
+Q qu'est-ce que | S tu | V manges | T+ le matin
+Q qu'est-ce que | S vous | V faites | T+ ce week-end
+Q où | Q est-ce qu' | S elle | V travaille
+Q est-ce que | S tu | V as | C un frère
+Q à quelle heure | Q est-ce que | S le film | V commence
+Q comment | Q est-ce que | S tu | V vas | L+ à l'école
+Q pourquoi | Q est-ce que | S tu | V pleures
+Q est-ce que | S les élèves | V mangent | L+ à la cantine
+Q qui | V parle | C arabe | L+ dans la classe
+Q est-ce que | S ta mère | V travaille | T+ le samedi
+Q combien de frères | Q est-ce que | S tu | V as
+Q où | Q est-ce que | S vous | V allez | T+ demain
+Q est-ce que | S tu | V veux | C un dessert
+`,
+pronoms: `
+@🍎 La pomme ? | S je | P la | V mange | T+* maintenant
+@🎬 Le film ? | S nous | P le | V regardons | T+* ce soir
+@🧑‍🤝‍🧑 Tes amis ? | S je | P les | V invite | T+* samedi
+@👵 Ta grand-mère ? | S tu | P lui | V téléphones | T+* le dimanche
+@👨‍🏫 Le professeur ? | S les élèves | P lui | V posent | C une question
+@👪 Tes parents ? | S je | P leur | V écris | C une lettre
+@🏊 À la piscine ? | S nous | P y | V allons | T+* le mercredi
+@🥖 Du pain ? | S j' | P en | V achète | T+* le matin
+@🍏 Des pommes ? | S elle | P en | V mange | C trois
+@📖 Ce livre ? | S je | N ne | P le | V lis | N pas
+@📺 La télé ? | S mon frère | P la | V regarde | T+* le soir
+@✏️ L'exercice ? | S je | P le | V comprends | M+ bien
+@👧 Ta sœur ? | S je | P l' | V aide | T+* après l'école
+@🏙️ À Bruxelles ? | S ils | P y | V habitent | T+* depuis deux ans
+@📚 Les devoirs ? | S tu | P les | V fais | L+* dans ta chambre
+@⚽ Du sport ? | S nous | P en | V faisons | T+* le samedi
+@🧑‍💼 Le directeur ? | S je | N ne | P lui | V parle | N pas | M+ souvent
+@🍽️ À la cantine ? | S les élèves | P y | V mangent | T+* à midi
+`
+  };
+
+  function parse(line, type, k){
+    const parts = line.split('|').map(s => s.trim()).filter(Boolean);
+    let ctx = null;
+    if (parts[0][0] === '@') { ctx = parts.shift().slice(1); }
+    const wagons = parts.map((p, i) => {
+      const m = p.match(/^([SVCPNQLTAM])(\+?)(\*?) (.+)$/);
+      if (!m) throw new Error('Wagon mal écrit : « ' + p + ' » dans « ' + line + ' »');
+      return { i, f:m[1], opt:m[2] === '+', mob:m[3] === '*', txt:m[4] };
+    });
+    return { id:type + '-' + k, type, ctx, wagons, fin:TYPES[type].fin };
+  }
+  const PHRASES = [];
+  for (const type in BRUT) BRUT[type].trim().split('\n').forEach((l, k) => PHRASES.push(parse(l.trim(), type, k)));
+
+  /* Permutations d'une petite liste (au plus 3 wagons mobiles). */
+  function perms(a){ if (a.length < 2) return [a.slice()]; const out = []; a.forEach((x, i) => perms(a.filter((_, j) => j !== i)).forEach(p => out.push([x].concat(p)))); return out; }
+
+  /* Tous les ordres corrects pour un ensemble de wagons (objets de la phrase).
+     Les wagons non mobiles gardent l'ordre normal ; les mobiles vont au début ou à la fin. */
+  function ordres(set){
+    const fixes = set.filter(w => !w.mob).sort((a, b) => a.i - b.i);
+    const mobs = set.filter(w => w.mob).sort((a, b) => a.i - b.i);
+    const out = [];
+    const n = mobs.length;
+    for (let mask = 0; mask < (1 << n); mask++) {
+      const debut = mobs.filter((_, j) => mask & (1 << j)), finl = mobs.filter((_, j) => !(mask & (1 << j)));
+      perms(debut).forEach(d => perms(finl).forEach(f => out.push({ seq:d.concat(fixes, f), debut:d.length })));
+    }
+    return out;
+  }
+  const txt = seq => seq.map(w => w.txt).join('|');
+
+  /* Vérifie un train. offerts = wagons proposés ; poses = wagons accrochés (dans l'ordre).
+     Réponse : { ok:true, debut } ou { ok:false, manque:[wagons] } ou { ok:false, faux:index, attendu:wagon, avant:wagon } */
+  function verifier(offerts, poses){
+    const manque = offerts.filter(w => !w.opt && !poses.includes(w));
+    if (manque.length) return { ok:false, manque };
+    const t = txt(poses), os = ordres(poses);
+    const bon = os.find(o => txt(o.seq) === t);
+    if (bon) return { ok:true, debut:bon.debut };
+    let best = null, bestK = -1;
+    os.forEach(o => { let k = 0; while (k < poses.length && o.seq[k].txt === poses[k].txt) k++; if (k > bestK) { bestK = k; best = o; } });
+    return { ok:false, faux:bestK, attendu:best.seq[bestK], avant:bestK > 0 ? best.seq[bestK - 1] : null, apres:best.seq[bestK + 1] || null, ordre:best };
+  }
+
+  /* Écrit la phrase correctement : majuscule, virgule après un wagon mobile placé au début, ponctuation. */
+  function ecrire(seq, debut, fin, avecFonctions){
+    let s = '', html = '';
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    seq.forEach((w, k) => {
+      let mot = w.txt;
+      if (k === 0) mot = mot.charAt(0).toUpperCase() + mot.slice(1);
+      const sep = k === 0 ? '' : (/['’]$/.test(seq[k - 1].txt) ? '' : ' ');
+      const virg = (k < debut) ? ',' : '';
+      s += sep + mot + virg;
+      html += sep + '<span class="s-' + w.f + '">' + esc(mot) + '</span>' + virg;
+    });
+    const p = fin === '?' ? ' ?' : '.';
+    return { texte:s + p, html:html + p };
+  }
+
+  /* Choisit les wagons d'une phrase pour un niveau : n1 = 1 wagon optionnel au plus, n2 = 3 au plus. */
+  function tirer(ph, niveau, rnd){
+    rnd = rnd || Math.random;
+    const opts = ph.wagons.filter(w => w.opt);
+    const max = niveau === 'n1' ? 1 : 3;
+    const pris = opts.slice().sort(() => rnd() - .5).slice(0, max);
+    return ph.wagons.filter(w => !w.opt || pris.includes(w));
+  }
+
+  return { FONCTIONS, TYPES, PHRASES, ordres, verifier, ecrire, tirer };
+})();
+if (typeof module !== 'undefined') module.exports = TRAIN;
+</script>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const F = TRAIN.FONCTIONS;
+
+/* ---------- préférences et records (sur l'appareil uniquement) ---------- */
+const STORE = 'fle-train-des-phrases';
+let prefs = { mode:'calme', types:['simple'], level:'n1', sound:true, records:{} };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+if (!['calme','arcade'].includes(prefs.mode)) prefs.mode = 'calme';
+if (!Array.isArray(prefs.types)) prefs.types = ['simple'];
+prefs.types = prefs.types.filter(t => TRAIN.TYPES[t]); if (!prefs.types.length) prefs.types = ['simple'];
+if (!['n1','n2'].includes(prefs.level)) prefs.level = 'n1';
+if (!prefs.records || typeof prefs.records !== 'object') prefs.records = {};
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch(e){} };
+
+/* ---------- son (Web Audio, aucun fichier) ---------- */
+const Sfx = {
+  ctx:null,
+  tone(freq, dur, type, vol, when){
+    if (!prefs.sound) return;
+    try {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); }
+      const t = this.ctx.currentTime + (when||0), o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type||'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol||.15, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+dur);
+    } catch(e){}
+  },
+  clac(){ this.tone(300,.05,'square',.07); this.tone(180,.06,'square',.06,.04); },
+  back(){ this.tone(240,.06,'triangle',.08); },
+  ko(){ this.tone(200,.22,'sawtooth',.08); },
+  tchou(){ [0,.18,.36].forEach(d => { this.tone(520,.14,'square',.06,d); this.tone(660,.14,'square',.05,d); }); [880,1175].forEach((f,i)=>this.tone(f,.18,'triangle',.1,.6+i*.1)); },
+  tic(){ this.tone(1200,.03,'square',.05); },
+  lose(){ [440,370,311].forEach((f,i)=>this.tone(f,.2,'triangle',.1,i*.14)); },
+  win(){ [660,830,990,1320].forEach((f,i)=>this.tone(f,.16,'square',.08,i*.08)); }
+};
+/* ---------- voix (synthèse vocale de l'appareil) ---------- */
+const Voice = {
+  v:null,
+  init(){
+    if (!('speechSynthesis' in window)) return;
+    const pk = () => {
+      const fr = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
+      const score = x => (/^fr[-_]BE/i.test(x.lang)?4:0) + (/^fr[-_]FR/i.test(x.lang)?2:0) + (x.localService?1:0);
+      this.v = fr.sort((a,b)=>score(b)-score(a))[0] || null;
+    };
+    pk(); try { speechSynthesis.addEventListener('voiceschanged', pk); } catch(e){}
+  },
+  say(text){
+    if (!prefs.sound || !this.v) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = this.v; u.lang = this.v.lang; u.rate = .9; speechSynthesis.speak(u); } catch(e){}
+  }
+};
+Voice.init();
+
+/* ---------- dessin ---------- */
+function wagonHTML(w, cls){
+  return '<button class="wag f-' + w.f + (w.opt ? ' opt' : '') + (cls ? ' ' + cls : '') + '" data-i="' + w.i + '">' +
+    '<span class="w">' + esc(w.txt) + '</span><span class="lb">' + F[w.f].nom + '</span>' + (w.opt ? '<span class="st">⭐</span>' : '') + '<span class="cpl"></span></button>';
+}
+function locoHTML(){
+  return '<div class="loco" aria-label="Locomotive">' +
+    '<svg viewBox="0 0 92 70" aria-hidden="true">' +
+      '<rect x="0" y="0" width="50" height="46" rx="8" fill="#ff3d81" stroke="#b3135a" stroke-width="3"/>' +
+      '<path d="M48 18 H80 Q90 18 90 30 V46 H48 Z" fill="#8b5cf6" stroke="#5b34b5" stroke-width="3"/>' +
+      '<rect x="66" y="4" width="10" height="16" rx="2" fill="#2a2450" stroke="#9a92c9" stroke-width="2"/>' +
+      '<rect x="-2" y="44" width="94" height="8" rx="3" fill="#2a2450"/>' +
+      '<path d="M90 40 L98 50 H86 Z" fill="#ffd23f"/>' +
+      '<circle cx="16" cy="58" r="10" fill="#2a2450" stroke="#9a92c9" stroke-width="3"/>' +
+      '<circle cx="44" cy="58" r="8" fill="#2a2450" stroke="#9a92c9" stroke-width="3"/>' +
+      '<circle cx="72" cy="58" r="8" fill="#2a2450" stroke="#9a92c9" stroke-width="3"/>' +
+    '</svg><span class="win"></span><span class="smoke"></span><span class="smoke"></span></div>';
+}
+/* Fourgon de queue : il porte la ponctuation de la phrase. */
+function finHTML(fin){
+  return '<div class="fin" aria-label="' + (fin === '?' ? 'Point d’interrogation' : 'Point') + '"><span class="cpl"></span><b>' + (fin === '?' ? '?' : '.') + '</b><i></i><i></i></div>';
+}
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+(function menuStatique(){
+  const demo = TRAIN.PHRASES[0].wagons; // je mange une pomme rouge à la cantine (exemple du menu)
+  $('#demo').innerHTML = '<div class="train" style="background:none;min-height:0;justify-content:center">' + locoHTML() + demo.map(w => wagonHTML(w, 'mini')).join('') + finHTML('.') + '</div>';
+  $('#legend').innerHTML = Object.keys(F).map(k => '<div class="f-' + k + '"><i></i><span><b>' + F[k].nom + '</b> <small>' + F[k].aide + '</small></span></div>').join('');
+})();
+function refreshMenu(){
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.m === prefs.mode));
+  document.querySelectorAll('.typ').forEach(b => { const on = prefs.types.includes(b.dataset.t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('.lvl').forEach(b => b.classList.toggle('on', b.dataset.l === prefs.level));
+  const rec = prefs.records[recKey()];
+  $('#note').textContent = prefs.mode === 'arcade' ? (rec ? '🏆 Ton record avec ces réglages : ' + rec + ' points' : 'Complète chaque train avant son départ !') : '';
+}
+const recKey = () => prefs.level + ':' + prefs.types.slice().sort().join('+');
+$('#modes').onclick = e => { const b = e.target.closest('.mode'); if (!b) return; prefs.mode = b.dataset.m; save(); refreshMenu(); };
+$('#types').onclick = e => {
+  const b = e.target.closest('.typ'); if (!b) return;
+  const t = b.dataset.t, has = prefs.types.includes(t);
+  if (has && prefs.types.length === 1) { toast('Choisis au moins un type de phrase'); return; }
+  prefs.types = has ? prefs.types.filter(x => x !== t) : prefs.types.concat(t);
+  save(); refreshMenu();
+};
+$('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return; prefs.level = b.dataset.l; save(); refreshMenu(); };
+$('#play').onclick = () => start();
+$('#quit').onclick = () => { stopGame(); show('menu'); };
+$('#sound').onclick = () => { prefs.sound = !prefs.sound; save(); $('#sound').textContent = prefs.sound ? '🔊' : '🔇'; };
+$('#sound').textContent = prefs.sound ? '🔊' : '🔇';
+function show(id){ $('#menu').classList.toggle('hidden', id !== 'menu'); $('#game').classList.toggle('hidden', id !== 'game'); if (id === 'menu') refreshMenu(); }
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1900); }
+
+/* =====================================================================
+   PARTIE
+   ===================================================================== */
+const CALME_TRAINS = 10, VIES = 3;
+let G = null, tick = null;
+
+function stopGame(){ if (G) G.over = true; clearInterval(tick); closeSheet(); }
+
+function start(){
+  stopGame();
+  const pool = TRAIN.PHRASES.filter(p => prefs.types.includes(p.type));
+  G = { mode:prefs.mode, level:prefs.level, pool, deck:[], n:0, score:0, vies:VIES, review:[], over:false, recent:[] };
+  $('#help').classList.toggle('hidden', G.mode !== 'calme');
+  $('.actions').style.gridTemplateColumns = G.mode === 'calme' ? 'auto auto 1fr' : 'auto 1fr';
+  $('#timer').classList.toggle('hidden', G.mode !== 'arcade');
+  show('game');
+  nextTrain();
+}
+
+/* Pioche équilibrée entre les types choisis, sans répéter avant d'avoir tout vu. */
+function draw(){
+  if (!G.deck.length) {
+    const byType = {};
+    G.pool.forEach(p => (byType[p.type] = byType[p.type] || []).push(p));
+    const lists = Object.values(byType).map(l => shuffle(l.slice()));
+    const out = []; let k = 0;
+    while (lists.some(l => l.length)) { const l = lists[k % lists.length]; if (l.length) out.push(l.pop()); k++; }
+    if (G.last && out[0] === G.last && out.length > 1) out.push(out.shift());
+    G.deck = out;
+  }
+  return G.last = G.deck.shift();
+}
+
+function nextTrain(){
+  if (G.over) return;
+  closeSheet();
+  if (G.mode === 'calme' && G.n >= CALME_TRAINS) return finish();
+  if (G.mode === 'arcade' && G.vies <= 0) return finish();
+  G.n++;
+  const ph = draw();
+  const offerts = TRAIN.tirer(ph, G.level);
+  let quai = shuffle(offerts.slice());
+  for (let essai = 0; essai < 6 && TRAIN.verifier(offerts, quai).ok; essai++) quai = shuffle(quai);
+  G.cur = { ph, offerts, quai, poses:[], erreurs:0, aide:false, fini:false };
+  const t = TRAIN.TYPES[ph.type];
+  $('#prompt').innerHTML = '<span class="kind">' + t.badge + '</span>' + (ph.ctx ? '<span class="ctx">' + esc(ph.ctx) + '</span>' : '');
+  const nOpt = offerts.filter(w => w.opt).length;
+  setMsg('info', nOpt ? 'Accroche les wagons indispensables. Bonus : ' + (nOpt > 1 ? 'les ' + nOpt + ' wagons ⭐' : 'le wagon ⭐') + '\u00a0!' : 'Accroche tous les wagons dans le bon ordre.');
+  renderAll();
+  arrive();
+  if (G.mode === 'arcade') startClock();
+}
+
+function hud(){
+  if (G.mode === 'calme') $('#score').innerHTML = '<span class="n">Train</span> ' + Math.min(G.n, CALME_TRAINS) + '/' + CALME_TRAINS + ' <span class="p">' + G.score + ' pts</span>';
+  else $('#score').innerHTML = '<span class="h">' + '❤️'.repeat(Math.max(0, G.vies)) + '<span style="opacity:.25">' + '🤍'.repeat(VIES - Math.max(0, G.vies)) + '</span></span> <span class="p">' + G.score + ' pts</span>';
+}
+function renderAll(){
+  const c = G.cur;
+  hud();
+  $('#train').innerHTML = locoHTML() + (c.poses.length ? c.poses.map(w => wagonHTML(w)).join('') + finHTML(c.ph.fin) : '<div class="empty">Touche un wagon sur le quai pour l’accrocher derrière la locomotive.</div>');
+  $('#quay').innerHTML = c.quai.length ? c.quai.map(w => wagonHTML(w)).join('') : '<div class="empty" style="padding:6px 0 18px">Le quai est vide.</div>';
+  $('#go').disabled = !c.poses.length;
+}
+function setMsg(kind, html){ const m = $('#msg'); m.className = 'msg ' + kind; m.innerHTML = html; }
+function byIdx(list, i){ return list.find(w => w.i === +i); }
+
+$('#quay').onclick = e => {
+  const b = e.target.closest('.wag'); const c = G && G.cur; if (!b || !c || c.fini) return;
+  const w = byIdx(c.quai, b.dataset.i); if (!w) return;
+  c.quai = c.quai.filter(x => x !== w); c.poses.push(w);
+  Sfx.clac(); renderAll();
+  const last = $('#train').querySelectorAll('.wag'); if (last.length) last[last.length - 1].classList.add('pop');
+  const y = $('#yard'); y.scrollTop = y.scrollHeight;
+};
+$('#train').onclick = e => {
+  const b = e.target.closest('.wag'); const c = G && G.cur; if (!b || !c || c.fini) return;
+  const w = byIdx(c.poses, b.dataset.i); if (!w) return;
+  c.poses = c.poses.filter(x => x !== w); c.quai.push(w);
+  Sfx.back(); renderAll();
+};
+$('#clear').onclick = () => { const c = G && G.cur; if (!c || c.fini || !c.poses.length) return; c.quai = c.quai.concat(c.poses); c.poses = []; Sfx.back(); renderAll(); };
+
+/* Indice selon le wagon attendu à la place de l'erreur. */
+function indice(r){
+  const w = r.attendu, nm = '<b>' + esc(w.txt) + '</b>';
+  const av = r.avant;
+  switch (w.f) {
+    case 'S': return 'Le <b>sujet</b> (wagon bleu) vient avant le verbe. Qui fait l’action ?';
+    case 'V':
+      if (av && av.f === 'P') return 'Le <b>verbe</b> (wagon rouge) vient juste après le pronom.';
+      if (av && av.f === 'N') return 'Le <b>verbe</b> (wagon rouge) vient juste après « ' + esc(av.txt) + ' ».';
+      if (av && av.f === 'Q') return 'Après le mot de la question, le <b>verbe</b> (wagon rouge).';
+      return 'Après le sujet (bleu), le <b>verbe</b> (wagon rouge).';
+    case 'N':
+      if (/^n/.test(w.txt) && w.txt.length <= 3) return '« ' + nm + ' » se place après le sujet, juste avant ' + (r.apres && r.apres.f === 'P' ? 'le pronom.' : 'le verbe.');
+      return '« ' + nm + ' » se place juste après le verbe.';
+    case 'P': return 'Le <b>pronom</b> (wagon violet) se place juste avant le verbe.';
+    case 'Q':
+      if (av && av.f === 'Q') return 'Après le mot de la question, on accroche « ' + nm + ' ».';
+      return 'La question commence par le wagon blanc « ' + nm + ' ».';
+    case 'C': return 'Le <b>complément</b> (wagon vert) vient après le verbe.';
+    case 'A': return 'L’<b>adjectif</b> (wagon orange) se place juste après son nom.';
+    case 'L': return w.mob ? 'Le <b>lieu</b> (wagon jaune) va au début ou à la fin de la phrase.' : 'Le <b>lieu</b> (wagon jaune) vient après le verbe.';
+    case 'T': return 'Le <b>temps</b> (wagon turquoise) va au début ou à la fin de la phrase.';
+    case 'M': return w.mob ? 'La <b>manière</b> (wagon beige) va au début ou à la fin de la phrase.' : '« ' + nm + ' » se place juste après ' + (av && av.f === 'N' ? '« ' + esc(av.txt) + ' ».' : 'le verbe.');
+  }
+  return 'Regarde l’ordre des wagons.';
+}
+
+$('#go').onclick = () => {
+  const c = G && G.cur; if (!c || c.fini || !c.poses.length) return;
+  const r = TRAIN.verifier(c.offerts, c.poses);
+  if (r.ok) return depart(r);
+  c.erreurs++;
+  Sfx.ko();
+  if (r.manque) {
+    const f = r.manque[0].f;
+    setMsg('ko', '🚫 Il manque un wagon indispensable : le wagon <b>' + F[f].nom + '</b>.');
+    r.manque.forEach(w => { const b = $('#quay').querySelector('.wag[data-i="' + w.i + '"]'); if (b) b.classList.add('pulse'); });
+  } else {
+    setMsg('ko', '🚫 ' + indice(r));
+    const bs = $('#train').querySelectorAll('.wag');
+    for (let k = 0; k < r.faux; k++) bs[k].classList.add('ok');
+    if (bs[r.faux]) bs[r.faux].classList.add('ko');
+  }
+  if (G.mode === 'arcade') { G.t1 -= 3000; toast('−3 secondes'); }
+  else if (c.erreurs >= 3) solutionBtn();
+};
+
+function solutionBtn(){
+  const m = $('#msg');
+  m.innerHTML += ' <button class="btn ghost" id="sol" style="height:36px;font-size:14px;padding:0 12px;margin-left:8px">Voir la solution</button>';
+  $('#sol').onclick = e => { e.stopPropagation(); solution(); };
+}
+async function solution(){
+  const c = G.cur; if (c.fini) return;
+  c.fini = true; c.aide = true;
+  const seq = TRAIN.ordres(c.offerts).find(o => o.debut === 0).seq;
+  c.poses = seq.slice(); c.quai = [];
+  renderAll();
+  $('#train').querySelectorAll('.wag').forEach(b => b.classList.add('pop'));
+  const p = TRAIN.ecrire(seq, 0, c.ph.fin);
+  setMsg('info', 'Voici la bonne phrase.');
+  G.review.push({ html:p.html, stars:0 });
+  Voice.say(p.texte);
+  await wait(1400);
+  await roule();
+  sheet('<div class="kicker">Solution</div><div class="say">' + p.html + '</div>' +
+    '<div class="txt" style="margin-top:12px">Pas de points pour ce train. Courage, le prochain arrive !</div>' +
+    '<div class="sheetbtns"><button class="btn primary" id="nx">Train suivant ▶</button></div>');
+  $('#nx').onclick = nextTrain;
+}
+
+/* Aide (défi calme) : garde le début correct et accroche le wagon suivant. */
+$('#help').onclick = () => {
+  const c = G && G.cur; if (!c || c.fini) return;
+  const set = c.offerts.filter(w => !w.opt || c.poses.includes(w));
+  const os = TRAIN.ordres(set);
+  let best = os[0], bestK = -1;
+  os.forEach(o => { let k = 0; while (k < c.poses.length && o.seq[k] && o.seq[k].txt === c.poses[k].txt) k++; if (k > bestK) { bestK = k; best = o; } });
+  if (bestK === best.seq.length && c.poses.length === best.seq.length) { setMsg('ok', '👍 Ta phrase est déjà correcte. Ajoute un wagon ⭐ ou appuie sur <b>Départ</b> !'); return; }
+  c.aide = true;
+  const garde = c.poses.slice(0, bestK);
+  const rendus = c.poses.slice(bestK);
+  const suivant = best.seq[bestK];
+  c.poses = garde.concat(suivant);
+  c.quai = c.quai.concat(rendus).filter(w => w !== suivant);
+  Sfx.clac(); renderAll();
+  const bs = $('#train').querySelectorAll('.wag'); if (bs.length) bs[bs.length - 1].classList.add('pulse');
+  setMsg('info', '💡 Le wagon <b>' + esc(suivant.txt) + '</b> (' + F[suivant.f].nom + ') vient ici.' + (rendus.length ? ' Les wagons mal placés sont retournés sur le quai.' : ''));
+};
+
+/* Le nouveau train (la locomotive seule) arrive par la droite. */
+function arrive(){
+  const t = $('#train');
+  t.style.transition = 'none'; t.classList.remove('moving'); t.style.transform = 'translateX(110vw)';
+  void t.offsetWidth;
+  t.style.transition = 'transform .55s cubic-bezier(.2,.7,.3,1)'; t.style.transform = '';
+  setTimeout(() => { t.style.transition = ''; }, 600);
+}
+function roule(){
+  return new Promise(res => {
+    $('#train').classList.add('moving');
+    Sfx.tchou();
+    setTimeout(res, 1300);
+  });
+}
+
+async function depart(r){
+  const c = G.cur; c.fini = true;
+  clearInterval(tick);
+  const nOpt = c.poses.filter(w => w.opt).length, nOff = c.offerts.filter(w => w.opt).length;
+  const nInd = c.poses.length - nOpt;
+  const parfait = !c.erreurs && !c.aide;
+  const lignes = [];
+  let pts = nInd * 10; lignes.push('<span>🚃 ' + nInd + ' wagon' + (nInd > 1 ? 's' : '') + ' <b>+' + nInd * 10 + '</b></span>');
+  if (nOpt) { pts += nOpt * 25; lignes.push('<span>⭐ ' + nOpt + ' bonus <b>+' + nOpt * 25 + '</b></span>'); }
+  if (parfait) { pts += 20; lignes.push('<span>🎯 Du premier coup <b>+20</b></span>'); }
+  if (G.mode === 'arcade') { const s = Math.max(0, Math.ceil((G.t1 - Date.now()) / 1000)); if (s) { pts += s * 2; lignes.push('<span>⏱️ ' + s + ' s d’avance <b>+' + s * 2 + '</b></span>'); } }
+  if (c.aide && G.mode === 'calme') { pts = Math.max(5, pts - 15); lignes.push('<span>💡 Aide <b>−15</b></span>'); }
+  G.score += pts;
+  const stars = parfait ? (nOpt === nOff ? 3 : 2) : 1;
+  const p = TRAIN.ecrire(c.poses, r.debut, c.ph.fin);
+  G.review.push({ html:p.html, stars });
+  setMsg('ok', '✅ Bravo ! Le train part.');
+  $('#train').querySelectorAll('.wag').forEach(b => b.classList.add('ok'));
+  hud();
+  Voice.say(p.texte);
+  await roule();
+  if (G.over) return;
+  const missed = nOff - nOpt;
+  sheet('<div class="kicker">' + (G.mode === 'calme' ? 'Train ' + G.n + ' / ' + CALME_TRAINS : 'Train n° ' + G.n) + '</div>' +
+    '<div class="ttl ok">' + (stars === 3 ? 'Train parfait !' : 'Le train est parti !') + '</div>' +
+    '<div class="stars">' + [1,2,3].map(k => '<span class="' + (k <= stars ? '' : 'off') + '">⭐</span>').join('') + '</div>' +
+    '<div class="say">' + p.html + '</div>' +
+    '<div class="pts">' + lignes.join('') + '</div>' +
+    (missed > 0 ? '<div class="txt" style="margin-top:10px;font-size:14px">Tu pouvais encore accrocher ' + (missed > 1 ? missed + ' wagons ⭐' : '1 wagon ⭐') + ' pour plus de points.</div>' : '') +
+    '<div class="sheetbtns"><button class="btn primary" id="nx">' + (G.mode === 'calme' && G.n >= CALME_TRAINS ? 'Voir mon score ▶' : 'Train suivant ▶') + '</button></div>');
+  $('#nx').onclick = nextTrain;
+}
+
+/* ---------- arcade : l'horloge ---------- */
+function dureeTrain(){
+  const base = G.level === 'n1' ? 45 : 60, min = G.level === 'n1' ? 22 : 30;
+  return Math.max(min, base - (G.n - 1) * 2) * 1000;
+}
+function startClock(){
+  clearInterval(tick);
+  const d = dureeTrain();
+  G.t0 = Date.now(); G.t1 = G.t0 + d; G.lastS = null;
+  const step = () => {
+    if (G.over || G.cur.fini) return clearInterval(tick);
+    const left = G.t1 - Date.now(), s = Math.max(0, Math.ceil(left / 1000));
+    $('#tbar').style.width = Math.max(0, left / d * 100) + '%';
+    $('#timer').classList.toggle('low', s <= 10);
+    $('#tlab').textContent = '🚉 Départ dans ' + s + ' s';
+    if (s <= 5 && s !== G.lastS && s > 0) Sfx.tic();
+    G.lastS = s;
+    if (left <= 0) { clearInterval(tick); rate(); }
+  };
+  step(); tick = setInterval(step, 200);
+}
+async function rate(){
+  const c = G.cur; if (c.fini) return;
+  c.fini = true; G.vies--;
+  Sfx.lose(); hud();
+  const seq = TRAIN.ordres(c.offerts).find(o => o.debut === 0).seq;
+  const p = TRAIN.ecrire(seq, 0, c.ph.fin);
+  G.review.push({ html:p.html, stars:0 });
+  setMsg('ko', '⌛ Trop tard ! Le train est parti sans toi.');
+  await wait(700);
+  if (G.over) return;
+  sheet('<div class="kicker">Trop tard !</div><div class="ttl ko">Le train est parti sans toi</div>' +
+    '<div class="txt">La bonne phrase :</div><div class="say">' + p.html + '</div>' +
+    '<div class="txt" style="margin-top:12px">' + (G.vies > 0 ? 'Il te reste ' + G.vies + ' vie' + (G.vies > 1 ? 's' : '') + '.' : 'Plus de vies…') + '</div>' +
+    '<div class="sheetbtns"><button class="btn primary" id="nx">' + (G.vies > 0 ? 'Train suivant ▶' : 'Voir mon score ▶') + '</button></div>');
+  Voice.say(p.texte);
+  $('#nx').onclick = nextTrain;
+}
+
+/* ---------- fin de partie ---------- */
+function finish(){
+  clearInterval(tick);
+  const stars = G.review.reduce((a, r) => a + r.stars, 0);
+  let head = '';
+  if (G.mode === 'calme') {
+    const max = CALME_TRAINS * 3;
+    head = '<div class="kicker">Défi calme terminé</div><div class="big" style="color:var(--lime)">' + G.score + ' points</div>' +
+      '<div class="txt">⭐ ' + stars + ' / ' + max + ' étoiles</div>';
+    Sfx.win();
+  } else {
+    const k = recKey(), rec = prefs.records[k] || 0, nouveau = G.score > rec;
+    if (nouveau) { prefs.records[k] = G.score; save(); }
+    head = '<div class="kicker">Fin de l’arcade</div><div class="big" style="color:var(--lime)">' + G.score + ' points</div>' +
+      '<div class="txt">' + (G.n - (G.vies <= 0 ? VIES : 0)) + ' train(s) partis à l’heure</div>' +
+      '<div class="txt" style="margin-top:6px">' + (nouveau ? '🏆 <b>Nouveau record !</b>' : '🏆 Record : ' + rec + ' points') + '</div>';
+    nouveau ? Sfx.win() : Sfx.lose();
+  }
+  const list = G.review.map(r => '<li><span class="sr">' + (r.stars ? '⭐'.repeat(r.stars) : '❌') + '</span><span>' + r.html + '</span></li>').join('');
+  sheet(head + '<ul class="review">' + list + '</ul>' +
+    '<div class="endbtns"><button class="btn ghost" id="menuB">Menu</button><button class="btn primary" id="again">Rejouer ▶</button></div>');
+  $('#again').onclick = () => start();
+  $('#menuB').onclick = () => { stopGame(); show('menu'); };
+  G.over = true;
+}
+
+/* ---------- fenêtre ---------- */
+function sheet(html){ $('#sheetBox').innerHTML = html; $('#sheet').classList.remove('hidden'); const b = $('#sheetBox .btn.primary'); if (b) setTimeout(() => b.focus(), 50); }
+function closeSheet(){ $('#sheet').classList.add('hidden'); }
+
+refreshMenu();
+</script>
+</body>
+</html>

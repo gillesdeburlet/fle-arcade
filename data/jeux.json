@@ -95,6 +95,7 @@
       "statut": "pret",
       "bossFinal": false,
       "nouveaute": true,
+      "telephone": false,
       "dateAjout": "2026-11-29"
     },
     {
@@ -383,6 +384,7 @@
       "statut": "pret",
       "bossFinal": false,
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-11-29"
     },
     {
@@ -617,6 +619,7 @@
       "statut": "pret",
       "bossFinal": false,
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-11-29"
     },
     {
@@ -758,6 +761,7 @@
       "statut": "pret",
       "bossFinal": false,
       "nouveaute": true,
+      "telephone": false,
       "dateAjout": "2026-11-29"
     },
     {
@@ -787,6 +791,287 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-11-29"
+    },
+    {
+      "id": "demenagement-kika",
+      "titre": "Le déménagement de Kika",
+      "description": "Kika déménage à Schaerbeek ! Écoute-la et place les meubles sur le plan de l’appartement : la bonne pièce, puis la bonne place. Ensuite, réponds aux questions de Mamie au téléphone.",
+      "notions": [
+        "prepositions-lieu",
+        "possessifs",
+        "il-y-a"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "quelle-piece",
+          "titre": "Dans quelle pièce ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ou-exactement",
+          "titre": "Où exactement ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "plan-sans-noms",
+          "titre": "Le plan sans noms",
+          "difficulte": "facile"
+        },
+        {
+          "id": "mamie-telephone",
+          "titre": "Mamie au téléphone",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "livraison",
+      "image": "assets/images/demenagement-kika.webp",
+      "url": "jeux/demenagement-kika/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10,
+        6
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "cartons-melanges",
+      "titre": "Les cartons mélangés",
+      "description": "Le camion a tout mélangé ! Écoute qui parle et à qui, et range chaque objet dans le bon carton. Puis parle à la place de Kika : c’est mon sac, c’est ton vélo, ce sont nos chaises…",
+      "notions": [
+        "possessifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "mon-ou-notre",
+          "titre": "Mon ou notre ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ton-votre-son-leur",
+          "titre": "Ton, votre, son, leur…",
+          "difficulte": "facile"
+        },
+        {
+          "id": "a-toi-de-parler",
+          "titre": "À toi de parler !",
+          "difficulte": "facile"
+        },
+        {
+          "id": "grand-rangement",
+          "titre": "Le grand rangement",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "reflexion",
+      "image": "assets/images/cartons-melanges.webp",
+      "url": "jeux/cartons-melanges/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "agence-kika",
+      "titre": "L’agence de Kika",
+      "description": "Kika travaille dans une agence immobilière. Écoute les clients, lis les annonces et trouve le bon logement : chambres, étage, ascenseur, loyer + charges… Puis fais visiter l’appartement !",
+      "notions": [
+        "il-y-a",
+        "nombres"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "bon-appartement",
+          "titre": "Le bon appartement",
+          "difficulte": "facile"
+        },
+        {
+          "id": "fiche-client",
+          "titre": "La fiche du client",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "visite",
+          "titre": "La visite",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "kot-studio-colocation",
+          "titre": "Kot, studio ou colocation ?",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/agence-kika.webp",
+      "url": "jeux/agence-kika/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10,
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "valise-kiko",
+      "titre": "La valise de Kiko",
+      "description": "Kiko voyage chez ses amis, ici et là-bas. Écoute la météo de Kika, trouve la saison et prépare la valise : il pleut ? il neige ? il fait chaud ? Puis donne des conseils à tes amis !",
+      "notions": [
+        "meteo",
+        "conseiller"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "meteo-images",
+          "titre": "La météo en images",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ecoute-meteo",
+          "titre": "Écoute la météo",
+          "difficulte": "facile"
+        },
+        {
+          "id": "quelle-saison",
+          "titre": "Quelle saison ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "conseils-kiko",
+          "titre": "Les conseils de Kiko",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/valise-kiko.webp",
+      "url": "jeux/valise-kiko/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10,
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "bataille-climats",
+      "titre": "La bataille des climats",
+      "description": "Ici et là-bas : compare le temps en Belgique et dans les pays de la classe. Plus, moins, aussi… que ! La carte météo de Kika, les phrases de Kiko (vrai ou faux ?), le jeu de cartes contre Kika et ta fiche « Ici et chez moi ».",
+      "notions": [
+        "comparaison",
+        "meteo",
+        "nombres"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "carte-kika",
+          "titre": "La carte de Kika",
+          "difficulte": "facile"
+        },
+        {
+          "id": "kiko-se-trompe",
+          "titre": "Kiko se trompe ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "bataille",
+          "titre": "La bataille des climats",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "ici-chez-moi",
+          "titre": "Ici et chez moi",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "assets/images/bataille-climats.webp",
+      "url": "jeux/bataille-climats/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "alerte-orange",
+      "titre": "Alerte orange à Schaerbeek !",
+      "description": "Alerte orange : une tempête arrive sur Schaerbeek ! Écoute la météo, range le balcon, donne les colis aux voisins, descends à la cave dans le noir… puis écris ton message « Ma vie ici ».",
+      "notions": [
+        "meteo",
+        "possessifs",
+        "prepositions-lieu",
+        "comparaison",
+        "vous-politesse",
+        "conseiller"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/alerte-orange.webp",
+      "url": "jeux/alerte-orange/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-22"
     },
     {
       "id": "kiko-livreur",
@@ -988,6 +1273,1363 @@
       "bossFinal": false,
       "nouveaute": true,
       "dateAjout": "2026-12-04"
+    },
+    {
+      "id": "machine-dates",
+      "titre": "La machine à dates de Kiko",
+      "description": "Kika dit une date, Kiko règle sa machine à voyager dans le temps. Écoute le jour, le mois et l’année (septante, nonante…), puis calcule avec il y a et depuis.",
+      "notions": [
+        "dates",
+        "il-y-a",
+        "depuis"
+      ],
+      "competences": [
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "les-annees",
+          "titre": "Les années",
+          "difficulte": "facile"
+        },
+        {
+          "id": "jour-et-mois",
+          "titre": "Le jour et le mois",
+          "difficulte": "facile"
+        },
+        {
+          "id": "il-y-a-depuis",
+          "titre": "Il y a, depuis",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "grandes-vies",
+          "titre": "Les grandes vies",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/machine-dates.webp",
+      "url": "jeux/machine-dates/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "nouveaux-visages",
+      "titre": "Nouveaux visages",
+      "description": "Kika écrit pour le journal de l’école. Prépare les questions (tu ou vous ?), écoute les réponses, remplis la fiche et écris l’article avec il ou elle.",
+      "notions": [
+        "dates",
+        "il-y-a",
+        "depuis",
+        "recit-passe",
+        "vous-politesse",
+        "questions"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "yanis",
+          "titre": "Interview 1 · Yanis",
+          "difficulte": "facile"
+        },
+        {
+          "id": "samira",
+          "titre": "Interview 2 · Samira",
+          "difficulte": "facile"
+        },
+        {
+          "id": "costa",
+          "titre": "Interview 3 · Madame Costa",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "diallo",
+          "titre": "Interview 4 · Monsieur Diallo",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "jumeaux",
+          "titre": "Interview 5 · Andrei et Ioana",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "interview",
+      "image": "assets/images/nouveaux-visages.webp",
+      "url": "jeux/nouveaux-visages/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "musee-grandes-vies",
+      "titre": "Le musée des grandes vies",
+      "description": "La nuit, les statues du musée se réveillent et parlent ! Écoute les indices, trouve la bonne fiche dans le catalogue, puis répare la plaque avec il ou elle.",
+      "notions": [
+        "dates",
+        "recit-passe",
+        "passe-compose"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "salle-1",
+          "titre": "Salle 1",
+          "difficulte": "facile"
+        },
+        {
+          "id": "salle-2",
+          "titre": "Salle 2",
+          "difficulte": "facile"
+        },
+        {
+          "id": "grande-salle",
+          "titre": "La grande salle",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "salle-des-eleves",
+          "titre": "La salle des élèves",
+          "difficulte": null
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "enquete",
+      "image": "assets/images/musee-grandes-vies.webp",
+      "url": "jeux/musee-grandes-vies/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "stylo-rouge-kika",
+      "titre": "Le stylo rouge de Kika",
+      "description": "Kiko a écrit des biographies pleines de fautes. Prends le stylo rouge : trouve les fautes, corrige-les et classe-les. Avec ta grille de relecture.",
+      "notions": [
+        "recit-passe",
+        "passe-compose",
+        "imparfait-passe-compose",
+        "il-y-a",
+        "depuis"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "accords-dates",
+          "titre": "Les accords et les dates",
+          "difficulte": "facile"
+        },
+        {
+          "id": "les-temps",
+          "titre": "Les temps",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "tout-melange",
+          "titre": "Tout mélangé",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reparation",
+      "image": "assets/images/stylo-rouge-kika.webp",
+      "url": "jeux/stylo-rouge-kika/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "album-kika",
+      "titre": "L’album de vacances de Kika",
+      "description": "Écoute Kika et colle ses photos dans l’album : d’abord, ensuite, enfin… j’ai mangé, j’ai pris le train !",
+      "notions": [
+        "passe-compose",
+        "connecteurs-chronologiques",
+        "recit-passe",
+        "donner-son-avis"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-et-colle",
+          "titre": "Écoute et colle",
+          "difficulte": "facile"
+        },
+        {
+          "id": "les-legendes",
+          "titre": "Les légendes",
+          "difficulte": "facile"
+        },
+        {
+          "id": "week-end-4-moments",
+          "titre": "Le week-end en 4 moments",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "reagis",
+          "titre": "Réagis !",
+          "difficulte": "facile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/album-kika.webp",
+      "url": "jeux/album-kika/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "kiko-menteur",
+      "titre": "Kiko le menteur",
+      "description": "Kiko raconte son week-end… mais une phrase est fausse ! Trouve le mensonge et montre la preuve.",
+      "notions": [
+        "passe-compose",
+        "recit-passe",
+        "jours"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "les-photos",
+          "titre": "Les photos",
+          "difficulte": "facile"
+        },
+        {
+          "id": "les-preuves",
+          "titre": "Les preuves",
+          "difficulte": "facile"
+        },
+        {
+          "id": "hier-avant-hier",
+          "titre": "Hier, avant-hier",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-de-mentir",
+          "titre": "À toi de mentir !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "enquete",
+      "image": "assets/images/kiko-menteur.webp",
+      "url": "jeux/kiko-menteur/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "carnet-voyage",
+      "titre": "Le carnet de voyage de Kiko et Kika",
+      "description": "Kiko et Kika voyagent en Belgique. Complète leur carnet : avoir ou être ? Et l’accord : parti, partie, partis, parties ?",
+      "notions": [
+        "passe-compose",
+        "masculin-feminin",
+        "connecteurs-chronologiques",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "avoir-ou-etre",
+          "titre": "Avoir ou être ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "l-accord",
+          "titre": "L’accord",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "le-verbe-complet",
+          "titre": "Le verbe complet",
+          "difficulte": "difficile"
+        },
+        {
+          "id": "journal-de-bord",
+          "titre": "Mon journal de bord",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "assets/images/carnet-voyage.webp",
+      "url": "jeux/carnet-voyage/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "radio-lundi",
+      "titre": "Radio Lundi",
+      "description": "Lundi matin, c’est la radio de l’école ! Écoute les invités, pose les bonnes questions et raconte ton week-end au micro.",
+      "notions": [
+        "passe-compose",
+        "questions",
+        "vous-politesse",
+        "recit-passe",
+        "donner-son-avis"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-et-note",
+          "titre": "Écoute et note",
+          "difficulte": "facile"
+        },
+        {
+          "id": "pose-les-questions",
+          "titre": "Pose les questions",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "le-resume",
+          "titre": "Le résumé",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-au-micro",
+          "titre": "À toi au micro !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "interview",
+      "image": "assets/images/radio-lundi.webp",
+      "url": "jeux/radio-lundi/index.html",
+      "sequencePrincipale": 7,
+      "sequencesAssociees": [
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "semaine-kiko",
+      "titre": "La semaine de Kiko",
+      "description": "Kiko a une semaine très chargée ! Écoute ses messages et remplis son agenda : demain, après-demain, lundi prochain… Accepte ou refuse les invitations et réponds avec le futur proche : je vais… / je ne vais pas…",
+      "notions": [
+        "futur-proche",
+        "jours",
+        "disponibilites",
+        "inviter-accepter-refuser"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "agenda",
+          "titre": "L’agenda",
+          "difficulte": "facile"
+        },
+        {
+          "id": "demain-apres-demain",
+          "titre": "Demain ? Après-demain ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "tu-es-libre",
+          "titre": "Tu es libre ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-de-parler",
+          "titre": "À toi de parler !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "reflexion",
+      "image": "assets/images/semaine-kiko.webp",
+      "url": "jeux/semaine-kiko/index.html",
+      "sequencePrincipale": 13,
+      "sequencesAssociees": [
+        13
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "boule-cristal-kika",
+      "titre": "La boule de cristal de Kika",
+      "description": "À la fête de l’école, Kika lit l’avenir dans sa boule de cristal… mais la boule casse les verbes ! Répare le futur simple (radical + terminaison), lance les dés (une ville, un métier) et choisis : bientôt ou plus tard ?",
+      "notions": [
+        "futur-simple",
+        "futur-proche",
+        "metiers",
+        "masculin-feminin"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "terminaisons",
+          "titre": "Les terminaisons",
+          "difficulte": "facile"
+        },
+        {
+          "id": "verbes-speciaux",
+          "titre": "Les verbes spéciaux",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-les-des",
+          "titre": "À toi les dés !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "bientot-ou-plus-tard",
+          "titre": "Bientôt ou plus tard ?",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reparation",
+      "image": "assets/images/boule-cristal-kika.webp",
+      "url": "jeux/boule-cristal-kika/index.html",
+      "sequencePrincipale": 13,
+      "sequencesAssociees": [
+        13
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "capsule-temporelle",
+      "titre": "La capsule temporelle",
+      "description": "À 15 h, la classe enterre une capsule temporelle… mais le vent a emporté les lettres et la pluie a effacé les prénoms ! Retrouve les lettres dans l’école, rends chaque lettre à la bonne personne et écris ta lettre à toi-même dans cinq ans.",
+      "notions": [
+        "futur-simple",
+        "futur-proche",
+        "metiers"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/capsule-temporelle.webp",
+      "url": "jeux/capsule-temporelle/index.html",
+      "sequencePrincipale": 13,
+      "sequencesAssociees": [
+        13
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "kiko-mal-partout",
+      "titre": "Kiko a mal partout !",
+      "description": "Kiko est tombé au skatepark : il a mal partout ! Écoute, clique sur son corps et soigne-le : j’ai mal au genou, à la tête, aux dents…",
+      "notions": [
+        "avoir-mal",
+        "imperatif",
+        "possessifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-et-soigne",
+          "titre": "Écoute et soigne",
+          "difficulte": "facile"
+        },
+        {
+          "id": "kika-a-dit",
+          "titre": "Kika a dit",
+          "difficulte": "facile"
+        },
+        {
+          "id": "j-ai-mal",
+          "titre": "J’ai mal…",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "mal-partout",
+          "titre": "Mal partout !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/kiko-mal-partout.webp",
+      "url": "jeux/kiko-mal-partout/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-16"
+    },
+    {
+      "id": "infirmerie-kika",
+      "titre": "L’infirmerie de Kika",
+      "description": "Aide Kika à l’infirmerie de l’école : écoute les patients, remplis la fiche de passage, choisis le bon soin et prends la bonne décision.",
+      "notions": [
+        "avoir-mal"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ou-depuis-quand",
+          "titre": "Où ? Depuis quand ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "trousse-kika",
+          "titre": "La trousse de Kika",
+          "difficulte": "facile"
+        },
+        {
+          "id": "fievre-ou-pas",
+          "titre": "Fièvre ou pas ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "journee-complete",
+          "titre": "La journée complète",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/infirmerie-kika.webp",
+      "url": "jeux/infirmerie-kika/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-16"
+    },
+    {
+      "id": "cabinet-kika",
+      "titre": "Le cabinet du docteur Kika",
+      "description": "Prends rendez-vous au téléphone, explique ton problème à la doctoresse Kika, remplis l’ordonnance… puis deviens le docteur ! Avec « vous ».",
+      "notions": [
+        "avoir-mal",
+        "imperatif"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "allo-le-cabinet",
+          "titre": "Allô, le cabinet ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "qu-est-ce-qui-vous-arrive",
+          "titre": "Qu’est-ce qui vous arrive ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "ordonnance",
+          "titre": "L’ordonnance",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "vous-le-docteur",
+          "titre": "C’est vous le docteur !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "interview",
+      "image": "assets/images/cabinet-kika.webp",
+      "url": "jeux/cabinet-kika/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-17"
+    },
+    {
+      "id": "kiko-malade",
+      "titre": "Kiko est malade !",
+      "description": "Lis l’ordonnance de Kiko, remplis les fiches d’absence au secrétariat, écris son message d’absence… et corrige ses fautes !",
+      "notions": [
+        "avoir-mal",
+        "depuis",
+        "vous-politesse",
+        "jours"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ordonnance-kiko",
+          "titre": "L’ordonnance de Kiko",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "secretariat",
+          "titre": "Le secrétariat",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "message-kiko",
+          "titre": "Le message de Kiko",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "detecteur-kika",
+          "titre": "Le détecteur de Kika",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/kiko-malade.webp",
+      "url": "jeux/kiko-malade/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-17"
+    },
+    {
+      "id": "samedi-soir",
+      "titre": "Samedi soir, tout est fermé !",
+      "description": "Samedi soir, Kiko a mal aux dents et tout est fermé ! Trouve le bon numéro (1733, 112, pharmacie et dentiste de garde…), téléphone, explique et aide tes amis.",
+      "notions": [
+        "avoir-mal",
+        "depuis",
+        "vous-politesse",
+        "imperatif"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/samedi-soir.webp",
+      "url": "jeux/samedi-soir/index.html",
+      "sequencePrincipale": 8,
+      "sequencesAssociees": [
+        8
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-19"
+    },
+    {
+      "id": "caisse-kiko",
+      "titre": "La caisse de Kiko",
+      "description": "Au marché Flagey, aide Kiko à la caisse : écoute les prix (septante, nonante), sers les commandes et rends la monnaie.",
+      "notions": [
+        "prix",
+        "nombres",
+        "je-voudrais",
+        "quantites",
+        "demonstratifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-le-prix",
+          "titre": "J’écoute le prix",
+          "difficulte": "facile"
+        },
+        {
+          "id": "la-commande",
+          "titre": "La commande",
+          "difficulte": "facile"
+        },
+        {
+          "id": "rendre-la-monnaie",
+          "titre": "Je rends la monnaie",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "kiko-se-trompe",
+          "titre": "Kiko se trompe !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "juste-prix",
+          "titre": "Bonus : le juste prix",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/caisse-kiko.webp",
+      "url": "jeux/caisse-kiko/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-19"
+    },
+    {
+      "id": "kika-soldes",
+      "titre": "Kika fait les soldes",
+      "description": "Au magasin Style & Co, aide Kika et ses amis à trouver le bon vêtement, la bonne couleur et la bonne taille. Trop grand ? Trop petit ? Ce, cet, cette ou ces ?",
+      "notions": [
+        "demonstratifs",
+        "couleurs",
+        "masculin-feminin",
+        "je-voudrais",
+        "vous-politesse"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "je-cherche",
+          "titre": "Je cherche…",
+          "difficulte": "facile"
+        },
+        {
+          "id": "quelle-taille",
+          "titre": "Quelle taille ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "la-cabine",
+          "titre": "La cabine",
+          "difficulte": "facile"
+        },
+        {
+          "id": "la-vitrine",
+          "titre": "La vitrine",
+          "difficulte": "facile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/kika-soldes.webp",
+      "url": "jeux/kika-soldes/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "et-avec-ceci",
+      "titre": "Et avec ceci ?",
+      "description": "Fais les courses avec Kika et Kiko : à la boulangerie, au marché et au magasin, demande poliment, écoute les prix, paie et vérifie la monnaie.",
+      "notions": [
+        "je-voudrais",
+        "vous-politesse",
+        "prix",
+        "nombres",
+        "quantites",
+        "demonstratifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "boulangerie",
+          "titre": "À la boulangerie",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "marche",
+          "titre": "Au marché",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "magasin",
+          "titre": "Au magasin",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "marche-de-la-classe",
+          "titre": "Le marché de la classe",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/et-avec-ceci.webp",
+      "url": "jeux/et-avec-ceci/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "seconde-vie",
+      "titre": "Seconde Vie",
+      "description": "Kika vend ses vêtements sur une appli de seconde main : lis les annonces, complète la sienne, réponds aux acheteurs et écris ta propre petite annonce.",
+      "notions": [
+        "demonstratifs",
+        "couleurs",
+        "masculin-feminin",
+        "prix",
+        "nombres"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "kika-cherche",
+          "titre": "Kika cherche",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "annonce-de-kika",
+          "titre": "L’annonce de Kika",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "messages",
+          "titre": "Les messages",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "mon-annonce",
+          "titre": "Mon annonce",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/seconde-vie.webp",
+      "url": "jeux/seconde-vie/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "le-ticket-perdu",
+      "titre": "Le ticket perdu",
+      "description": "C’est les soldes ! L’anorak de Kika est trop petit, mais sans ticket, pas d’échange… Avec Kiko, refais le chemin du matin (marché Flagey, boulangerie, supermarché), retrouve le ticket et échange l’anorak chez Style & Co.",
+      "notions": [
+        "je-voudrais",
+        "vous-politesse",
+        "demonstratifs",
+        "prix",
+        "nombres",
+        "couleurs"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/le-ticket-perdu.webp",
+      "url": "jeux/le-ticket-perdu/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "etoiles-kika",
+      "titre": "Les étoiles de Kika",
+      "description": "Kika lit les critiques de ses amis : film, jeu, restaurant… Combien d’étoiles ? Qui a aimé ? Lis, comprends les avis, puis écris ta propre critique.",
+      "notions": [
+        "donner-son-avis"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "les-etoiles",
+          "titre": "Les étoiles",
+          "difficulte": "facile"
+        },
+        {
+          "id": "qui-a-donne",
+          "titre": "Qui a donné combien ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "fiche-critique",
+          "titre": "La fiche critique",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-d-ecrire",
+          "titre": "À toi d’écrire !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "reflexion",
+      "image": "assets/images/etoiles-kika.webp",
+      "url": "jeux/etoiles-kika/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "sos-kika",
+      "titre": "SOS Kika",
+      "description": "Les élèves écrivent à Kika pour demander de l’aide. Choisis le bon conseil, construis tes phrases (tu devrais, il faut, l’impératif) et réponds au courrier des lecteurs… sans les catastrophes de Kiko !",
+      "notions": [
+        "conseiller",
+        "imperatif",
+        "il-faut",
+        "devoir"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "bon-conseil",
+          "titre": "Le bon conseil",
+          "difficulte": "facile"
+        },
+        {
+          "id": "machine-conseils",
+          "titre": "La machine à conseils",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "courrier-lecteurs",
+          "titre": "Le courrier des lecteurs",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "kiko-assistant",
+          "titre": "Kiko assistant catastrophe",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/sos-kika.webp",
+      "url": "jeux/sos-kika/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "barometre-kiko",
+      "titre": "Le baromètre de Kiko",
+      "description": "D’accord, pas d’accord ou ça dépend ? Place les élèves sur le baromètre, range les arguments pour ou contre, puis débats poliment avec Kiko.",
+      "notions": [
+        "donner-son-avis",
+        "accord-desaccord"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "d-accord-ou-pas",
+          "titre": "D’accord ou pas ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "le-barometre",
+          "titre": "Le baromètre",
+          "difficulte": "facile"
+        },
+        {
+          "id": "pour-ou-contre",
+          "titre": "Pour ou contre ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-de-debattre",
+          "titre": "À toi de débattre !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "assets/images/barometre-kiko.webp",
+      "url": "jeux/barometre-kiko/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "recre-en-danger",
+      "titre": "La récré en danger !",
+      "description": "La directrice interdit le foot à la récré ! Kika, déléguée de classe, interroge les élèves, prépare les arguments, mène le grand débat poliment et écrit l’article pour le journal de l’école.",
+      "notions": [
+        "donner-son-avis",
+        "accord-desaccord",
+        "conseiller",
+        "vous-politesse"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/recre-en-danger.webp",
+      "url": "jeux/recre-en-danger/index.html",
+      "sequencePrincipale": 14,
+      "sequencesAssociees": [
+        14
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "qui-etait-ce",
+      "titre": "Qui était-ce ? Les photos d’enfance",
+      "description": "Kiko a fait tomber la boîte des photos d’enfance ! Écoute les papiers (« Quand j’étais petit, j’habitais… ») et retrouve les photos. Qui était-ce ?",
+      "notions": [
+        "imparfait",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "papier-et-photo",
+          "titre": "Le papier et la photo",
+          "difficulte": "facile"
+        },
+        {
+          "id": "quel-papier",
+          "titre": "Quel papier ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "il-ou-elle",
+          "titre": "Il ou elle ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "phrase-fausse",
+          "titre": "La phrase fausse",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/qui-etait-ce.webp",
+      "url": "jeux/qui-etait-ce/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "machine-temps",
+      "titre": "La machine à remonter le temps de Kiko",
+      "description": "La machine de Kiko marche seulement avec l’imparfait ! Coupe « nous faisons » avant -ons, ajoute la bonne fin… et pars dans le Bruxelles de 1920.",
+      "notions": [
+        "imparfait",
+        "il-y-a"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "coupe-et-colle",
+          "titre": "Coupe et colle",
+          "difficulte": "facile"
+        },
+        {
+          "id": "toutes-les-personnes",
+          "titre": "Toutes les personnes",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "bruxelles-1920",
+          "titre": "Bruxelles en 1920",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ecris-imparfait",
+          "titre": "Écris l’imparfait",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reparation",
+      "image": "assets/images/machine-temps.webp",
+      "url": "jeux/machine-temps/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "silence-on-tourne",
+      "titre": "Silence, on tourne !",
+      "description": "Kika tourne des films de souvenirs. Le décor à l’imparfait tourne en boucle, l’action au passé composé arrive une fois… Une erreur ? « Coupez ! »",
+      "notions": [
+        "imparfait-passe-compose",
+        "imparfait",
+        "passe-compose",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "decor-ou-action",
+          "titre": "Décor ou action ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "moteur-action",
+          "titre": "Moteur… action !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "attention-fautes",
+          "titre": "Attention aux fautes !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "le-montage",
+          "titre": "Le montage",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "mini-defis",
+      "image": "assets/images/silence-on-tourne.webp",
+      "url": "jeux/silence-on-tourne/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11,
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "kiko-memoire",
+      "titre": "Kiko a perdu la mémoire !",
+      "description": "Après un bug de sa machine à remonter le temps, Kiko a tout oublié ! Avec Kika, va à Rochebois, pose des questions, observe et aide-le à retrouver ses 6 souvenirs d’enfance.",
+      "notions": [
+        "imparfait",
+        "imparfait-passe-compose",
+        "il-y-a",
+        "questions",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/kiko-memoire.webp",
+      "url": "jeux/kiko-memoire/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
     }
   ]
 }
