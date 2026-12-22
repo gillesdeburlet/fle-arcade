@@ -1196,6 +1196,136 @@
       "dateAjout": "2026-12-15"
     },
     {
+      "id": "semaine-kiko",
+      "titre": "La semaine de Kiko",
+      "description": "Kiko a une semaine très chargée ! Écoute ses messages et remplis son agenda : demain, après-demain, lundi prochain… Accepte ou refuse les invitations et réponds avec le futur proche : je vais… / je ne vais pas…",
+      "notions": [
+        "futur-proche",
+        "jours",
+        "disponibilites",
+        "inviter-accepter-refuser"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "agenda",
+          "titre": "L’agenda",
+          "difficulte": "facile"
+        },
+        {
+          "id": "demain-apres-demain",
+          "titre": "Demain ? Après-demain ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "tu-es-libre",
+          "titre": "Tu es libre ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-de-parler",
+          "titre": "À toi de parler !",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "reflexion",
+      "image": "assets/images/semaine-kiko.webp",
+      "url": "jeux/semaine-kiko/index.html",
+      "sequencePrincipale": 13,
+      "sequencesAssociees": [
+        13
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "boule-cristal-kika",
+      "titre": "La boule de cristal de Kika",
+      "description": "À la fête de l’école, Kika lit l’avenir dans sa boule de cristal… mais la boule casse les verbes ! Répare le futur simple (radical + terminaison), lance les dés (une ville, un métier) et choisis : bientôt ou plus tard ?",
+      "notions": [
+        "futur-simple",
+        "futur-proche",
+        "metiers",
+        "masculin-feminin"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "terminaisons",
+          "titre": "Les terminaisons",
+          "difficulte": "facile"
+        },
+        {
+          "id": "verbes-speciaux",
+          "titre": "Les verbes spéciaux",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "a-toi-les-des",
+          "titre": "À toi les dés !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "bientot-ou-plus-tard",
+          "titre": "Bientôt ou plus tard ?",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reparation",
+      "image": "assets/images/boule-cristal-kika.webp",
+      "url": "jeux/boule-cristal-kika/index.html",
+      "sequencePrincipale": 13,
+      "sequencesAssociees": [
+        13
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "capsule-temporelle",
+      "titre": "La capsule temporelle",
+      "description": "À 15 h, la classe enterre une capsule temporelle… mais le vent a emporté les lettres et la pluie a effacé les prénoms ! Retrouve les lettres dans l’école, rends chaque lettre à la bonne personne et écris ta lettre à toi-même dans cinq ans.",
+      "notions": [
+        "futur-simple",
+        "futur-proche",
+        "metiers"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/capsule-temporelle.webp",
+      "url": "jeux/capsule-temporelle/index.html",
+      "sequencePrincipale": 13,
+      "sequencesAssociees": [
+        13
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
       "id": "kiko-mal-partout",
       "titre": "Kiko a mal partout !",
       "description": "Kiko est tombé au skatepark : il a mal partout ! Écoute, clique sur son corps et soigne-le : j’ai mal au genou, à la tête, aux dents…",
@@ -1418,136 +1548,6 @@
       "bossFinal": true,
       "nouveaute": true,
       "dateAjout": "2026-12-19"
-    },
-    {
-      "id": "semaine-kiko",
-      "titre": "La semaine de Kiko",
-      "description": "Kiko a une semaine très chargée ! Écoute ses messages et remplis son agenda : demain, après-demain, lundi prochain… Accepte ou refuse les invitations et réponds avec le futur proche : je vais… / je ne vais pas…",
-      "notions": [
-        "futur-proche",
-        "jours",
-        "disponibilites",
-        "inviter-accepter-refuser"
-      ],
-      "competences": [
-        "comprehension-orale",
-        "comprehension-ecrite",
-        "production-ecrite"
-      ],
-      "niveaux": [
-        {
-          "id": "agenda",
-          "titre": "L’agenda",
-          "difficulte": "facile"
-        },
-        {
-          "id": "demain-apres-demain",
-          "titre": "Demain ? Après-demain ?",
-          "difficulte": "facile"
-        },
-        {
-          "id": "tu-es-libre",
-          "titre": "Tu es libre ?",
-          "difficulte": "moyen"
-        },
-        {
-          "id": "a-toi-de-parler",
-          "titre": "À toi de parler !",
-          "difficulte": "moyen"
-        }
-      ],
-      "difficulte": "facile",
-      "type": "reflexion",
-      "image": "assets/images/semaine-kiko.webp",
-      "url": "jeux/semaine-kiko/index.html",
-      "sequencePrincipale": 13,
-      "sequencesAssociees": [
-        13
-      ],
-      "lancement": "iframe",
-      "statut": "pret",
-      "bossFinal": false,
-      "nouveaute": true,
-      "dateAjout": "2026-12-20"
-    },
-    {
-      "id": "boule-cristal-kika",
-      "titre": "La boule de cristal de Kika",
-      "description": "À la fête de l’école, Kika lit l’avenir dans sa boule de cristal… mais la boule casse les verbes ! Répare le futur simple (radical + terminaison), lance les dés (une ville, un métier) et choisis : bientôt ou plus tard ?",
-      "notions": [
-        "futur-simple",
-        "futur-proche",
-        "metiers",
-        "masculin-feminin"
-      ],
-      "competences": [
-        "comprehension-ecrite",
-        "production-ecrite",
-        "comprehension-orale"
-      ],
-      "niveaux": [
-        {
-          "id": "terminaisons",
-          "titre": "Les terminaisons",
-          "difficulte": "facile"
-        },
-        {
-          "id": "verbes-speciaux",
-          "titre": "Les verbes spéciaux",
-          "difficulte": "moyen"
-        },
-        {
-          "id": "a-toi-les-des",
-          "titre": "À toi les dés !",
-          "difficulte": "moyen"
-        },
-        {
-          "id": "bientot-ou-plus-tard",
-          "titre": "Bientôt ou plus tard ?",
-          "difficulte": "moyen"
-        }
-      ],
-      "difficulte": "moyen",
-      "type": "reparation",
-      "image": "assets/images/boule-cristal-kika.webp",
-      "url": "jeux/boule-cristal-kika/index.html",
-      "sequencePrincipale": 13,
-      "sequencesAssociees": [
-        13
-      ],
-      "lancement": "iframe",
-      "statut": "pret",
-      "bossFinal": false,
-      "nouveaute": true,
-      "dateAjout": "2026-12-21"
-    },
-    {
-      "id": "capsule-temporelle",
-      "titre": "La capsule temporelle",
-      "description": "À 15 h, la classe enterre une capsule temporelle… mais le vent a emporté les lettres et la pluie a effacé les prénoms ! Retrouve les lettres dans l’école, rends chaque lettre à la bonne personne et écris ta lettre à toi-même dans cinq ans.",
-      "notions": [
-        "futur-simple",
-        "futur-proche",
-        "metiers"
-      ],
-      "competences": [
-        "comprehension-ecrite",
-        "comprehension-orale",
-        "production-ecrite"
-      ],
-      "difficulte": "difficile",
-      "type": "boss-final",
-      "image": "assets/images/capsule-temporelle.webp",
-      "url": "jeux/capsule-temporelle/index.html",
-      "sequencePrincipale": 13,
-      "sequencesAssociees": [
-        13
-      ],
-      "lancement": "iframe",
-      "statut": "pret",
-      "bossFinal": true,
-      "nouveaute": true,
-      "dateAjout": "2026-12-21"
     }
   ]
 }
