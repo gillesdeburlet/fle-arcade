@@ -994,6 +994,208 @@
       "dateAjout": "2026-12-04"
     },
     {
+      "id": "machine-dates",
+      "titre": "La machine à dates de Kiko",
+      "description": "Kika dit une date, Kiko règle sa machine à voyager dans le temps. Écoute le jour, le mois et l’année (septante, nonante…), puis calcule avec il y a et depuis.",
+      "notions": [
+        "dates",
+        "il-y-a",
+        "depuis"
+      ],
+      "competences": [
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "les-annees",
+          "titre": "Les années",
+          "difficulte": "facile"
+        },
+        {
+          "id": "jour-et-mois",
+          "titre": "Le jour et le mois",
+          "difficulte": "facile"
+        },
+        {
+          "id": "il-y-a-depuis",
+          "titre": "Il y a, depuis",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "grandes-vies",
+          "titre": "Les grandes vies",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/machine-dates.webp",
+      "url": "jeux/machine-dates/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "nouveaux-visages",
+      "titre": "Nouveaux visages",
+      "description": "Kika écrit pour le journal de l’école. Prépare les questions (tu ou vous ?), écoute les réponses, remplis la fiche et écris l’article avec il ou elle.",
+      "notions": [
+        "dates",
+        "il-y-a",
+        "depuis",
+        "recit-passe",
+        "vous-politesse",
+        "questions"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "yanis",
+          "titre": "Interview 1 · Yanis",
+          "difficulte": "facile"
+        },
+        {
+          "id": "samira",
+          "titre": "Interview 2 · Samira",
+          "difficulte": "facile"
+        },
+        {
+          "id": "costa",
+          "titre": "Interview 3 · Madame Costa",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "diallo",
+          "titre": "Interview 4 · Monsieur Diallo",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "jumeaux",
+          "titre": "Interview 5 · Andrei et Ioana",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "interview",
+      "image": "assets/images/nouveaux-visages.webp",
+      "url": "jeux/nouveaux-visages/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "musee-grandes-vies",
+      "titre": "Le musée des grandes vies",
+      "description": "La nuit, les statues du musée se réveillent et parlent ! Écoute les indices, trouve la bonne fiche dans le catalogue, puis répare la plaque avec il ou elle.",
+      "notions": [
+        "dates",
+        "recit-passe",
+        "passe-compose"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "salle-1",
+          "titre": "Salle 1",
+          "difficulte": "facile"
+        },
+        {
+          "id": "salle-2",
+          "titre": "Salle 2",
+          "difficulte": "facile"
+        },
+        {
+          "id": "grande-salle",
+          "titre": "La grande salle",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "salle-des-eleves",
+          "titre": "La salle des élèves",
+          "difficulte": null
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "enquete",
+      "image": "assets/images/musee-grandes-vies.webp",
+      "url": "jeux/musee-grandes-vies/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "stylo-rouge-kika",
+      "titre": "Le stylo rouge de Kika",
+      "description": "Kiko a écrit des biographies pleines de fautes. Prends le stylo rouge : trouve les fautes, corrige-les et classe-les. Avec ta grille de relecture.",
+      "notions": [
+        "recit-passe",
+        "passe-compose",
+        "imparfait-passe-compose",
+        "il-y-a",
+        "depuis"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "accords-dates",
+          "titre": "Les accords et les dates",
+          "difficulte": "facile"
+        },
+        {
+          "id": "les-temps",
+          "titre": "Les temps",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "tout-melange",
+          "titre": "Tout mélangé",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reparation",
+      "image": "assets/images/stylo-rouge-kika.webp",
+      "url": "jeux/stylo-rouge-kika/index.html",
+      "sequencePrincipale": 12,
+      "sequencesAssociees": [
+        12
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
       "id": "album-kika",
       "titre": "L’album de vacances de Kika",
       "description": "Écoute Kika et colle ses photos dans l’album : d’abord, ensuite, enfin… j’ai mangé, j’ai pris le train !",
