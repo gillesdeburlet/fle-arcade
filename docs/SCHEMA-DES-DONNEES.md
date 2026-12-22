@@ -36,6 +36,7 @@ Format des identifiants : minuscules sans accents, chiffres, tirets — ex. `art
 | `statut` | `prevu` / `en-developpement` / `pret` | oui | Statut de **développement**. Seul `pret` (= intégré et testé) peut être joué. |
 | `bossFinal` | booléen | non | Affiché dans la zone « Boss final » de la séquence. |
 | `nouveaute` | booléen | non | Étiquette « Nouveau » et section « Nouveaux jeux » de l'accueil. |
+| `telephone` | booléen | non | `true` : le jeu apparaît aussi dans « Sur mon téléphone » (`#/telephone`), avec ses règles d'accès habituelles. Absent = `false`. |
 | `dateAjout` | `AAAA-MM-JJ` ou `null` | non | Tri « Nouveautés ». |
 
 Champs inconnus : ils sont ignorés par la plateforme et conservés par l'outil de gestion.
@@ -147,4 +148,6 @@ Conséquences :
 | `index.html#/entrainement` | Je m'entraîne |
 | `index.html#/entrainement/nombres` | Je m'entraîne, notion « nombres » choisie |
 | `index.html#/jeux` | Tous les jeux |
+| `index.html#/grammaire` | Grammaire en jeux |
+| `index.html#/telephone` | Sur mon téléphone (lien à donner aux élèves qui jouent sur téléphone) |
 | `jouer.html?id=kika-run` | Page du jeu « kika-run » |

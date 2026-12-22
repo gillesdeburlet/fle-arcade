@@ -19,6 +19,7 @@
       "url": "jeux/match-des-genres/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-14"
     },
     {
@@ -36,6 +37,7 @@
       "url": "jeux/mots-fleches-kika/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": false,
       "dateAjout": "2026-12-14"
     },
     {
@@ -54,7 +56,46 @@
       "url": "jeux/memory-conjugaison/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "superqualificatif",
+      "titre": "Le Superqualificatif",
+      "description": "Pose des adjectifs bien accordés avec la carte-nom et vide ta main le premier. Bonus : trouve la place de l’adjectif !",
+      "notion": "L’accord et la place de l’adjectif",
+      "themes": [
+        "Seul, contre l’ordi ou à deux",
+        "Niveau 1",
+        "Niveau 2",
+        "Bonus : la place de l’adjectif"
+      ],
+      "couleur": "ocre",
+      "image": "assets/images/superqualificatif.webp",
+      "url": "jeux/superqualificatif/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "telephone": true,
+      "dateAjout": "2026-12-16"
+    },
+    {
+      "id": "train-des-phrases",
+      "titre": "Le Train des phrases",
+      "description": "Accroche les wagons-mots dans le bon ordre : le train ne part que si la phrase est correcte. Ajoute les wagons ⭐ pour gagner plus de points !",
+      "notion": "La construction de la phrase",
+      "themes": [
+        "Phrase simple",
+        "La négation",
+        "La question",
+        "Les pronoms"
+      ],
+      "couleur": "marine",
+      "image": "assets/images/train-des-phrases.webp",
+      "url": "jeux/train-des-phrases/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "telephone": true,
+      "dateAjout": "2026-12-16"
     },
     {
       "id": "carrefour-pronoms",
@@ -73,6 +114,7 @@
       "url": "jeux/carrefour-pronoms/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-15"
     },
     {
@@ -92,6 +134,7 @@
       "url": "jeux/pluie-pronoms/index.html",
       "statut": "pret",
       "nouveaute": true,
+      "telephone": true,
       "dateAjout": "2026-12-15"
     }
   ]

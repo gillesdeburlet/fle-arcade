@@ -8,10 +8,14 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#16122e">
   <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=20261214b">
-  <link rel="stylesheet" href="css/difficulte.css?v=20261214b">
+  <!-- Application installable (PWA) : voir manifest.webmanifest et sw.js. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icones/icone-180.png">
+  <meta name="apple-mobile-web-app-title" content="FLE ARCADE">
+  <link rel="stylesheet" href="css/style.css?v=20261216a">
+  <link rel="stylesheet" href="css/difficulte.css?v=20261216a">
   <!-- Thème clair / foncé : appliqué avant l'affichage. -->
-  <script src="js/theme.js?v=20261214b"></script>
+  <script src="js/theme.js?v=20261216a"></script>
 </head>
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -24,6 +28,7 @@
       <nav class="nav-principale" aria-label="Navigation principale">
         <ul>
           <li><a href="#/" data-espace="accueil"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Accueil</span></a></li>
+          <li class="seulement-telephone"><a href="#/telephone" data-espace="telephone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Mon téléphone</span></a></li>
           <li><a href="#/parcours" data-espace="parcours"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mon parcours</span></a></li>
           <li><a href="#/entrainement" data-espace="entrainement"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><span>Je m’entraîne</span></a></li>
           <li><a href="#/jeux" data-espace="jeux"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a5 5 0 0 1 5 5v.5a3.5 3.5 0 0 1-6.3 2.1L15 15H9l-.7.6A3.5 3.5 0 0 1 2 13.5V13a5 5 0 0 1 5-5z"/><path d="M7.5 10.5v3.5M5.75 12.25h3.5"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg><span>Tous les jeux</span></a></li>
@@ -48,16 +53,18 @@
   </footer>
 
   <!-- Ordre de chargement : outils, règles d'accès, catalogue, interface, démarrage. -->
-  <script src="js/utils.js?v=20261214b"></script>
-  <script src="js/icones.js?v=20261214b"></script>
-  <script src="js/acces.js?v=20261214b"></script>
-  <script src="js/catalogue.js?v=20261214b"></script>
-  <script src="js/filtres.js?v=20261214b"></script>
-  <script src="js/game-bridge.js?v=20261214b"></script>
-  <script src="js/composants.js?v=20261214b"></script>
-  <script src="js/vues.js?v=20261214b"></script>
-  <script src="js/grammaire.js?v=20261214b"></script>
-  <script src="js/navigation.js?v=20261214b"></script>
-  <script src="js/app.js?v=20261214b"></script>
+  <script src="js/utils.js?v=20261216a"></script>
+  <script src="js/icones.js?v=20261216a"></script>
+  <script src="js/acces.js?v=20261216a"></script>
+  <script src="js/catalogue.js?v=20261216a"></script>
+  <script src="js/filtres.js?v=20261216a"></script>
+  <script src="js/game-bridge.js?v=20261216a"></script>
+  <script src="js/composants.js?v=20261216a"></script>
+  <script src="js/vues.js?v=20261216a"></script>
+  <script src="js/grammaire.js?v=20261216a"></script>
+  <script src="js/telephone.js?v=20261216a"></script>
+  <script src="js/navigation.js?v=20261216a"></script>
+  <script src="js/app.js?v=20261216a"></script>
+  <script src="js/pwa.js?v=20261216a"></script>
 </body>
 </html>

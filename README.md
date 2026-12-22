@@ -16,6 +16,7 @@ Les élèves l'ouvrent avec un simple lien (par exemple dans Google Classroom). 
 | **Je m'entraîne** | Choisit ce qu'il veut travailler (une notion, « Écouter », « Lire »…), même d'une ancienne séquence. |
 | **Tous les jeux** | Parcourt la bibliothèque complète avec des filtres et des tris. |
 | **Grammaire en jeux** | Rubrique à part : des jeux de grammaire rapides, pensés aussi pour le téléphone. Ils ne sont pas dans les séquences ni dans « Tous les jeux ». |
+| **Sur mon téléphone** | Petite sélection de jeux qui marchent bien sur téléphone (fiches marquées `telephone`). Visible dans la barre du bas sur un téléphone ; lien direct : `index.html#/telephone`. Le site peut être installé sur l'écran d'accueil. |
 
 **Deux thèmes** : foncé (par défaut) et clair, avec la même palette. L'élève change avec le bouton « Clair / Foncé » en haut de l'écran ; son choix est retenu sur son appareil. Le thème par défaut se règle dans l'outil de gestion (onglet Réglages).
 
@@ -34,6 +35,8 @@ Pour ajouter un jeu, on ne touche à aucune page : on ajoute une fiche dans `dat
 ```
 index.html                 Plateforme (les 4 espaces)
 jouer.html                 Page de jeu (jouer.html?id=identifiant-du-jeu)
+manifest.webmanifest       Fiche d'installation sur téléphone (nom, icônes, page d'ouverture)
+sw.js                      Service worker : installation + réouverture hors connexion (réseau d'abord)
 .nojekyll                  Fichier vide utile à GitHub Pages (facultatif)
 data/
   sequences.json           Les 15 séquences du manuel (titres, missions, contenus, pages, couleurs)
@@ -53,6 +56,8 @@ js/
   vues.js                  Les écrans (Accueil, Mon parcours, Je m'entraîne, Tous les jeux)
   navigation.js            Navigation entre les écrans (adresses en #/…)
   grammaire.js             Rubrique « Grammaire en jeux » (#/grammaire)
+  telephone.js             Rubrique « Sur mon téléphone » (#/telephone)
+  pwa.js                   Active sw.js (site installable)
   app.js                   Démarrage de index.html
   jouer.js                 Démarrage de jouer.html
   game-bridge.js           Passerelle jeux ↔ plateforme : INACTIVE en 1.0 (convention pour plus tard)

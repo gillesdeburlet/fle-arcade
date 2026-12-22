@@ -216,6 +216,7 @@
         statut: statut,
         bossFinal: j.bossFinal === true,
         nouveaute: j.nouveaute === true,
+        telephone: j.telephone === true, // proposé dans « Sur mon téléphone » (#/telephone)
         dateAjout: texte(j.dateAjout) || null,
         ordre: ordre
       };
