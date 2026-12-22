@@ -5,5 +5,12 @@
  * Tant que « firebase » vaut null, la rubrique affiche « Bientôt ».
  */
 window.JE_CONFIG = {
-  firebase: null
+  firebase: {
+    apiKey: 'AIzaSyBRiuKcLW86dcwXw38Bn8VrRLy6gOZpaGU',
+    authDomain: 'jouons-ensemble-2489c.firebaseapp.com',
+    databaseURL: 'https://jouons-ensemble-2489c-default-rtdb.europe-west1.firebasedatabase.app',
+    projectId: 'jouons-ensemble-2489c',
+    appId: '1:133601259605:web:e92eca89c37567a25da4dc'
+    // Pas de « measurementId » : le jeu n'utilise pas Google Analytics.
+  }
 };
