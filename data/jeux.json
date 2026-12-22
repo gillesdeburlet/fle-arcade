@@ -1838,6 +1838,185 @@
       "bossFinal": true,
       "nouveaute": true,
       "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "qui-etait-ce",
+      "titre": "Qui était-ce ? Les photos d’enfance",
+      "description": "Kiko a fait tomber la boîte des photos d’enfance ! Écoute les papiers (« Quand j’étais petit, j’habitais… ») et retrouve les photos. Qui était-ce ?",
+      "notions": [
+        "imparfait",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "papier-et-photo",
+          "titre": "Le papier et la photo",
+          "difficulte": "facile"
+        },
+        {
+          "id": "quel-papier",
+          "titre": "Quel papier ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "il-ou-elle",
+          "titre": "Il ou elle ?",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "phrase-fausse",
+          "titre": "La phrase fausse",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "mini-defis",
+      "image": "assets/images/qui-etait-ce.webp",
+      "url": "jeux/qui-etait-ce/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "machine-temps",
+      "titre": "La machine à remonter le temps de Kiko",
+      "description": "La machine de Kiko marche seulement avec l’imparfait ! Coupe « nous faisons » avant -ons, ajoute la bonne fin… et pars dans le Bruxelles de 1920.",
+      "notions": [
+        "imparfait",
+        "il-y-a"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "coupe-et-colle",
+          "titre": "Coupe et colle",
+          "difficulte": "facile"
+        },
+        {
+          "id": "toutes-les-personnes",
+          "titre": "Toutes les personnes",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "bruxelles-1920",
+          "titre": "Bruxelles en 1920",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ecris-imparfait",
+          "titre": "Écris l’imparfait",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reparation",
+      "image": "assets/images/machine-temps.webp",
+      "url": "jeux/machine-temps/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "silence-on-tourne",
+      "titre": "Silence, on tourne !",
+      "description": "Kika tourne des films de souvenirs. Le décor à l’imparfait tourne en boucle, l’action au passé composé arrive une fois… Une erreur ? « Coupez ! »",
+      "notions": [
+        "imparfait-passe-compose",
+        "imparfait",
+        "passe-compose",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "decor-ou-action",
+          "titre": "Décor ou action ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "moteur-action",
+          "titre": "Moteur… action !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "attention-fautes",
+          "titre": "Attention aux fautes !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "le-montage",
+          "titre": "Le montage",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "mini-defis",
+      "image": "assets/images/silence-on-tourne.webp",
+      "url": "jeux/silence-on-tourne/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11,
+        7
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "kiko-memoire",
+      "titre": "Kiko a perdu la mémoire !",
+      "description": "Après un bug de sa machine à remonter le temps, Kiko a tout oublié ! Avec Kika, va à Rochebois, pose des questions, observe et aide-le à retrouver ses 6 souvenirs d’enfance.",
+      "notions": [
+        "imparfait",
+        "imparfait-passe-compose",
+        "il-y-a",
+        "questions",
+        "recit-passe"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/kiko-memoire.webp",
+      "url": "jeux/kiko-memoire/index.html",
+      "sequencePrincipale": 11,
+      "sequencesAssociees": [
+        11
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
     }
   ]
 }
