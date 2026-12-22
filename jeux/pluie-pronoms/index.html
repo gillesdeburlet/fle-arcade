@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16122e">
+<title>La Pluie de pronoms</title>
+<!-- LA PLUIE DE PRONOMS · FLE ARCADE · La grammaire en jeux
+     Une phrase à trou reste en bas de l'écran. Des pronoms tombent du ciel :
+     touche le bon avant qu'il touche le sol ! 3 vies, 20 phrases, ça accélère.
+     Types de pronoms au choix : sujets, COD, COI, y / en, toniques (un, plusieurs ou tous).
+     Fichier autonome : fonctionne seul (double-clic) et dans FLE ARCADE. Aucune ressource externe. -->
+<style>
+:root{
+  --ink:#16122e; --ink2:#241d4a; --card:rgba(22,18,48,.88); --line:rgba(255,255,255,.16);
+  --lime:#c6ff3d; --cyan:#35e0ff; --pink:#ff3d81; --yellow:#ffd23f; --red:#ff4d5e; --green:#2fd27a;
+  --font:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#23315e 0%,var(--ink) 65%);color:#fff;font-family:var(--font);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.hidden{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.wrap{width:100%;max-width:560px;display:flex;flex-direction:column;flex:1;min-height:0}
+
+/* ---------- Pluie de décor ---------- */
+.rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:.35}
+.rain i{position:absolute;top:-60px;width:2px;height:46px;border-radius:2px;background:linear-gradient(transparent,var(--cyan));animation:drop linear infinite}
+@keyframes drop{to{transform:translateY(calc(100vh + 80px))}}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 26px;border-radius:18px;background:#fff;color:var(--ink);
+  font:900 19px/1 var(--display);letter-spacing:.02em;box-shadow:0 6px 0 #b6aedb;transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b6aedb}
+.btn.primary{background:var(--lime);box-shadow:0 6px 0 #7db315}
+.btn.primary:active{box-shadow:0 2px 0 #7db315}
+.btn[disabled]{filter:grayscale(1);opacity:.5}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.35);border:1px solid var(--line)}
+.ibtn{width:44px;height:44px;border-radius:50%;background:rgba(16,12,38,.74);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;flex:none}
+.ibtn:active{transform:scale(.92)}
+.ibtn.off{opacity:.45}
+
+/* ---------- Menu ---------- */
+#menu>*{flex-shrink:0}
+#menu{overflow:auto;padding-bottom:10px;position:relative}
+.logo{text-align:center;margin:8px 0 4px}
+.logo .t1{font:900 15px/1 var(--display);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+.logo h1{margin:8px 0 0;font:900 clamp(30px,9vw,44px)/1.02 var(--display);letter-spacing:.01em}
+.logo h1 span{color:var(--pink)} .logo h1 em{font-style:normal;color:var(--cyan)}
+.how{position:relative;margin:12px auto 0;width:240px;height:110px;border-bottom:3px solid var(--lime);overflow:hidden}
+.how b{position:absolute;width:56px;height:38px;border-radius:14px;display:grid;place-items:center;font:900 16px/1 var(--display);color:var(--ink);
+  background:linear-gradient(180deg,#9df2ff,var(--cyan));box-shadow:0 4px 0 #1a9bb3;animation:fall 2.6s linear infinite}
+.how b:nth-child(1){left:6px;animation-delay:-.4s} .how b:nth-child(2){left:66px;animation-delay:-1.6s}
+.how b:nth-child(3){left:126px;animation-delay:-1s} .how b:nth-child(4){left:186px;animation-delay:-2.1s}
+@keyframes fall{from{top:-40px;opacity:0}15%{opacity:1}85%{opacity:1}to{top:72px;opacity:0}}
+.howtxt{text-align:center;color:#c9c3ea;font-size:15px;line-height:1.35;margin:10px 6px 0}
+.howtxt .k{display:none}
+@media (hover:hover) and (pointer:fine){ .howtxt .k{display:inline} }
+h2{font:900 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#c9c3ea;margin:18px 4px 10px}
+h2 small{font:400 13px/1 var(--font);letter-spacing:0;text-transform:none}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.chip{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);
+  font-weight:900;font-size:16px;text-align:left}
+.chip .e{font-size:22px}
+.chip small{display:block;font-weight:400;font-size:12px;color:#c9c3ea;margin-top:2px}
+.chip .ck{margin-left:auto;font-size:18px;opacity:0}
+.chip.on{background:rgba(198,255,61,.12);border-color:var(--lime)}
+.chip.on .ck{opacity:1;color:var(--lime)}
+.chip.all{grid-column:1/-1;justify-content:center}
+.chip.all .ck{margin-left:0}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvl{padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid var(--line);font-weight:900;font-size:16px}
+.lvl small{display:block;font-weight:400;font-size:12px;color:#c9c3ea;margin-top:4px;line-height:1.25}
+.lvl.on{background:rgba(53,224,255,.14);border-color:var(--cyan)}
+.go{margin-top:20px;display:flex;justify-content:center}
+.go .btn{width:100%;height:70px;font-size:26px}
+.best{text-align:center;color:#c9c3ea;font-size:14px;margin-top:12px;min-height:18px}
+@media (min-width:620px){ .chips{grid-template-columns:repeat(3,1fr)} }
+
+/* ---------- Jeu ---------- */
+#game{position:relative}
+.hud{display:flex;align-items:center;gap:8px;position:relative;z-index:3}
+.pill{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;background:rgba(16,12,38,.74);border:1px solid var(--line);
+  font-weight:900;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill .star{color:var(--yellow)}
+.hearts{letter-spacing:1px;font-size:16px;padding:0 10px}
+.hearts .lost{filter:grayscale(1);opacity:.3}
+.hearts.hit{animation:shake .3s}
+.grow{flex:1}
+.prog{height:8px;border-radius:99px;background:rgba(255,255,255,.14);margin:10px 4px 0;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .3s}
+.field{position:relative;flex:1;min-height:160px;margin-top:8px;overflow:hidden;border-radius:20px;
+  background:linear-gradient(180deg,rgba(53,224,255,.05),rgba(53,224,255,.0) 60%,rgba(198,255,61,.08));border:1px solid var(--line)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--lime);box-shadow:0 0 18px rgba(198,255,61,.6)}
+.ground.hit{background:var(--red);box-shadow:0 0 24px rgba(255,77,94,.9)}
+.lane{position:absolute;top:0;bottom:6px;border-left:1px dashed rgba(255,255,255,.07)}
+.drop{position:absolute;top:0;left:0;height:64px;border-radius:22px 22px 26px 26px;display:flex;align-items:center;justify-content:center;
+  font:900 clamp(20px,6.2vw,28px)/1 var(--display);color:var(--ink);background:linear-gradient(180deg,#b8f6ff,var(--cyan));
+  box-shadow:0 5px 0 #1a9bb3,0 10px 22px rgba(0,0,0,.35);will-change:transform;touch-action:none}
+.drop .n{position:absolute;top:4px;left:8px;font:700 11px/1 var(--font);opacity:.55;display:none}
+@media (hover:hover) and (pointer:fine){ .drop .n{display:block} }
+.drop.good{background:linear-gradient(180deg,#b9ffd8,var(--green));box-shadow:0 5px 0 #14965a,0 0 26px rgba(47,210,122,.8)}
+.drop.bad{background:linear-gradient(180deg,#ffc2c8,var(--red));box-shadow:0 5px 0 #b3213a;color:#fff}
+.drop.gone{opacity:0;transition:opacity .3s,transform .3s}
+.pop{animation:popx .35s forwards}
+@keyframes popx{to{opacity:0;filter:blur(2px)}}
+.panel-s{position:relative;margin-top:10px;border-radius:22px;background:linear-gradient(160deg,#fff 0%,#f5f3ff 100%);color:var(--ink);padding:30px 14px 14px;text-align:center;
+  box-shadow:0 14px 34px rgba(0,0,0,.4);min-height:118px}
+.panel-s .tag{position:absolute;top:10px;left:14px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--tc)}
+.panel-s .tag::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tc);margin-right:6px}
+.panel-s .q{font-size:clamp(15px,4.3vw,18px);color:#4a4470;line-height:1.3}
+.panel-s .q b{color:#6a40d4;background:#ece8ff;border-radius:6px;padding:0 4px}
+.panel-s .s{margin-top:8px;font:900 clamp(20px,6vw,27px)/1.25 var(--display)}
+.panel-s.shake{animation:shake .25s}
+.blank{display:inline-block;min-width:2.4em;border-bottom:4px solid #6a40d4;color:#6a40d4;padding:0 4px}
+.blank.ok{color:#14965a;border-color:#14965a}
+.blank.ko{color:var(--red);border-color:var(--red)}
+.msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:900 clamp(26px,8vw,40px)/1.1 var(--display);text-align:center;color:var(--yellow);
+  text-shadow:0 4px 0 #b38f10,0 0 30px rgba(255,210,63,.6);pointer-events:none;z-index:6;white-space:nowrap}
+.msg.ko{color:#fff;text-shadow:0 4px 0 #b3213a,0 0 30px rgba(255,77,94,.7);font-size:clamp(20px,6vw,30px)}
+.msg.anim{animation:burst 1.1s forwards}
+.plus{position:absolute;font:900 24px/1 var(--display);color:var(--lime);pointer-events:none;z-index:6;animation:up .8s forwards;transform:translateX(-50%)}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.12);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+@keyframes up{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-40px}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+/* ---------- Résultats ---------- */
+#end{overflow:auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px;margin-top:8px}
+.big{font:900 clamp(40px,13vw,60px)/1 var(--display);color:var(--lime);text-align:center}
+.sub{text-align:center;color:#c9c3ea;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stats div{background:rgba(255,255,255,.07);border-radius:16px;padding:10px 4px;text-align:center;font-size:13px;color:#c9c3ea}
+.stats b{display:block;font:900 24px/1.1 var(--display);color:#fff}
+.review{margin:14px 0 0;padding:0;list-style:none}
+.review li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,77,94,.12);margin-top:6px;font-size:16px}
+.review .blank{border:0;min-width:0;padding:0;color:var(--lime);font-weight:900}
+.review li small{display:block;color:#c9c3ea;font-size:14px;margin-top:2px}
+.endbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.endbtns .btn{width:100%;padding:0 10px;font-size:17px}
+@media (max-width:400px){ .hud{gap:6px} .pill{padding:0 10px;font-size:16px} .hearts{font-size:14px;padding:0 8px} }
+@media (max-height:640px){ .drop{height:54px} .panel-s{padding-top:26px;min-height:100px} }
+@media (prefers-reduced-motion:reduce){ .rain,.how b{animation:none!important} .msg.anim,.plus,.pop{animation-duration:.01s!important} }
+</style>
+</head>
+<body>
+<div class="rain" id="rain" aria-hidden="true"></div>
+<div id="app">
+
+  <!-- ===== MENU ===== -->
+  <div id="menu" class="wrap">
+    <div class="logo">
+      <div class="t1">La grammaire en jeux</div>
+      <h1>La Pluie <span>de</span> <em>pronoms</em></h1>
+    </div>
+    <div class="how" aria-hidden="true"><b>lui</b><b>le</b><b>leur</b><b>la</b></div>
+    <p class="howtxt">Lis la phrase en bas. Des pronoms tombent :<br>touche le bon avant qu’il touche le sol !
+      <span class="k"><br>Sur ordinateur : clique, ou touches 1 2 3 4.</span></p>
+    <h2>Pronoms <small>(un, plusieurs ou tous)</small></h2>
+    <div class="chips" id="types"></div>
+    <h2>Vitesse</h2>
+    <div class="levels" id="levels"></div>
+    <div class="go"><button class="btn primary" id="play">JOUER ▶</button></div>
+    <div class="best" id="best"></div>
+  </div>
+
+  <!-- ===== JEU ===== -->
+  <div id="game" class="wrap hidden">
+    <div class="hud">
+      <button class="ibtn" id="quit" aria-label="Retour au menu">✕</button>
+      <div class="pill"><span class="star">★</span><span id="score">0</span></div>
+      <div class="pill hearts" id="hearts" aria-label="Vies"></div>
+      <div class="grow"></div>
+      <div class="pill" id="count">1/20</div>
+      <button class="ibtn" id="sound" aria-label="Son">🔊</button>
+    </div>
+    <div class="prog"><i id="progbar"></i></div>
+    <div class="field" id="field"><div class="ground" id="ground"></div></div>
+    <div class="panel-s" id="sentence"></div>
+  </div>
+
+  <!-- ===== FIN ===== -->
+  <div id="end" class="wrap hidden">
+    <div class="logo"><div class="t1">Résultat</div></div>
+    <div class="panel">
+      <div class="big" id="endScore">0</div>
+      <div class="sub" id="endMsg"></div>
+      <div class="stats">
+        <div><b id="endOk">0</b>bonnes réponses</div>
+        <div><b id="endStreak">0</b>meilleure série</div>
+        <div><b id="endPct">0 %</b>réussite</div>
+      </div>
+      <h2 id="revTitle">À revoir</h2>
+      <ul class="review" id="review"></ul>
+      <div class="endbtns">
+        <button class="btn ghost" id="toMenu">Menu</button>
+        <button class="btn primary" id="again">Rejouer ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="banque">
+/* =====================================================================
+   BANQUE DE PHRASES · PRONOMS (même bloc dans le Carrefour et la Pluie)
+   Une phrase = "question|réponse avec ___|bon pronom" (+ "|x:pronom,pronom" = pièges à ne pas proposer).
+   Dans la question, le groupe remplacé est entre ** ** : le bon pronom est celui qui le remplace.
+   Pièges : on propose toujours en priorité le « jumeau » du bon pronom (le ↔ la, lui ↔ leur, y ↔ en…).
+   ===================================================================== */
+const PRONOMS = (() => {
+  const TYPES = [
+    { id:'sujets', label:'Sujets', ex:'je, j’, tu, il, elle…', emoji:'👤', c:'#ff3d81',
+      pool:['je','j’','tu','il','elle','nous','vous','ils','elles'],
+      jumeaux:{ 'je':'j’', 'j’':'je', 'il':'elle', 'elle':'il', 'ils':'elles', 'elles':'ils', 'nous':'vous', 'vous':'nous', 'tu':'je' },
+      items:[
+        'Tu es belge ?|Oui, ___ suis belge.|je',
+        'Tu as quel âge ?|___ ai quinze ans.|j’',
+        'Tu t’appelles comment ?|___ m’appelle Ali.|je',
+        'Tu aimes le foot ?|Oui, ___ aime le foot.|j’',
+        'Tu habites où ?|___ habite à Anderlecht.|j’',
+        'Tu fais du sport ?|Oui, ___ fais du judo.|je|x:tu',
+        'Je suis en retard ?|Oui, ___ es en retard.|tu',
+        'Je parle trop vite ?|Oui, ___ parles trop vite.|tu',
+        'Vous parlez français ?|Oui, ___ parlons français.|nous',
+        'Toi et ton frère, vous êtes syriens ?|Oui, ___ sommes syriens.|nous',
+        'Toi et Ali, qu’est-ce que vous faites ?|___ faisons nos devoirs.|nous',
+        'Nous sommes prêts ?|Oui, ___ êtes prêts.|vous',
+        '**Karim** est malade ?|Oui, ___ est malade.|il',
+        '**Le professeur** arrive ?|Oui, ___ arrive.|il',
+        '**Ton père** travaille ?|Oui, ___ travaille dans un garage.|il',
+        '**Sara** habite à Bruxelles ?|Oui, ___ habite à Bruxelles.|elle',
+        '**La directrice** est dans son bureau ?|Oui, ___ est dans son bureau.|elle',
+        '**La voiture** est rouge ?|Oui, ___ est rouge.|elle',
+        '**Omar et Yanis** jouent au foot ?|Oui, ___ jouent au foot.|ils',
+        '**Les garçons** mangent à la cantine ?|Oui, ___ mangent à la cantine.|ils',
+        '**Ahmed et Marie** dansent ?|Oui, ___ dansent.|ils',
+        '**Les livres** sont sur la table ?|Oui, ___ sont sur la table.|ils',
+        '**Léa et Fatima** sont là ?|Oui, ___ sont là.|elles',
+        '**Tes sœurs** vont à l’école ?|Oui, ___ vont à l’école.|elles'
+      ]},
+    { id:'cod', label:'COD', ex:'le, la, l’, les', emoji:'🎯', c:'#35e0ff',
+      pool:['le','la','l’','les'],
+      jumeaux:{ 'le':'la', 'la':'le', 'l’':'le', 'les':'le' },
+      items:[
+        'Tu regardes **la télé** ?|Oui, je ___ regarde.|la',
+        'Tu fermes **la porte** ?|Oui, je ___ ferme.|la',
+        'Tu portes **ta veste** ?|Oui, je ___ porte.|la',
+        'Tu ranges **ta chambre** ?|Oui, je ___ range.|la',
+        'Tu vois **Sara** demain ?|Oui, je ___ vois demain.|la',
+        'Tu prends **le bus** ?|Oui, je ___ prends.|le',
+        'Tu connais **Karim** ?|Oui, je ___ connais.|le',
+        'Il lit **le journal** ?|Oui, il ___ lit.|le',
+        'Tu cherches **ton sac** ?|Oui, je ___ cherche.|le',
+        'Tu finis **le gâteau** ?|Oui, je ___ finis.|le',
+        'Tu aimes **le chocolat** ?|Oui, je ___ aime.|l’',
+        'Tu écoutes **la radio** ?|Oui, je ___ écoute.|l’',
+        'Elle achète **la robe** ?|Oui, elle ___ achète.|l’',
+        'Tu ouvres **la fenêtre** ?|Oui, je ___ ouvre.|l’',
+        'Vous aidez **votre mère** ?|Oui, nous ___ aidons.|l’',
+        'Tu attends **le bus** ?|Oui, je ___ attends.|l’',
+        'Tu écoutes **le professeur** ?|Oui, je ___ écoute.|l’',
+        'Tu fais **tes devoirs** ?|Oui, je ___ fais.|les',
+        'Vous invitez **vos amis** ?|Oui, nous ___ invitons.|les',
+        'Tu manges **les frites** ?|Oui, je ___ mange.|les',
+        'Tu appelles **tes parents** ?|Oui, je ___ appelle.|les',
+        'Tu adores **les chats** ?|Oui, je ___ adore.|les',
+        'Elle lave **les assiettes** ?|Oui, elle ___ lave.|les'
+      ]},
+    { id:'coi', label:'COI', ex:'lui, leur', emoji:'📨', c:'#ffd23f',
+      pool:['lui','leur','le','la','les'],
+      jumeaux:{ 'lui':'leur', 'leur':'lui' },
+      items:[
+        'Tu téléphones **à ta mère** ?|Oui, je ___ téléphone.|lui',
+        'Tu dis bonjour **au professeur** ?|Oui, je ___ dis bonjour.|lui',
+        'Tu donnes le ballon **à Karim** ?|Oui, je ___ donne le ballon.|lui',
+        'Tu souhaites bon anniversaire **à Sara** ?|Oui, je ___ souhaite bon anniversaire.|lui',
+        'Vous parlez **à la directrice** ?|Oui, nous ___ parlons.|lui',
+        'Il prête son vélo **à son frère** ?|Oui, il ___ prête son vélo.|lui',
+        'Tu demandes de l’aide **au professeur** ?|Oui, je ___ demande de l’aide.|lui',
+        'Tu dis merci **à la dame** ?|Oui, je ___ dis merci.|lui',
+        'Tu rends le livre **à Fatima** ?|Oui, je ___ rends le livre.|lui',
+        'Tu prêtes ta gomme **à ton voisin** ?|Oui, je ___ prête ma gomme.|lui',
+        'Tu parles **à ton père** ?|Oui, je ___ parle.|lui',
+        'Vous posez une question **au directeur** ?|Oui, nous ___ posons une question.|lui',
+        'Tu parles **à tes amis** ?|Oui, je ___ parle.|leur',
+        'Tu réponds **à tes parents** ?|Oui, je ___ réponds.|leur',
+        'Tu montres tes photos **à tes cousins** ?|Oui, je ___ montre mes photos.|leur',
+        'Elle téléphone **à ses grands-parents** ?|Oui, elle ___ téléphone.|leur',
+        'Tu donnes à manger **aux chats** ?|Oui, je ___ donne à manger.|leur',
+        'Le professeur parle **aux élèves** ?|Oui, il ___ parle.|leur',
+        'Tu racontes une histoire **aux enfants** ?|Oui, je ___ raconte une histoire.|leur',
+        'Tu dis au revoir **à tes copains** ?|Oui, je ___ dis au revoir.|leur',
+        'Tu donnes les cahiers **aux élèves** ?|Oui, je ___ donne les cahiers.|leur',
+        'Vous souhaitez bonne nuit **à vos enfants** ?|Oui, nous ___ souhaitons bonne nuit.|leur'
+      ]},
+    { id:'yen', label:'y / en', ex:'y = à…, en = du, des…', emoji:'📍', c:'#2fd27a',
+      pool:['y','en','le','la','les','lui','leur'],
+      jumeaux:{ 'y':'en', 'en':'y' },
+      items:[
+        'Vous allez **à la piscine** ?|Oui, nous ___ allons.|y',
+        'Il habite **à Bruxelles** ?|Oui, il ___ habite.|y',
+        'Ils vont **au parc** ?|Oui, ils ___ vont.|y',
+        'Il est **à l’école** ?|Oui, il ___ est.|y',
+        'Vous habitez **en Belgique** ?|Oui, nous ___ habitons.|y',
+        'Elle va **chez le médecin** ?|Oui, elle ___ va.|y',
+        'Vous allez **au cinéma** ce soir ?|Oui, nous ___ allons ce soir.|y',
+        'Elle reste **à la maison** ?|Oui, elle ___ reste.|y',
+        'Il travaille **dans un restaurant** ?|Oui, il ___ travaille.|y',
+        'Elle va **en France** ?|Oui, elle ___ va.|y',
+        'Ils jouent **au parc** ?|Oui, ils ___ jouent.|y',
+        'Il pense **à ses vacances** ?|Oui, il ___ pense.|y',
+        'Vous mangez **du pain** ?|Oui, nous ___ mangeons.|en',
+        'Elle a **des frères** ?|Oui, elle ___ a deux.|en',
+        'Vous buvez **de l’eau** ?|Oui, nous ___ buvons.|en',
+        'Elle veut **du gâteau** ?|Oui, elle ___ veut.|en',
+        'Ils achètent **des pommes** ?|Oui, ils ___ achètent.|en',
+        'Il fait **du sport** ?|Oui, il ___ fait.|en',
+        'Elle a **un chat** ?|Oui, elle ___ a un.|en',
+        'Vous prenez **du sucre** ?|Oui, nous ___ prenons.|en',
+        'Ils mangent **des frites** ?|Oui, ils ___ mangent.|en',
+        'Vous avez **des devoirs** ?|Oui, nous ___ avons.|en',
+        'Elles achètent **du lait** ?|Oui, elles ___ achètent.|en'
+      ]},
+    { id:'toniques', label:'Toniques', ex:'moi, toi, lui, eux…', emoji:'💪', c:'#b18cff',
+      pool:['moi','toi','lui','elle','nous','vous','eux','elles'],
+      jumeaux:{ 'moi':'toi', 'toi':'moi', 'lui':'elle', 'elle':'lui', 'eux':'elles', 'elles':'eux', 'nous':'vous', 'vous':'nous' },
+      items:[
+        'Tu viens avec **moi** ?|Oui, je viens avec ___.|toi',
+        'Le message est pour **moi** ?|Oui, il est pour ___.|toi',
+        'Ce livre est **à toi** ?|Oui, il est à ___.|moi',
+        'Tu rentres chez **toi** ?|Oui, je rentre chez ___.|moi',
+        'Tu manges avec **Karim** ?|Oui, je mange avec ___.|lui',
+        'C’est le sac **de Karim** ?|Oui, c’est à ___.|lui',
+        'Tu es à côté de **ton frère** ?|Oui, je suis à côté de ___.|lui',
+        'Tu es plus grand que **Karim** ?|Oui, je suis plus grand que ___.|lui',
+        'Tu travailles avec **Sara** ?|Oui, je travaille avec ___.|elle',
+        'C’est le cahier **de Sara** ?|Oui, c’est à ___.|elle',
+        'Tu habites avec **ta mère** ?|Oui, j’habite avec ___.|elle',
+        'Le cadeau est pour **ta grand-mère** ?|Oui, il est pour ___.|elle',
+        'Vous rentrez chez **vous**, toi et ta sœur ?|Oui, nous rentrons chez ___.|nous',
+        'Toi et Ali, vous venez avec **nous** ?|Oui, nous venons avec ___.|vous',
+        'Tu pars avec **Omar et Yanis** ?|Oui, je pars avec ___.|eux',
+        'On va chez **tes cousins** ?|Oui, on va chez ___.|eux',
+        'Tu fais tes devoirs avec **Ahmed et Marie** ?|Oui, je fais mes devoirs avec ___.|eux',
+        'Tu es d’accord avec **tes parents** ?|Oui, je suis d’accord avec ___.|eux',
+        'Tu joues avec **Léa et Fatima** ?|Oui, je joue avec ___.|elles',
+        'Tu danses avec **tes sœurs** ?|Oui, je danse avec ___.|elles',
+        'Les places sont pour **les filles** ?|Oui, elles sont pour ___.|elles'
+      ]}
+  ];
+
+  const melange = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* Une phrase prête à jouer : { type, q, s, a, opts:[4 pronoms mélangés] } */
+  function phrase(type, brut){
+    const [q, s, a, x] = brut.split('|');
+    const exclus = x ? x.slice(2).split(',') : [];
+    const autres = type.pool.filter(p => p !== a && !exclus.includes(p));
+    const pieges = [];
+    const j = type.jumeaux[a];
+    if (j && autres.includes(j)) pieges.push(j);
+    melange(autres.filter(p => p !== j)).forEach(p => { if (pieges.length < 3) pieges.push(p); });
+    return { type, q, s, a, opts: melange([a].concat(pieges)) };
+  }
+
+  /* n phrases tirées dans les types choisis, à tour de rôle (sans doublon tant que possible) */
+  function tirer(ids, n){
+    const types = TYPES.filter(t => ids.includes(t.id));
+    if (!types.length) return [];
+    const sacs = types.map(t => melange(t.items.slice()));
+    const out = [];
+    for (let k = 0; out.length < n; k++) {
+      const i = k % types.length;
+      if (!sacs[i].length) sacs[i] = melange(types[i].items.slice());
+      out.push(phrase(types[i], sacs[i].pop()));
+    }
+    return melange(out);
+  }
+
+  /* La phrase complète : « Oui, je l’aime. », « J’ai quinze ans. » */
+  function complete(s, a){
+    let t = s.replace(/___ ?/, m => a.endsWith('’') ? a : a + (m.length > 3 ? ' ' : ''));
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  return { TYPES, tirer, complete, phrase };
+})();
+</script>
+<script>
+'use strict';
+const LEVELS = [
+  { id:'lent',   label:'Lent',   desc:'pour découvrir',  fall:10 },
+  { id:'normal', label:'Normal', desc:'ça accélère',     fall:7 },
+  { id:'rapide', label:'Rapide', desc:'pour les pros',   fall:4.8 }
+];
+const ROUND = 20;          // phrases par partie
+const LIVES = 3;
+const BASE = 100;
+const ALL = PRONOMS.TYPES.map(t => t.id);
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fort = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const plain = s => s.replace(/\*\*/g, '');
+function sentenceHTML(s, fill, cls){
+  const i = s.indexOf('___');
+  const avant = s.slice(0, i), apres = s.slice(i + 3);
+  let mot = fill || '___';
+  if (fill && i === 0) mot = fill.charAt(0).toUpperCase() + fill.slice(1);
+  const colle = fill && fill.endsWith('’') && apres.startsWith(' ');
+  return esc(avant) + `<span class="blank${cls ? ' ' + cls : ''}">${esc(mot)}</span>` + esc(colle ? apres.slice(1) : apres);
+}
+
+/* ---------- préférences (sur l'appareil uniquement) ---------- */
+const STORE = 'fle-pluie-pronoms';
+let prefs = { types:['cod'], level:'lent', sound:true, best:{} };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+prefs.types = (Array.isArray(prefs.types) ? prefs.types : []).filter(t => ALL.includes(t));
+if (!prefs.types.length) prefs.types = ['cod'];
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch(e){} };
+const bestKey = () => ALL.filter(t => prefs.types.includes(t)).join('+') + '/' + prefs.level;
+
+/* ---------- son (Web Audio, aucun fichier) ---------- */
+const Sfx = {
+  ctx:null,
+  tone(freq, dur, type, vol, when){
+    if (!prefs.sound) return;
+    try {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); }
+      const t = this.ctx.currentTime + (when||0), o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type||'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol||.15, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+dur);
+    } catch(e){}
+  },
+  ok(streak){ const b = 520 + Math.min(streak,12)*30; this.tone(b,.12,'triangle',.18); this.tone(b*1.5,.16,'triangle',.14,.07); },
+  ko(){ this.tone(180,.25,'sawtooth',.12); this.tone(140,.3,'sawtooth',.1,.08); },
+  splash(){ this.tone(120,.2,'sine',.15); this.tone(90,.25,'triangle',.1,.05); },
+  bonus(){ [660,830,990,1320].forEach((f,i)=>this.tone(f,.14,'square',.08,i*.07)); }
+};
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+function buildMenu(){
+  $('#types').innerHTML = PRONOMS.TYPES.map(t =>
+      `<button class="chip" data-t="${t.id}" aria-pressed="false"><span class="e">${t.emoji}</span><span>${esc(t.label)}<small>${esc(t.ex)}</small></span><span class="ck">✔</span></button>`).join('')
+    + `<button class="chip all" data-t="tout" aria-pressed="false"><span class="e">🔀</span>Tout mélangé<span class="ck">✔</span></button>`;
+  $('#levels').innerHTML = LEVELS.map(l => `<button class="lvl" data-l="${l.id}">${l.label}<small>${esc(l.desc)}</small></button>`).join('');
+  $('#types').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const id = b.dataset.t;
+    if (id === 'tout') prefs.types = prefs.types.length === ALL.length ? ['cod'] : ALL.slice();
+    else if (prefs.types.includes(id)) prefs.types = prefs.types.filter(x => x !== id);
+    else prefs.types = prefs.types.concat(id);
+    save(); refreshMenu();
+  };
+  $('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return; prefs.level = b.dataset.l; save(); refreshMenu(); };
+  refreshMenu();
+}
+function refreshMenu(){
+  const allOn = prefs.types.length === ALL.length;
+  document.querySelectorAll('#types .chip').forEach(b => {
+    const on = b.dataset.t === 'tout' ? allOn : prefs.types.includes(b.dataset.t);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+  document.querySelectorAll('.lvl').forEach(b => b.classList.toggle('on', b.dataset.l === prefs.level));
+  $('#play').disabled = !prefs.types.length;
+  const best = prefs.best[bestKey()];
+  $('#best').textContent = !prefs.types.length ? 'Choisis au moins un type de pronoms.' : best ? `Ton record avec ces choix : ${best} ★` : '';
+}
+function show(id){
+  ['menu','game','end'].forEach(s => $('#'+s).classList.toggle('hidden', s !== id));
+  $('#rain').classList.toggle('hidden', id === 'game');
+}
+
+/* =====================================================================
+   PARTIE
+   ===================================================================== */
+let G = null;
+function start(){
+  if (!prefs.types.length) return;
+  stopLoop();
+  const level = LEVELS.find(l => l.id === prefs.level) || LEVELS[0];
+  G = { level, deck: PRONOMS.tirer(prefs.types, ROUND), i:0, score:0, streak:0, bestStreak:0, ok:0, lives:LIVES,
+        errors:[], drops:[], state:'play', raf:0, last:0, paused:false };
+  show('game');
+  hud();
+  requestAnimationFrame(() => next());
+}
+function hud(){
+  $('#score').textContent = G.score;
+  $('#hearts').innerHTML = Array.from({length:LIVES}, (_, k) => `<span class="${k < G.lives ? '' : 'lost'}">❤️</span>`).join('');
+  $('#count').textContent = Math.min(G.i+1, G.deck.length) + '/' + G.deck.length;
+  $('#progbar').style.width = (G.i / G.deck.length * 100) + '%';
+}
+const mult = s => s >= 10 ? 4 : s >= 6 ? 3 : s >= 3 ? 2 : 1;
+
+function paintSentence(c, fill, cls){
+  const p = $('#sentence');
+  p.style.setProperty('--tc', c.type.c);
+  p.innerHTML = `<div class="tag">${esc(c.type.label)}</div><div class="q">${fort(c.q)}</div><div class="s">${sentenceHTML(c.s, fill, cls)}</div>`;
+}
+
+/* Lance une nouvelle phrase : 4 pronoms tombent, chacun dans un couloir */
+function next(){
+  const field = $('#field');
+  field.querySelectorAll('.drop,.lane,.msg,.plus').forEach(x => x.remove());
+  $('#ground').classList.remove('hit');
+  const c = G.deck[G.i];
+  paintSentence(c);
+  const W = field.clientWidth, H = field.clientHeight, n = c.opts.length, lw = W / n;
+  for (let k = 1; k < n; k++) { const l = document.createElement('div'); l.className = 'lane'; l.style.left = (k*lw) + 'px'; field.appendChild(l); }
+  // la vitesse augmente un peu à chaque phrase (jusqu'à 40 % plus vite)
+  const fall = G.level.fall * Math.max(.6, 1 - G.i * .022);
+  const speed = H / fall;
+  const lanes = shuffle([...Array(n).keys()]);
+  G.drops = c.opts.map((p, k) => {
+    const el = document.createElement('button');
+    el.className = 'drop';
+    el.innerHTML = `<span class="n">${lanes[k]+1}</span>${esc(p)}`;
+    el.style.width = (lw - 10) + 'px';
+    const d = { p, el, lane:lanes[k], x: lanes[k]*lw + 5, y: -70 - Math.random() * H * .3, v: speed * (.9 + Math.random()*.2), alive:true };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); tap(d); });
+    field.appendChild(el);
+    return d;
+  });
+  // le bon pronom ne part jamais le dernier de très haut : il reste attrapable
+  const good = G.drops.find(d => d.p === c.a);
+  good.y = Math.max(good.y, -70 - H * .2);
+  G.drops.forEach(place);
+  G.state = 'play';
+  startLoop();
+}
+function place(d){ d.el.style.transform = `translate(${d.x}px,${d.y}px)`; }
+
+function startLoop(){ cancelAnimationFrame(G.raf); G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+function stopLoop(){ if (G) { cancelAnimationFrame(G.raf); G.raf = 0; } }
+function loop(t){
+  if (!G || G.state !== 'play') return;
+  const dt = Math.min(.05, (t - G.last) / 1000); G.last = t;
+  if (!G.paused) {
+    const H = $('#field').clientHeight - 6, c = G.deck[G.i];
+    for (const d of G.drops) {
+      if (!d.alive) continue;
+      d.y += d.v * dt; place(d);
+      if (d.y + d.el.offsetHeight >= H) {
+        d.alive = false;
+        if (d.p === c.a) { miss(d); return; }
+        d.el.classList.add('pop'); Sfx.splash();
+      }
+    }
+  }
+  G.raf = requestAnimationFrame(loop);
+}
+
+function tap(d){
+  if (!G || G.state !== 'play' || !d.alive) return;
+  const c = G.deck[G.i];
+  if (d.p === c.a) return win(d);
+  // mauvais pronom
+  d.alive = false; d.el.classList.add('bad');
+  lose(c, d.p, 'Pas « ' + d.p + ' » !');
+}
+function win(d){
+  const c = G.deck[G.i];
+  G.state = 'pause'; stopLoop();
+  G.streak++; G.ok++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+  const H = $('#field').clientHeight;
+  const hauteur = Math.max(0, 1 - Math.max(0, d.y) / H);              // attrapé haut = bonus
+  const pts = BASE * mult(G.streak) + Math.round(hauteur * 50);
+  G.score += pts;
+  d.el.classList.add('good');
+  G.drops.forEach(o => { if (o !== d) o.el.classList.add('gone'); });
+  paintSentence(c, c.a, 'ok');
+  Sfx.ok(G.streak);
+  const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + pts;
+  p.style.left = (d.x + d.el.offsetWidth/2) + 'px'; p.style.top = Math.max(10, d.y - 10) + 'px'; $('#field').appendChild(p);
+  if ([3,6,10].includes(G.streak)) { msg('SÉRIE ×' + mult(G.streak) + ' !'); Sfx.bonus(); }
+  else if (G.streak > 10 && G.streak % 5 === 0) { G.score += 500; msg('+500 BONUS !'); Sfx.bonus(); }
+  hud();
+  setTimeout(advance, 900);
+}
+function miss(d){
+  d.el.classList.add('good');
+  $('#ground').classList.add('hit');
+  lose(G.deck[G.i], null, 'Trop tard !');
+}
+function lose(c, pick, txt){
+  G.state = 'pause'; stopLoop();
+  G.streak = 0; G.lives--;
+  G.errors.push({ c, pick });
+  G.drops.forEach(o => { if (o.p === c.a) o.el.classList.add('good'); else if (o.p !== pick) o.el.classList.add('gone'); });
+  paintSentence(c, c.a, 'ko');
+  $('#sentence').classList.remove('shake'); void $('#sentence').offsetWidth; $('#sentence').classList.add('shake');
+  const h = $('#hearts'); h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit');
+  Sfx.ko();
+  msg(txt, true);
+  hud();
+  setTimeout(() => { if (G.lives <= 0) finish(false); else advance(); }, 1900);
+}
+function advance(){
+  if (!G || $('#game').classList.contains('hidden')) return;
+  G.i++; hud();
+  if (G.i >= G.deck.length) return finish(true);
+  next();
+}
+function msg(txt, ko){
+  const s = document.createElement('div'); s.className = 'msg anim' + (ko ? ' ko' : ''); s.textContent = txt;
+  $('#field').appendChild(s); setTimeout(() => s.remove(), 1100);
+}
+
+/* ---------- fin de partie ---------- */
+function finish(allDone){
+  stopLoop(); G.state = 'end';
+  const n = allDone ? G.deck.length : G.i + 1, pct = Math.round(G.ok / n * 100);
+  const perfect = allDone && G.ok === G.deck.length;
+  if (perfect) G.score += 1000;
+  else if (allDone) G.score += G.lives * 200;                          // vies restantes = bonus
+  const key = bestKey(), rec = G.score > (prefs.best[key]||0);
+  if (rec) { prefs.best[key] = G.score; save(); }
+  $('#endScore').textContent = G.score + ' ★';
+  $('#endMsg').textContent = perfect ? 'Parfait ! Bonus +1000 🏆'
+    : !allDone ? `Plus de vies ! Tu as joué ${G.i + 1} phrases sur ${G.deck.length}.` + (rec ? ' Nouveau record ! 🎉' : '')
+    : (rec ? 'Nouveau record ! 🎉 ' : 'Bravo, tu as fini ! ') + `Bonus vies : +${G.lives * 200}`;
+  $('#endOk').textContent = G.ok + '/' + n;
+  $('#endStreak').textContent = G.bestStreak;
+  $('#endPct').textContent = pct + ' %';
+  $('#revTitle').classList.toggle('hidden', !G.errors.length);
+  $('#review').innerHTML = G.errors.map(e => `<li><span>✘</span><span>${esc(plain(e.c.q))}<br>${sentenceHTML(e.c.s, e.c.a, 'rv')}<small>${esc(e.c.type.label)}${e.pick ? ' · tu as touché « ' + esc(e.pick) + ' »' : ' · tombé au sol'}</small></span></li>`).join('');
+  if (perfect || rec) Sfx.bonus();
+  show('end');
+}
+
+/* =====================================================================
+   COMMANDES
+   ===================================================================== */
+document.addEventListener('keydown', e => {
+  if ($('#game').classList.contains('hidden')) { if (e.key === 'Enter' && !$('#menu').classList.contains('hidden')) start(); return; }
+  const k = '1234'.indexOf(e.key);
+  if (k >= 0 && G && G.state === 'play') { const d = G.drops.find(x => x.lane === k && x.alive); if (d) { e.preventDefault(); tap(d); } }
+});
+document.addEventListener('visibilitychange', () => { if (G) { G.paused = document.hidden; G.last = performance.now(); } });
+window.addEventListener('resize', () => {
+  if (!G || G.state !== 'play') return;
+  const W = $('#field').clientWidth, lw = W / G.drops.length;
+  G.drops.forEach(d => { d.x = d.lane * lw + 5; d.el.style.width = (lw - 10) + 'px'; place(d); });
+  $('#field').querySelectorAll('.lane').forEach((l, k) => l.style.left = ((k+1)*lw) + 'px');
+});
+$('#play').onclick = start;
+$('#again').onclick = start;
+$('#toMenu').onclick = () => { refreshMenu(); show('menu'); };
+$('#quit').onclick = () => { if (G) { stopLoop(); G.state = 'end'; } refreshMenu(); show('menu'); };
+const soundBtn = $('#sound');
+const paintSound = () => { soundBtn.textContent = prefs.sound ? '🔊' : '🔇'; soundBtn.classList.toggle('off', !prefs.sound); };
+soundBtn.onclick = () => { prefs.sound = !prefs.sound; save(); paintSound(); };
+paintSound();
+$('#rain').innerHTML = Array.from({length:26}, () =>
+  `<i style="left:${(Math.random()*100).toFixed(1)}%;animation-duration:${(1.4+Math.random()*1.6).toFixed(2)}s;animation-delay:-${(Math.random()*3).toFixed(2)}s"></i>`).join('');
+buildMenu();
+</script>
+</body>
+</html>

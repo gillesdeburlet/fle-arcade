@@ -116,6 +116,46 @@
       "nouveaute": true,
       "telephone": true,
       "dateAjout": "2026-12-16"
+    },
+    {
+      "id": "carrefour-pronoms",
+      "titre": "Le Carrefour des pronoms",
+      "description": "Une phrase à trou : lance la carte vers le bon pronom, en haut, à droite, en bas ou à gauche !",
+      "notion": "Les pronoms",
+      "themes": [
+        "Sujets",
+        "COD : le, la, l’, les",
+        "COI : lui, leur",
+        "y / en",
+        "Toniques : moi, toi, eux…"
+      ],
+      "couleur": "turquoise",
+      "image": "assets/images/carrefour-pronoms.webp",
+      "url": "jeux/carrefour-pronoms/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "telephone": true,
+      "dateAjout": "2026-12-15"
+    },
+    {
+      "id": "pluie-pronoms",
+      "titre": "La Pluie de pronoms",
+      "description": "Des pronoms tombent du ciel : touche le bon avant qu’il touche le sol. Attention, ça accélère !",
+      "notion": "Les pronoms",
+      "themes": [
+        "Sujets",
+        "COD : le, la, l’, les",
+        "COI : lui, leur",
+        "y / en",
+        "Toniques : moi, toi, eux…"
+      ],
+      "couleur": "marine",
+      "image": "assets/images/pluie-pronoms.webp",
+      "url": "jeux/pluie-pronoms/index.html",
+      "statut": "pret",
+      "nouveaute": true,
+      "telephone": true,
+      "dateAjout": "2026-12-15"
     }
   ]
 }
