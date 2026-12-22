@@ -75,6 +75,7 @@ button.je-reponse:active { transform: translateY(2px); }
 .je-joueurs li button:hover { text-decoration: line-through; }
 .je-note { color: var(--texte-doux); font-size: .85em; }
 .je-series, .je-reglages { display: grid; gap: .6em; }
+.je-series { max-height: 60vh; overflow-y: auto; }
 .je-serie { display: flex; gap: .7em; align-items: center; background: var(--surface-2); border-radius: 14px; padding: .7em 1em; }
 .je-page input[type=radio], .je-page input[type=checkbox] { width: 1.3em; height: 1.3em; accent-color: #7ba812; }
 .je-rang { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }

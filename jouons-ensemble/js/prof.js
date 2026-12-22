@@ -50,7 +50,7 @@
           if (!p.prive || !p.prive.cree || T.maintenant() - p.prive.cree > UN_JOUR) T.ecrire('parties/' + c, null).catch(rate);
           else reprises.push([c, p]);
         });
-        var ids = Object.keys(S.banques);
+        var ids = Object.keys(S.banques).sort(function (a, b) { return String(S.banques[a].titre).localeCompare(String(S.banques[b].titre), 'fr', { numeric: true }); });
         S.vue = '';
         dessiner('accueil', '<header class="je-haut"><h1>Jouons ensemble</h1><button type="button" class="btn btn-sombre" data-deconnexion>Se déconnecter</button></header>' +
           (reprises.length ? '<section class="je-carte"><h2>Partie en cours</h2>' + reprises.map(function (x) {
@@ -65,14 +65,16 @@
           '<label class="je-case"><input type="checkbox" name="bonus"> Bonus pour les réponses rapides</label></div>' +
           '<button class="btn btn-3d btn-jouer btn-geant">Ouvrir la partie</button>' : '<p>Aucune série de questions pour le moment. Ajoute un fichier de questions pour commencer.</p>') + '<p class="je-alerte" role="alert"></p></form>' +
           (options.demo ? '' : '<section class="je-carte"><h2>Mes questions</h2><p>Les questions et les réponses sont gardées dans Firebase. Toi seul peux les lire.</p>' +
-            '<label class="btn btn-sombre">Ajouter un fichier de questions<input type="file" accept=".json,application/json" class="sr-only" data-fichier></label><p id="je-import" role="status"></p></section>'));
+            '<label class="btn btn-sombre">Ajouter des fichiers de questions<input type="file" multiple accept=".json,application/json" class="sr-only" data-fichier></label><p id="je-import" role="status"></p></section>'));
 
+        var message = zone.querySelector('#je-import');
+        if (message && S.message) { message.textContent = S.message; S.message = null; }
         clic('[data-deconnexion]', function () { T.deconnecter(); });
         clic('[data-reprendre]', function (b) { ouvrir(b.dataset.reprendre); });
         clic('[data-effacer]', function (b) { T.ecrire('parties/' + b.dataset.effacer, null).then(ecranAccueil, rate); });
         zone.querySelector('#je-lancer').addEventListener('submit', function (ev) { ev.preventDefault(); creer(ev.target); });
         var fichier = zone.querySelector('[data-fichier]');
-        if (fichier) fichier.addEventListener('change', function () { if (fichier.files[0]) importer(fichier.files[0]); });
+        if (fichier) fichier.addEventListener('change', function () { if (fichier.files.length) importer(Array.from(fichier.files)); });
       }).catch(function (err) {
         if (racine.console) console.error('[Jouons ensemble]', err);
         if (/permission/i.test(String(err && (err.code || err.message)))) {
@@ -86,15 +88,24 @@
       });
     }
 
-    function importer(fichier) {
+    /** Ajoute un ou plusieurs fichiers. Un fichier contient une série, ou un lot de séries. Tout est ajouté, ou rien. */
+    function importer(fichiers) {
       var info = zone.querySelector('#je-import');
-      fichier.text().then(function (t) {
-        var b; try { b = JSON.parse(t); } catch (err) { b = null; }
-        if (b && Array.isArray(b.questions)) b.questions = JE.mettreAEcrit(b.questions);
-        var erreurs = JE.verifierBanque(b);
-        if (erreurs.length) { info.textContent = erreurs.slice(0, 4).join(' '); return; }
-        return T.ecrire('banques/' + b.id, b).then(ecranAccueil);
-      }).catch(function (err) { rate(err); info.textContent = 'Le fichier n’a pas pu être ajouté. Réessaie.'; });
+      Promise.all(fichiers.map(function (f) { return f.text(); })).then(function (textes) {
+        var ajouts = {}, erreurs = [];
+        textes.forEach(function (t, i) {
+          var contenu; try { contenu = JSON.parse(t); } catch (err) { contenu = null; }
+          JE.seriesDuFichier(contenu).forEach(function (b) {
+            if (b && Array.isArray(b.questions)) b.questions = JE.mettreAEcrit(b.questions);
+            var trouvees = JE.verifierBanque(b);
+            if (trouvees.length) erreurs.push(((b && b.titre) || fichiers[i].name) + ' : ' + trouvees[0]);
+            else ajouts[b.id] = b;
+          });
+        });
+        if (erreurs.length) { info.textContent = 'Rien n’a été ajouté. ' + erreurs.slice(0, 3).join(' '); return; }
+        var nb = Object.keys(ajouts).length;
+        return T.modifier('banques', ajouts).then(function () { S.message = nb === 1 ? 'Le quiz est ajouté.' : nb + ' quiz sont ajoutés.'; ecranAccueil(); });
+      }).catch(function (err) { rate(err); info.textContent = 'Les fichiers n’ont pas pu être ajoutés. Réessaie.'; });
     }
 
     /* 3. Créer et ouvrir une partie ------------------------------------------ */
