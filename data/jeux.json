@@ -793,6 +793,287 @@
       "dateAjout": "2026-11-29"
     },
     {
+      "id": "demenagement-kika",
+      "titre": "Le déménagement de Kika",
+      "description": "Kika déménage à Schaerbeek ! Écoute-la et place les meubles sur le plan de l’appartement : la bonne pièce, puis la bonne place. Ensuite, réponds aux questions de Mamie au téléphone.",
+      "notions": [
+        "prepositions-lieu",
+        "possessifs",
+        "il-y-a"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "quelle-piece",
+          "titre": "Dans quelle pièce ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ou-exactement",
+          "titre": "Où exactement ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "plan-sans-noms",
+          "titre": "Le plan sans noms",
+          "difficulte": "facile"
+        },
+        {
+          "id": "mamie-telephone",
+          "titre": "Mamie au téléphone",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "livraison",
+      "image": "assets/images/demenagement-kika.webp",
+      "url": "jeux/demenagement-kika/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10,
+        6
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "cartons-melanges",
+      "titre": "Les cartons mélangés",
+      "description": "Le camion a tout mélangé ! Écoute qui parle et à qui, et range chaque objet dans le bon carton. Puis parle à la place de Kika : c’est mon sac, c’est ton vélo, ce sont nos chaises…",
+      "notions": [
+        "possessifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "mon-ou-notre",
+          "titre": "Mon ou notre ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ton-votre-son-leur",
+          "titre": "Ton, votre, son, leur…",
+          "difficulte": "facile"
+        },
+        {
+          "id": "a-toi-de-parler",
+          "titre": "À toi de parler !",
+          "difficulte": "facile"
+        },
+        {
+          "id": "grand-rangement",
+          "titre": "Le grand rangement",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "reflexion",
+      "image": "assets/images/cartons-melanges.webp",
+      "url": "jeux/cartons-melanges/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "agence-kika",
+      "titre": "L’agence de Kika",
+      "description": "Kika travaille dans une agence immobilière. Écoute les clients, lis les annonces et trouve le bon logement : chambres, étage, ascenseur, loyer + charges… Puis fais visiter l’appartement !",
+      "notions": [
+        "il-y-a",
+        "nombres"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "bon-appartement",
+          "titre": "Le bon appartement",
+          "difficulte": "facile"
+        },
+        {
+          "id": "fiche-client",
+          "titre": "La fiche du client",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "visite",
+          "titre": "La visite",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "kot-studio-colocation",
+          "titre": "Kot, studio ou colocation ?",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/agence-kika.webp",
+      "url": "jeux/agence-kika/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10,
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "valise-kiko",
+      "titre": "La valise de Kiko",
+      "description": "Kiko voyage chez ses amis, ici et là-bas. Écoute la météo de Kika, trouve la saison et prépare la valise : il pleut ? il neige ? il fait chaud ? Puis donne des conseils à tes amis !",
+      "notions": [
+        "meteo",
+        "conseiller"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "meteo-images",
+          "titre": "La météo en images",
+          "difficulte": "facile"
+        },
+        {
+          "id": "ecoute-meteo",
+          "titre": "Écoute la météo",
+          "difficulte": "facile"
+        },
+        {
+          "id": "quelle-saison",
+          "titre": "Quelle saison ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "conseils-kiko",
+          "titre": "Les conseils de Kiko",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/valise-kiko.webp",
+      "url": "jeux/valise-kiko/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10,
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "bataille-climats",
+      "titre": "La bataille des climats",
+      "description": "Ici et là-bas : compare le temps en Belgique et dans les pays de la classe. Plus, moins, aussi… que ! La carte météo de Kika, les phrases de Kiko (vrai ou faux ?), le jeu de cartes contre Kika et ta fiche « Ici et chez moi ».",
+      "notions": [
+        "comparaison",
+        "meteo",
+        "nombres"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "carte-kika",
+          "titre": "La carte de Kika",
+          "difficulte": "facile"
+        },
+        {
+          "id": "kiko-se-trompe",
+          "titre": "Kiko se trompe ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "bataille",
+          "titre": "La bataille des climats",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "ici-chez-moi",
+          "titre": "Ici et chez moi",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "reflexion",
+      "image": "assets/images/bataille-climats.webp",
+      "url": "jeux/bataille-climats/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
+    },
+    {
+      "id": "alerte-orange",
+      "titre": "Alerte orange à Schaerbeek !",
+      "description": "Alerte orange : une tempête arrive sur Schaerbeek ! Écoute la météo, range le balcon, donne les colis aux voisins, descends à la cave dans le noir… puis écris ton message « Ma vie ici ».",
+      "notions": [
+        "meteo",
+        "possessifs",
+        "prepositions-lieu",
+        "comparaison",
+        "vous-politesse",
+        "conseiller"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/alerte-orange.webp",
+      "url": "jeux/alerte-orange/index.html",
+      "sequencePrincipale": 10,
+      "sequencesAssociees": [
+        10
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-22"
+    },
+    {
       "id": "kiko-livreur",
       "titre": "Kiko le livreur",
       "description": "Livre les colis dans le quartier : à côté, en face, entre…",
