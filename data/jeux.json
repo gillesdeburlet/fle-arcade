@@ -1418,6 +1418,249 @@
       "bossFinal": true,
       "nouveaute": true,
       "dateAjout": "2026-12-19"
+    },
+    {
+      "id": "caisse-kiko",
+      "titre": "La caisse de Kiko",
+      "description": "Au marché Flagey, aide Kiko à la caisse : écoute les prix (septante, nonante), sers les commandes et rends la monnaie.",
+      "notions": [
+        "prix",
+        "nombres",
+        "je-voudrais",
+        "quantites",
+        "demonstratifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "ecoute-le-prix",
+          "titre": "J’écoute le prix",
+          "difficulte": "facile"
+        },
+        {
+          "id": "la-commande",
+          "titre": "La commande",
+          "difficulte": "facile"
+        },
+        {
+          "id": "rendre-la-monnaie",
+          "titre": "Je rends la monnaie",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "kiko-se-trompe",
+          "titre": "Kiko se trompe !",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "juste-prix",
+          "titre": "Bonus : le juste prix",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/caisse-kiko.webp",
+      "url": "jeux/caisse-kiko/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-19"
+    },
+    {
+      "id": "kika-soldes",
+      "titre": "Kika fait les soldes",
+      "description": "Au magasin Style & Co, aide Kika et ses amis à trouver le bon vêtement, la bonne couleur et la bonne taille. Trop grand ? Trop petit ? Ce, cet, cette ou ces ?",
+      "notions": [
+        "demonstratifs",
+        "couleurs",
+        "masculin-feminin",
+        "je-voudrais",
+        "vous-politesse"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "comprehension-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "je-cherche",
+          "titre": "Je cherche…",
+          "difficulte": "facile"
+        },
+        {
+          "id": "quelle-taille",
+          "titre": "Quelle taille ?",
+          "difficulte": "facile"
+        },
+        {
+          "id": "la-cabine",
+          "titre": "La cabine",
+          "difficulte": "facile"
+        },
+        {
+          "id": "la-vitrine",
+          "titre": "La vitrine",
+          "difficulte": "facile"
+        }
+      ],
+      "difficulte": "facile",
+      "type": "simulation",
+      "image": "assets/images/kika-soldes.webp",
+      "url": "jeux/kika-soldes/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "et-avec-ceci",
+      "titre": "Et avec ceci ?",
+      "description": "Fais les courses avec Kika et Kiko : à la boulangerie, au marché et au magasin, demande poliment, écoute les prix, paie et vérifie la monnaie.",
+      "notions": [
+        "je-voudrais",
+        "vous-politesse",
+        "prix",
+        "nombres",
+        "quantites",
+        "demonstratifs"
+      ],
+      "competences": [
+        "comprehension-orale",
+        "production-orale"
+      ],
+      "niveaux": [
+        {
+          "id": "boulangerie",
+          "titre": "À la boulangerie",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "marche",
+          "titre": "Au marché",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "magasin",
+          "titre": "Au magasin",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "marche-de-la-classe",
+          "titre": "Le marché de la classe",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/et-avec-ceci.webp",
+      "url": "jeux/et-avec-ceci/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "seconde-vie",
+      "titre": "Seconde Vie",
+      "description": "Kika vend ses vêtements sur une appli de seconde main : lis les annonces, complète la sienne, réponds aux acheteurs et écris ta propre petite annonce.",
+      "notions": [
+        "demonstratifs",
+        "couleurs",
+        "masculin-feminin",
+        "prix",
+        "nombres"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [
+        {
+          "id": "kika-cherche",
+          "titre": "Kika cherche",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "annonce-de-kika",
+          "titre": "L’annonce de Kika",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "messages",
+          "titre": "Les messages",
+          "difficulte": "moyen"
+        },
+        {
+          "id": "mon-annonce",
+          "titre": "Mon annonce",
+          "difficulte": "moyen"
+        }
+      ],
+      "difficulte": "moyen",
+      "type": "simulation",
+      "image": "assets/images/seconde-vie.webp",
+      "url": "jeux/seconde-vie/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": false,
+      "nouveaute": true,
+      "dateAjout": "2026-12-20"
+    },
+    {
+      "id": "le-ticket-perdu",
+      "titre": "Le ticket perdu",
+      "description": "C’est les soldes ! L’anorak de Kika est trop petit, mais sans ticket, pas d’échange… Avec Kiko, refais le chemin du matin (marché Flagey, boulangerie, supermarché), retrouve le ticket et échange l’anorak chez Style & Co.",
+      "notions": [
+        "je-voudrais",
+        "vous-politesse",
+        "demonstratifs",
+        "prix",
+        "nombres",
+        "couleurs"
+      ],
+      "competences": [
+        "comprehension-ecrite",
+        "comprehension-orale",
+        "production-ecrite"
+      ],
+      "niveaux": [],
+      "difficulte": "difficile",
+      "type": "boss-final",
+      "image": "assets/images/le-ticket-perdu.webp",
+      "url": "jeux/le-ticket-perdu/index.html",
+      "sequencePrincipale": 9,
+      "sequencesAssociees": [
+        9
+      ],
+      "lancement": "iframe",
+      "statut": "pret",
+      "bossFinal": true,
+      "nouveaute": true,
+      "dateAjout": "2026-12-21"
     }
   ]
 }
