@@ -238,10 +238,10 @@
   }
 
   /* ---------- Questions « le plus / le moins » ----------
-   * etat/jeu = { ouvert, q, montre }. Un vote est rangé dans faits/<q><sens>_<personne choisie>/<votant> = true :
+   * etat/jeu = { ouvert, q, montre, passees }. Un vote est rangé dans faits/<q><sens>_<personne choisie>/<votant> = true :
    * les règles déjà publiées l'acceptent, il n'y a rien à changer dans Firebase. */
   function enJeu() { return !!(etat && etat.jeu && etat.jeu.ouvert); }
-  function cleVote(sens, pour) { return 'q' + etat.jeu.q + sens + '_' + pour; }
+  function cleVote(sens, pour, q) { return 'q' + (q === undefined ? etat.jeu.q : q) + sens + '_' + pour; }
   function voteDe(p, sens) { return ids().filter(function (x) { return (faits[cleVote(sens, x)] || {})[p]; })[0]; }
   function aVote(p) { return !!(voteDe(p, 'plus') && voteDe(p, 'moins')); }
   function presents() { return ids().filter(function (p) { return joueurs[p].uid; }); }
@@ -263,16 +263,38 @@
     }).join('');
   }
   /* Du plus au moins : voix « le plus » moins voix « le moins ». À égalité, même rang. */
+  function electeurs(sens, x, q) { return Object.keys(faits[cleVote(sens, x, q)] || {}).filter(function (p) { return joueurs[p]; }); }
   function classement() {
-    function voix(sens, x) { return Object.keys(faits[cleVote(sens, x)] || {}).filter(function (p) { return joueurs[p]; }).length; }
+    function voix(sens, x) { return electeurs(sens, x).length; }
     var l = ids().map(function (x) { var a = voix('plus', x), b = voix('moins', x); return { x: x, plus: a, moins: b, s: a - b }; });
     l.sort(function (a, b) { return b.s - a.s; });
     var haut = l.length ? l[0].s : 0, bas = l.length ? l[l.length - 1].s : 0, rang = 0;
-    return question() + (l.some(function (v) { return v.plus || v.moins; }) ? '<ol class="classement">' + l.map(function (v, i) {
+    return question() + '<div class="tableaux"><div><h3>Pour cette question</h3>' + (l.some(function (v) { return v.plus || v.moins; }) ? '<ol class="classement">' + l.map(function (v, i) {
       if (!i || v.s !== l[i - 1].s) rang = i + 1;
       var bout = v.s === haut && haut > bas ? 'plus' : v.s === bas && haut > bas ? 'moins' : '';
       return '<li class="' + bout + '" style="--i:' + (l.length - i) + '"><i>' + rang + '</i><b>' + e(nom(v.x)) + (bout ? '<em>' + (bout === 'plus' ? 'Le plus !' : 'Le moins !') + '</em>' : '') + '</b><span>' + v.plus + ' « plus » <br>' + v.moins + ' « moins »</span></li>';
-    }).join('') + '</ol>' : '<p>Personne n’a voté cette fois.</p>');
+    }).join('') + '</ol>' : '<p>Personne n’a voté cette fois.</p>') + '</div>' + accords() + '</div>';
+  }
+  /* Points des joueurs : pour chaque vote, 1 point par autre joueur qui a choisi la même personne.
+   * Tout est recalculé depuis les votes ; les questions passées sans classement ne comptent pas. */
+  function pointsDe(q) {
+    var pts = {};
+    ['plus', 'moins'].forEach(function (s) {
+      ids().forEach(function (x) { var v = electeurs(s, x, q); v.forEach(function (p) { pts[p] = (pts[p] || 0) + v.length - 1; }); });
+    });
+    return pts;
+  }
+  function accords() {
+    var total = {}, ici = pointsDe(etat.jeu.q), rang = 0;
+    for (var q = 0; q <= etat.jeu.q; q++) {
+      if ((etat.jeu.passees || {})['q' + q]) continue;
+      var pts = pointsDe(q); Object.keys(pts).forEach(function (p) { total[p] = (total[p] || 0) + pts[p]; });
+    }
+    var l = ids().sort(function (a, b) { return (total[b] || 0) - (total[a] || 0); });
+    return '<div><h3>' + (etat.jeu.q >= window.QUESTIONS.length - 1 ? 'Classement final des joueurs' : 'Classement des joueurs') + '</h3><p class="petit">1 point par personne qui a voté comme toi, depuis le début.</p><ol class="classement">' + l.map(function (p, i) {
+      var t = total[p] || 0; if (!i || t !== (total[l[i - 1]] || 0)) rang = i + 1;
+      return '<li class="' + (t && t === total[l[0]] ? 'plus' : '') + '" style="--i:' + (2 * l.length - i) + '"><i>' + rang + '</i><b>' + e(nom(p)) + '</b><span><strong>' + t + (t > 1 ? ' points' : ' point') + '</strong> <br>+' + (ici[p] || 0) + ' cette fois</span></li>';
+    }).join('') + '</ol></div>';
   }
   function regieJeu() {
     var manque = presents().length - votants().length, dernier = etat.jeu.q >= window.QUESTIONS.length - 1;
@@ -375,7 +397,11 @@
       return maj({ 'etat/jeu/ouvert': true, 'etat/jeu/q': j.q + (suite ? 1 : 0), 'etat/jeu/montre': suite ? false : j.montre });
     },
     montrer: function () { return maj({ 'etat/jeu/montre': true }); },
-    suivante: function () { return maj({ 'etat/jeu/q': etat.jeu.q + 1, 'etat/jeu/montre': false }); },
+    suivante: function () {
+      var v = { 'etat/jeu/q': etat.jeu.q + 1, 'etat/jeu/montre': false };
+      if (!etat.jeu.montre) v['etat/jeu/passees/q' + etat.jeu.q] = true;
+      return maj(v);
+    },
     pause: function () { return maj({ 'etat/jeu/ouvert': false }); },
     finirJeu: function () { return maj({ 'etat/jeu/ouvert': false, 'etat/jeu/termine': true }); },
     choisir: function (b) {

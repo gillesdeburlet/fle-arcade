@@ -100,3 +100,16 @@ form .fort + .petit { margin-top: 12px; }
 .ecran .classement br { display: none; }
 .ecran .classement span { word-spacing: 2px; }
 .ecran.jeu #guirlande { max-height: 70px; }
+.tableaux h3 { margin: 34px 0 6px; }
+.tableaux .petit { margin: 0; }
+.classement strong { font-size: 18px; }
+.ecran .tableaux { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; }
+.ecran .tableaux h3 { margin-top: 0; }
+.ecran .classement b { font-size: 24px; }
+.ecran .classement span, .ecran .classement em { font-size: 16px; }
+.tableaux > div:first-child h3 { margin-top: 20px; }
+.ecran .tableaux > div:first-child h3 { margin-top: 0; }
+.ecran .tableaux .classement { margin-top: 10px; gap: 5px; }
+.ecran .tableaux .classement li { padding: 3px 18px; }
+.ecran .tableaux { align-items: start; }
+.ecran .tableaux > div:first-child h3 { margin-bottom: 39px; }
