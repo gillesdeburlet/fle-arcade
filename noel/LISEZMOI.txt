@@ -1,6 +1,8 @@
 Page temporaire pour une soirée de Noël. Elle ne modifie rien au reste du site.
 Elle réutilise ../jouons-ensemble/vendor/ et ../jouons-ensemble/config.js.
 
+Les questions « le plus / le moins » sont dans questions.js. Leurs votes utilisent les règles déjà en place.
+
 Installer : dans Firebase > Realtime Database > Règles, coller le contenu de regles-firebase.txt
 juste sous la première ligne ".write": false, puis publier.
 

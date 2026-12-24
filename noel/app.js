@@ -15,7 +15,7 @@
   var auth, base, uid = null;
   var etat, joueurs = {}, faits = {}, affect = {}, recues = {}, suivis = {};
   var charge = { etat: false, joueurs: false }, roulette = null, tourVu = null, lecteurVu = null, ajout = false;
-  var modifie = {};
+  var modifie = {}, choix = {}, revote = {}, dernierJeu = 0, jeuVu = null;
 
   function $(id) { return document.getElementById(id); }
   function e(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -119,14 +119,20 @@
     guirlande();
     if (!roulette) scene(moi);
     zone('ecrire', ecran ? '' : rejoindre(moi));
+    zone('votes', ecran || !enJeu() ? '' : votes(moi));
+    document.body.classList.toggle('jeu', enJeu());
     ecriture(moi);
-    zone('monde', gens());
+    /* À chaque nouvelle question ou classement, on remonte en haut, sauf pour qui est en train d'écrire. */
+    var pas = enJeu() ? etat.jeu.q + ':' + !!etat.jeu.montre : '';
+    if (jeuVu !== null && pas !== jeuVu && !/^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName)) scrollTo(0, 0);
+    jeuVu = pas;
+    zone('monde', enJeu() && etat.jeu.montre ? '' : gens());
     zone('aussi', !ecran && moi.length && !ajout && etat.phase !== 'partage' ? '<button data-a="ajout">Quelqu’un n’a pas de téléphone ?</button>' : '');
     regie();
   }
   function finie() {
     var copie = garde('lettres-' + code) || {}, ps = Object.keys(copie);
-    ['ecrire', 'monde', 'aussi', 'regie'].forEach(function (z) { zone(z, ''); });
+    ['ecrire', 'votes', 'monde', 'aussi', 'regie'].forEach(function (z) { zone(z, ''); });
     zone('scene', ps.length ? '<h2>La soirée est terminée</h2><p>Tes mots sont toujours gardés sur ce téléphone.</p>' : '<h2>Cette soirée n’existe pas</h2><p>Vérifie le lien, ou rescanne le QR code.</p>');
     zone('lettres', ps.map(function (p) { return enveloppe(p, copie[p].nom, copie[p].mots); }).join(''));
   }
@@ -162,7 +168,8 @@
   }
   function scene(moi) {
     var h, r = restants().length;
-    if (etat.phase === 'salon') {
+    if (enJeu()) h = etat.jeu.montre ? classement() : question() + '<p class="compte"><b>' + votants().length + '</b> sur ' + presents().length + ' ont voté.</p>';
+    else if (etat.phase === 'salon') {
       h = ecran || hote() ? '<h2>Scannez pour rejoindre la soirée</h2><div class="entree"><div class="qr" role="img" aria-label="QR code pour rejoindre la soirée">' + qr() + '</div><p class="adresse">' + e(lien().replace(/^https?:\/\//, '')) + '</p></div>'
         : moi.length ? '<h2>Bienvenue, ' + e(moi.map(nom).join(' et ')) + '</h2><p>Garde cette page ouverte. Le premier cadeau arrive bientôt.</p>' : '';
     } else if (etat.phase === 'cadeau') {
@@ -230,7 +237,61 @@
     }).join('') + '<button data-a="copier" data-p="' + p + '">Copier tous mes mots</button>' : '<p>Aucun mot pour l’instant.</p>') + '</section>';
   }
 
+  /* ---------- Questions « le plus / le moins » ----------
+   * etat/jeu = { ouvert, q, montre }. Un vote est rangé dans faits/<q><sens>_<personne choisie>/<votant> = true :
+   * les règles déjà publiées l'acceptent, il n'y a rien à changer dans Firebase. */
+  function enJeu() { return !!(etat && etat.jeu && etat.jeu.ouvert); }
+  function cleVote(sens, pour) { return 'q' + etat.jeu.q + sens + '_' + pour; }
+  function voteDe(p, sens) { return ids().filter(function (x) { return (faits[cleVote(sens, x)] || {})[p]; })[0]; }
+  function aVote(p) { return !!(voteDe(p, 'plus') && voteDe(p, 'moins')); }
+  function presents() { return ids().filter(function (p) { return joueurs[p].uid; }); }
+  function votants() { return presents().filter(aVote); }
+  function question() {
+    return '<p class="petit">Question ' + (etat.jeu.q + 1) + ' sur ' + window.QUESTIONS.length + '</p><p class="amorce">Qui est le plus / le moins susceptible de…</p><h2>' + e(window.QUESTIONS[etat.jeu.q]) + '</h2>';
+  }
+  function votes(moi) {
+    if (etat.jeu.montre) return '';
+    return moi.map(function (p) {
+      var k = etat.jeu.q + '-' + p, qui = moi.length > 1 ? '<p class="petit">' + e(nom(p)) + ' vote</p>' : '';
+      if (aVote(p) && !revote[k]) return '<section class="carte">' + qui + '<h2>C’est voté</h2><p>Le plus : <b>' + e(nom(voteDe(p, 'plus'))) + '</b><br>Le moins : <b>' + e(nom(voteDe(p, 'moins'))) + '</b></p><button data-a="revoter" data-p="' + p + '">Changer mon vote</button></section>';
+      var c = choix[k] || {};
+      return '<section class="carte">' + qui + [['plus', 'Le plus'], ['moins', 'Le moins']].map(function (s) {
+        return '<h3>' + s[1] + '</h3><div class="noms" role="group" aria-label="' + s[1] + '">' + ids().map(function (x) {
+          return '<button data-a="choisir" data-p="' + p + '" data-sens="' + s[0] + '" data-x="' + x + '" aria-pressed="' + (c[s[0]] === x) + '">' + e(nom(x)) + '</button>';
+        }).join('') + '</div>';
+      }).join('') + '<button class="fort" data-a="voter" data-p="' + p + '"' + (joueurs[c.plus] && joueurs[c.moins] ? '' : ' disabled') + '>Voter</button></section>';
+    }).join('');
+  }
+  /* Du plus au moins : voix « le plus » moins voix « le moins ». À égalité, même rang. */
+  function classement() {
+    function voix(sens, x) { return Object.keys(faits[cleVote(sens, x)] || {}).filter(function (p) { return joueurs[p]; }).length; }
+    var l = ids().map(function (x) { var a = voix('plus', x), b = voix('moins', x); return { x: x, plus: a, moins: b, s: a - b }; });
+    l.sort(function (a, b) { return b.s - a.s; });
+    var haut = l.length ? l[0].s : 0, bas = l.length ? l[l.length - 1].s : 0, rang = 0;
+    return question() + (l.some(function (v) { return v.plus || v.moins; }) ? '<ol class="classement">' + l.map(function (v, i) {
+      if (!i || v.s !== l[i - 1].s) rang = i + 1;
+      var bout = v.s === haut && haut > bas ? 'plus' : v.s === bas && haut > bas ? 'moins' : '';
+      return '<li class="' + bout + '" style="--i:' + (l.length - i) + '"><i>' + rang + '</i><b>' + e(nom(v.x)) + (bout ? '<em>' + (bout === 'plus' ? 'Le plus !' : 'Le moins !') + '</em>' : '') + '</b><span>' + v.plus + ' « plus » <br>' + v.moins + ' « moins »</span></li>';
+    }).join('') + '</ol>' : '<p>Personne n’a voté cette fois.</p>');
+  }
+  function regieJeu() {
+    var manque = presents().length - votants().length, dernier = etat.jeu.q >= window.QUESTIONS.length - 1;
+    var pause = '<button data-a="pause">Faire une pause</button>';
+    if (!etat.jeu.montre) return '<button class="fort" data-a="montrer"' + (manque ? ' data-sur="Il manque ' + manque + ' vote' + (manque > 1 ? 's' : '') + '. Montrer quand même ?"' : '') + '>Voir le classement</button>' + (dernier ? '' : '<button data-a="suivante" data-sur="Passer sans classement ?">Passer la question</button>') + pause;
+    return dernier ? '<button class="fort" data-a="finirJeu">Terminer les questions</button>' : '<button class="fort" data-a="suivante">Question suivante</button>' + pause;
+  }
+  function boutonJeu() {
+    var j = etat.jeu;
+    if (j && j.termine) return '';
+    var faites = j ? j.q + (j.montre ? 1 : 0) : 0;
+    return '<button data-a="jouer">' + (j ? 'Reprendre les questions (' + faites + ' sur ' + window.QUESTIONS.length + ' faites)' : 'Lancer les questions « le plus / le moins »') + '</button>';
+  }
+
   function gens() {
+    if (enJeu()) return '<h2>La tablée</h2><ul class="gens">' + ids().map(function (p) {
+      var v = aVote(p);
+      return '<li class="' + (v ? 'plein' : '') + '"><b>' + e(nom(p)) + '</b><span>' + (v ? 'a voté' : joueurs[p].uid ? 'réfléchit…' : 'pas encore là') + '</span></li>';
+    }).join('') + '</ul>';
     var tour = faits['t' + etat.tour] || {};
     return '<h2>' + (etat.phase === 'salon' ? 'Qui est là' : 'La tablée') + '</h2><ul class="gens">' + ids().map(function (p) {
       var s = etat.phase === 'salon' ? (joueurs[p].uid ? 'est là' : 'pas encore là')
@@ -258,11 +319,13 @@
     var suivant = '<button class="fort" data-a="tirer"' + (etat.phase === 'ecriture' && manque ? ' data-sur="Il manque ' + manque + ' mot' + (manque > 1 ? 's' : '') + '. Tirer quand même ?"' : '') + '>Tirer le prochain cadeau</button>';
     var partager = '<button class="fort" data-a="partager" data-sur="' + (retards() ? retards() + ' mot(s) manquent. ' : '') + 'Ouvrir le courrier ?">Révéler les vœux et souvenirs</button>';
     if (roulette) h = '<button class="fort" disabled>Tirage en cours…</button>';
+    else if (enJeu()) h = regieJeu();
     else if (etat.phase === 'salon') { var pas = libres().length; h = '<button class="fort" data-a="tirer"' + (pas ? ' data-sur="' + pas + ' pas encore là. Commencer ?"' : '') + '>Tirer le premier cadeau</button>'; }
     else if (etat.phase === 'cadeau') h = r || etat.tour < ids().length ? '<button class="fort" data-a="ecrire">Cadeau ouvert, on écrit</button>' + (r ? '<button data-a="autre">Tirer quelqu’un d’autre</button>' : '') : partager;
     else if (etat.phase === 'ecriture') h = r ? suivant : partager;
     else if (etat.fini) h = '<button data-a="effacer" data-sur="Effacer pour tout le monde ?">Effacer la soirée</button>';
     else h = '<button class="fort" data-a="lecteur">' + (Object.keys(etat.lus || {}).length ? (Object.keys(etat.lus).length >= ids().length ? 'Terminer la soirée' : 'Tirer la personne suivante') : 'Tirer qui lit en premier') + '</button>' + (etat.lecteur ? '' : '<button data-a="revenir">Revenir à l’écriture</button>');
+    if (!roulette && !enJeu()) h += boutonJeu();
     var detail = $('reglages'), ouvert = detail && detail.open;
     h = '<div class="boutons">' + h + '</div><details id="reglages"><summary>Régler la soirée</summary><p><a href="' + e(lien()) + '&amp;ecran=1" target="_blank" rel="noopener">Ouvrir le grand écran</a> pour une télé ou un ordinateur.</p>' +
       '<p class="petit">« Libérer » permet à quelqu’un de reprendre sa place depuis un autre téléphone.</p><ul>' + ids().map(function (p) {
@@ -272,7 +335,7 @@
   }
   function retards() {
     var total = 0;
-    Object.keys(faits).forEach(function (t) { total += Object.keys(faits[t]).filter(function (p) { return joueurs[p]; }).length; });
+    Object.keys(faits).filter(function (t) { return /^t\d+$/.test(t); }).forEach(function (t) { total += Object.keys(faits[t]).filter(function (p) { return joueurs[p]; }).length; });
     return Math.max(0, (etat.nbEcritures || 0) * ids().length - total);
   }
 
@@ -304,6 +367,36 @@
       if (!r.length) return maj({ 'etat/fini': true });
       var p = hasard(r), v = { 'etat/lecteur': p }; v['etat/lus/' + p] = true; return maj(v);
     },
+    jouer: function () {
+      var j = etat.jeu;
+      if (!j) return maj({ 'etat/jeu': { ouvert: true, q: 0, montre: false } });
+      /* Une question dont le classement a déjà été vu est finie : on reprend à la suivante. */
+      var suite = j.montre && j.q < window.QUESTIONS.length - 1;
+      return maj({ 'etat/jeu/ouvert': true, 'etat/jeu/q': j.q + (suite ? 1 : 0), 'etat/jeu/montre': suite ? false : j.montre });
+    },
+    montrer: function () { return maj({ 'etat/jeu/montre': true }); },
+    suivante: function () { return maj({ 'etat/jeu/q': etat.jeu.q + 1, 'etat/jeu/montre': false }); },
+    pause: function () { return maj({ 'etat/jeu/ouvert': false }); },
+    finirJeu: function () { return maj({ 'etat/jeu/ouvert': false, 'etat/jeu/termine': true }); },
+    choisir: function (b) {
+      var d = b.dataset, k = etat.jeu.q + '-' + d.p, c = choix[k] = choix[k] || {}, autre = d.sens === 'plus' ? 'moins' : 'plus';
+      c[d.sens] = d.x; if (c[autre] === d.x) delete c[autre];
+      rendre();
+      var ici = document.querySelector('#votes [data-p="' + d.p + '"][data-sens="' + d.sens + '"][data-x="' + d.x + '"]'); if (ici) ici.focus({ preventScroll: true });
+    },
+    revoter: function (b) {
+      var p = b.dataset.p, k = etat.jeu.q + '-' + p;
+      choix[k] = { plus: voteDe(p, 'plus'), moins: voteDe(p, 'moins') }; revote[k] = true; rendre();
+    },
+    voter: function (b) {
+      var p = b.dataset.p, k = etat.jeu.q + '-' + p, c = choix[k], v = {};
+      ['plus', 'moins'].forEach(function (s) {
+        ids().forEach(function (x) { if ((faits[cleVote(s, x)] || {})[p]) v['faits/' + cleVote(s, x) + '/' + p] = null; });
+        v['faits/' + cleVote(s, c[s]) + '/' + p] = true;
+      });
+      delete revote[k];
+      return maj(v).catch(function (x) { revote[k] = true; rendre(); throw x; });
+    },
     effacer: function () { return F.set(ref(''), null).catch(echec); },
     ajout: function () { ajout = !ajout; rendre(); if (ajout) $('ecrire').scrollIntoView({ block: 'center' }); },
     prendre: function (b) { ajout = false; var v = {}; v['joueurs/' + b.dataset.p + '/uid'] = uid; return maj(v); },
@@ -329,6 +422,8 @@
       setTimeout(function () { if (b.isConnected && !b.disabled) { b.classList.remove('sur'); b.textContent = avant; } }, 5000);
       return;
     }
+    /* Un double appui ne doit pas sauter un classement : le bouton suivant apparaît au même endroit. */
+    if (/^(jouer|montrer|suivante|pause|finirJeu)$/.test(b.dataset.a)) { if (Date.now() - dernierJeu < 700) return; dernierJeu = Date.now(); }
     occuper(b, actions[b.dataset.a](b));
   });
   document.addEventListener('input', function (ev) {
