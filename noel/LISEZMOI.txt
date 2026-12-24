@@ -1,0 +1,8 @@
+Page temporaire pour une soirée de Noël. Elle ne modifie rien au reste du site.
+Elle réutilise ../jouons-ensemble/vendor/ et ../jouons-ensemble/config.js.
+
+Installer : dans Firebase > Realtime Database > Règles, coller le contenu de regles-firebase.txt
+juste sous la première ligne ".write": false, puis publier.
+
+Supprimer : bouton « Effacer la soirée » (ou supprimer « noel » dans Realtime Database > Données),
+enlever le bloc "noel" des règles, puis supprimer ce dossier.
